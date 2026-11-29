@@ -22,7 +22,7 @@ const EDGE = 12;
  * `FloatingPanel` at the pointer. Mount it once inside the canvas tree; the
  * board menu's *Layout…* runs {@link APP_LAYOUT_COMMAND} with the pointer.
  */
-export function BoardLayoutPopover() {
+export function AppLayoutPopover() {
   const canvas = useCanvas();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const card = useLayoutPresetCards(canvas);

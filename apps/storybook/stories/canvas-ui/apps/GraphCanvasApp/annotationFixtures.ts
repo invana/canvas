@@ -1,6 +1,6 @@
 /** Annotations on Les Misérables for the board's annotation stories — the host's rows, mapped. */
 
-import type { BoardAnnotation } from '@invana/canvas-ui';
+import type { Annotation } from '@invana/canvas-ui';
 import type { GraphData } from '@invana/graph';
 import { lesMiserables } from '@invana/graph-datasets';
 
@@ -8,7 +8,7 @@ const me = { id: 'me', name: 'You', kind: 'person' as const, initials: 'Y' };
 const priya = { id: 'priya', name: 'Priya Nair', kind: 'person' as const, initials: 'PN' };
 const helper = { id: null, name: 'Assistant', kind: 'assistant' as const, initials: 'AI' };
 
-export const ANNOTATIONS: BoardAnnotation[] = [
+export const ANNOTATIONS: Annotation[] = [
   { id: 'n1', kind: 'note', records: [{ id: 'Valjean', kind: 'node' }], text: 'Every thread of the story runs through him', color: 'amber', author: priya, meta: '2 Oct' },
   { id: 'n2', kind: 'note', records: [{ id: 'Javert', kind: 'node' }], text: 'Never in a scene without Valjean after book one', color: 'blue', author: helper, meta: 'Answer 1' },
   { id: 'v1', kind: 'value', records: [{ id: 'Fantine', kind: 'node' }], prop: 'group', valueThen: 9, text: 'Moved groups after the factory chapters', color: 'red', author: me, meta: 'today', canEdit: true, canDelete: true },

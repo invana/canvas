@@ -4,7 +4,7 @@
 // it couples to @invana/canvas-store and is live by default. Folder tracks (see
 // CLAUDE.md): components/ (dumb blocks) · toolbars/ · menus/ · panels/ (store-
 // connected) · editors/ (schema state editors) · views/ (presentational) ·
-// apps/ (GraphCanvasApp) · hooks/ (turnkey) · behaviours/ (UI-rendering wrappers).
+// shell/ (GraphCanvasApp, defineCanvasApp) · hooks/ (turnkey) · behaviours/ (UI-rendering wrappers).
 // All chrome comes from @invana/forms / @invana/ui for one visual language.
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1036,7 +1036,7 @@ export {
   POINTER_SELECT_OPTIONS,
   BoardPanels,
   APP_PANEL_COMMAND,
-  BoardLayoutPopover,
+  AppLayoutPopover,
   APP_LAYOUT_COMMAND,
   ZoomField,
   // The board as one component, and its presets for a host that composes its own.
@@ -1044,7 +1044,7 @@ export {
   BOARD_MENUS,
   defaultBoardPanels,
   GRAPH_EXPAND_COMMAND,
-  newBoardElementId,
+  newElementId,
   openBoardPanel,
   openElementEditor,
   ANNOTATE_TOOL_KEYS,
@@ -1171,7 +1171,7 @@ export type {
   AnnotationsPanelView,
   AnnotationsProviderProps,
   AnnotationView,
-  BoardAnnotation,
+  Annotation,
 } from './board';
 export { HistoryViewPanel } from './view-panels/history';
 export type { HistoryViewPanelProps } from './view-panels/history';
@@ -1346,13 +1346,16 @@ export type {
 // `@invana/canvas-react`'s headless hooks/context.
 
 // ─── App (batteries-included composition) ────────────────────────────────────
-export { GraphCanvasApp, CanvasThemeSync, graphCanvasAppBaseConfig, graphCanvasAppLayoutPresets } from './apps';
+export { GraphCanvasApp, CanvasThemeSync, graphCanvasAppBaseConfig, graphCanvasAppLayoutPresets } from './shell';
 // The engine half on its own (rfc:feat-2026-10-05-graph-canvas-app-engine-is-welded-to-its-layout):
 // a root that owns + scopes the engine, and a surface that draws it — for hosts
 // that lay the canvas out themselves, such as a board panel.
-export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec, mergeAppSpec } from './apps';
-export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './apps';
-export type { CanvasThemeSyncProps } from './apps';
+export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec, mergeAppSpec } from './shell';
+export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './shell';
+export type { CanvasThemeSyncProps } from './shell';
+// A standard app: the shell plus its defaults, `extends` one level deep.
+export { defineCanvasApp } from './shell';
+export type { CanvasApp, CanvasAppDefaults, CanvasAppProps } from './shell';
 export type {
   GraphCanvasAppRootProps,
   GraphCanvasAppSurfaceProps,
@@ -1364,7 +1367,7 @@ export type {
   BottomSpan,
   GraphCanvasAppHeaderOptions,
   GraphCanvasAppFooterOptions,
-} from './apps';
+} from './shell';
 
 // ─── Toolbars ──────────────────────────────────────────────────────────────
 // `CanvasControlsToolbar` self-wires from context (React Flow's `<Controls>`);

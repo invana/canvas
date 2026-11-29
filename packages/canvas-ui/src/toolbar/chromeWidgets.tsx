@@ -262,7 +262,7 @@ export const CHROME_TOOLBAR_WIDGETS = {
   'view-readout': ViewReadoutWidget,
   fullscreen: FullscreenWidget,
   'graph-legend': GraphLegendWidget,
-  'board-mode': AppModeWidget,
+  'app-mode': AppModeWidget,
   'pointer-tools': PointerToolsWidget,
   'zoom-field': ZoomFieldWidget,
 };

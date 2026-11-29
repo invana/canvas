@@ -27,7 +27,7 @@ import {
   type AnnotationPatch,
   type AnnotationRecordRef,
   type AnnotationView,
-  type BoardAnnotation,
+  type Annotation,
   DEFAULT_ANNOTATION_VIEW,
 } from './types';
 
@@ -38,7 +38,7 @@ export const DRAFT_ID = '__draft__';
 export type AnnotationsPanelView = { kind: 'list' } | { kind: 'record'; recordId: string } | { kind: 'detail'; id: string };
 
 export interface AnnotationsProviderProps {
-  annotations?: readonly BoardAnnotation[];
+  annotations?: readonly Annotation[];
   onCreate?: (draft: AnnotationDraft) => void | Promise<unknown>;
   onUpdate?: (id: string, patch: AnnotationPatch) => void | Promise<unknown>;
   onDelete?: (id: string) => void | Promise<unknown>;
@@ -51,9 +51,9 @@ export interface AnnotationsProviderProps {
 }
 
 export interface AnnotationsContextValue {
-  annotations: readonly BoardAnnotation[];
+  annotations: readonly Annotation[];
   /** The one being written, drawn and listed like the rest. */
-  draft: BoardAnnotation | null;
+  draft: Annotation | null;
   view: AnnotationView;
   actor: AnnotationActor;
   /** Node and relationship ids on the board now. */
@@ -62,10 +62,10 @@ export interface AnnotationsContextValue {
   panel: AnnotationsPanelView;
   error: string | null;
   canLoad: boolean;
-  isMine: (a: BoardAnnotation) => boolean;
-  onBoard: (a: BoardAnnotation) => boolean;
+  isMine: (a: Annotation) => boolean;
+  onBoard: (a: Annotation) => boolean;
   /** Hidden by the Legend or one by one — never in Present for a step's own. */
-  hidden: (a: BoardAnnotation) => boolean;
+  hidden: (a: Annotation) => boolean;
   select: (id: string | null) => void;
   openPanel: (view: AnnotationsPanelView) => void;
   /** Start writing one: on a record, on a value, a highlight or a group. */
@@ -112,13 +112,13 @@ export function AnnotationsProvider({
   const canvas = useGraphCanvas();
   const mode = useAppMode(canvas);
 
-  const [ownList, setOwnList] = useState<BoardAnnotation[]>([]);
+  const [ownList, setOwnList] = useState<Annotation[]>([]);
   const raw = annotationsProp ?? ownList;
   const [ownView, setOwnView] = useState<AnnotationView>(DEFAULT_ANNOTATION_VIEW);
   const view = viewProp ?? ownView;
   const setView = useCallback((next: AnnotationView) => (onViewChange ?? setOwnView)(next), [onViewChange]);
 
-  const [draft, setDraft] = useState<BoardAnnotation | null>(null);
+  const [draft, setDraft] = useState<Annotation | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panel, setPanel] = useState<AnnotationsPanelView>({ kind: 'list' });
   const [error, setError] = useState<string | null>(null);
@@ -134,12 +134,12 @@ export function AnnotationsProvider({
   }, [raw, loaded, canvas]);
 
   const isMine = useCallback(
-    (a: BoardAnnotation) => a.author.kind === 'person' && (a.author.id ? a.author.id === actor.id : a.canEdit === true),
+    (a: Annotation) => a.author.kind === 'person' && (a.author.id ? a.author.id === actor.id : a.canEdit === true),
     [actor.id],
   );
-  const onBoard = useCallback((a: BoardAnnotation) => a.records.some((r) => loaded.has(r.id)), [loaded]);
+  const onBoard = useCallback((a: Annotation) => a.records.some((r) => loaded.has(r.id)), [loaded]);
   const hidden = useCallback(
-    (a: BoardAnnotation) => {
+    (a: Annotation) => {
       const h = view.hidden;
       if (h.all || view.hiddenIds?.includes(a.id)) return true;
       if (a.author.kind === 'assistant' ? h.assistant : isMine(a) ? h.mine : h.others) return true;
@@ -194,7 +194,7 @@ export function AnnotationsProvider({
   const save = useCallback(
     (d: AnnotationDraft) => {
       if (onCreate) return report(onCreate(d));
-      const a: BoardAnnotation = {
+      const a: Annotation = {
         ...d,
         id: `local-${++localSeq}`,
         author: { id: actor.id ?? null, name: 'You', kind: 'person', initials: 'Y' },
@@ -383,12 +383,12 @@ function same(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
 }
 
 /** `By you`, `By others`, `By the assistant` — what the Legend and the panel call each author group. */
-export function authorGroup(a: BoardAnnotation, isMine: (a: BoardAnnotation) => boolean): 'mine' | 'others' | 'assistant' {
+export function authorGroup(a: Annotation, isMine: (a: Annotation) => boolean): 'mine' | 'others' | 'assistant' {
   return a.author.kind === 'assistant' ? 'assistant' : isMine(a) ? 'mine' : 'others';
 }
 
 /** What an annotation is on, in words: `DXB · on_time`, `LHR–DXB`, `7 records`. */
-export function whereOf(a: BoardAnnotation): string {
+export function whereOf(a: Annotation): string {
   if (a.kind === 'note' || a.kind === 'value') {
     const r = a.records[0];
     const name = r?.label || r?.id || '';

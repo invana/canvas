@@ -20,5 +20,5 @@ export {
   type AnnotationPatch,
   type AnnotationRecordRef,
   type AnnotationView,
-  type BoardAnnotation,
+  type Annotation,
 } from './types';

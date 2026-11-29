@@ -26,7 +26,7 @@ import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRe
 import { BOARD_IDS } from '../presets';
 import { ANNOTATION_FRAMES_LAYER, annotationNodeId } from './AnnotationsProjection';
 import { DRAFT_ID, recordsOf, useAnnotations } from './AnnotationsProvider';
-import type { BoardAnnotation } from './types';
+import type { Annotation } from './types';
 
 const BAR_H = 34;
 const COLORS: AnnotationColor[] = ['amber', 'blue', 'green', 'red', 'grey'];
@@ -105,7 +105,7 @@ export function AnnotationsOverlay(_props: AnnotationsOverlayProps) {
     return { x: c.x - w / 2, y: c.y - h / 2, w, h };
   };
   /** Where an annotation is drawn: its card, its frame, or round its highlighted records. */
-  const boxOfAnnotation = (a: BoardAnnotation): ScreenBox | null => {
+  const boxOfAnnotation = (a: Annotation): ScreenBox | null => {
     if (a.kind === 'note' || a.kind === 'value') return boxOf(annotationNodeId(a.id));
     if (a.kind === 'group') {
       const f = canvas.layers.get<GroupFramesLayer>(ANNOTATION_FRAMES_LAYER)?.frameBounds(a.id);
@@ -269,7 +269,7 @@ export function AnnotationsOverlay(_props: AnnotationsOverlayProps) {
 }
 
 /** The text of the one being written: Enter with ⌘ or leaving it saves, Esc drops it. */
-function DraftEditor({ kind }: { kind: BoardAnnotation['kind'] }) {
+function DraftEditor({ kind }: { kind: Annotation['kind'] }) {
   const ctx = useAnnotations();
   const [text, setText] = useState(ctx.draft?.text ?? '');
   const done = () => ctx.commit(text);
@@ -304,7 +304,7 @@ function GroupNameField() {
 }
 
 /** Over the selected annotation: its colour, then delete — or why not. */
-function FormatBar({ a, x, y, onColor, onDelete }: { a: BoardAnnotation; x: number; y: number; onColor: (c: AnnotationColor) => void; onDelete: () => void }): ReactNode {
+function FormatBar({ a, x, y, onColor, onDelete }: { a: Annotation; x: number; y: number; onColor: (c: AnnotationColor) => void; onDelete: () => void }): ReactNode {
   return (
     <div role="toolbar" aria-label={`Annotation by ${a.author.name}`} className="bg-card pointer-events-auto absolute flex items-center gap-0.5 rounded-md border p-0.5 shadow-md" style={{ left: x, top: y }}>
       {a.canEdit &&

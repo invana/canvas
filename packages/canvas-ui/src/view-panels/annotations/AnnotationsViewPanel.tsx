@@ -32,7 +32,7 @@ import { useEffect, useState } from 'react';
 
 import { authorGroup, DRAFT_ID, labelOf, recordsOf, useAnnotations, whereOf } from '../../board/annotations/AnnotationsProvider';
 import { fmt } from '../../board/annotations/AnnotationsOverlay';
-import type { BoardAnnotation } from '../../board/annotations/types';
+import type { Annotation } from '../../board/annotations/types';
 import { BOARD_IDS } from '../../board/presets';
 
 export interface AnnotationsViewPanelProps {
@@ -62,7 +62,7 @@ export function AnnotationsCount() {
   return n ? <>{n} here</> : null;
 }
 
-function rowProps(a: BoardAnnotation) {
+function rowProps(a: Annotation) {
   return {
     kind: a.kind,
     color: a.color,

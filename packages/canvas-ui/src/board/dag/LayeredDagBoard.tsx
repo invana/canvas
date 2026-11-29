@@ -44,7 +44,7 @@ import {
 import type { ClickSelectBehaviour as ClickSelect, GraphCanvas, GraphData, GraphEdge, GraphNode } from '@invana/graph';
 import { MousePointer2, Settings, Spline } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GraphCanvasApp } from '../../apps';
+import { GraphCanvasApp } from '../../shell';
 import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
 import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';

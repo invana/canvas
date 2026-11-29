@@ -54,7 +54,7 @@ export const BoardToolKeysStory: Story = {
           offset={12}
           surface="hairline"
           items={[
-            { type: 'widget', widget: 'board-mode' },
+            { type: 'widget', widget: 'app-mode' },
             { type: 'divider', modes: ['edit'] },
             { type: 'toggle', key: 'add', command: 'tool.active', args: { value: 'add' }, icon: 'node-add', label: 'Add node (N)', modes: ['edit'] },
             { type: 'toggle', key: 'connect', command: 'tool.active', args: { value: 'connect' }, icon: 'connect', label: 'Connect (C, or hold Shift)', modes: ['edit'] }

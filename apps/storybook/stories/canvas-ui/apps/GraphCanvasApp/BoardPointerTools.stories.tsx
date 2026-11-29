@@ -15,7 +15,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useMemo, useState } from 'react';
 import { useGraphCanvas } from '@invana/canvas-react';
-import { GraphBoard, type BoardAnnotation } from '@invana/canvas-ui';
+import { GraphBoard, type Annotation } from '@invana/canvas-ui';
 import { ANNOTATIONS, aroundValjean } from './annotationFixtures';
 
 const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/BoardPointerTools' };
@@ -41,7 +41,7 @@ export const BoardPointerToolsStory: Story = {
   name: 'BoardPointerTools',
   render: () => {
     const data = useMemo(aroundValjean, []);
-    const [annotations, setAnnotations] = useState<BoardAnnotation[]>(ANNOTATIONS);
+    const [annotations, setAnnotations] = useState<Annotation[]>(ANNOTATIONS);
     return (
       <div style={{ height: '100vh' }}>
         <GraphBoard

@@ -33,7 +33,7 @@ export function openElementEditor(canvas: Canvas, kind: 'node' | 'edge', id: str
 }
 
 /** A drawn element's id until a backend gives it its own. */
-export function newBoardElementId(): string {
+export function newElementId(): string {
   return `new-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
 }
 
@@ -41,7 +41,7 @@ const targetOf = (args: unknown): CommandTarget | undefined =>
   args && typeof args === 'object' ? (args as { target?: CommandTarget }).target : undefined;
 
 /** Register `element.edit` and `element.add` on `canvas` while mounted. */
-export function useElementCommands(canvas: Canvas | null, layerId = 'graph', newId: () => string = newBoardElementId): void {
+export function useElementCommands(canvas: Canvas | null, layerId = 'graph', newId: () => string = newElementId): void {
   useEffect(() => {
     if (!canvas) return;
     const offs = [

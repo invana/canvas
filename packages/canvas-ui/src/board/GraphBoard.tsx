@@ -102,10 +102,10 @@ import { useApplyTypeStyling } from '../view-panels/styling/useApplyTypeStyling'
 import { AnnotationsOverlay } from './annotations/AnnotationsOverlay';
 import { AnnotationsProjection } from './annotations/AnnotationsProjection';
 import { AnnotationsProvider } from './annotations/AnnotationsProvider';
-import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, BoardAnnotation } from './annotations/types';
-import { BoardLayoutPopover } from './BoardLayoutPopover';
+import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, Annotation } from './annotations/types';
+import { AppLayoutPopover } from './AppLayoutPopover';
 import { type BoardPanelSpec, BoardPanels } from './BoardPanels';
-import { GRAPH_EXPAND_COMMAND, newBoardElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
+import { GRAPH_EXPAND_COMMAND, newElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
 import { type DefaultBoardPanelsOptions, defaultBoardPanels } from './defaultBoardPanels';
 import { HAND_TOOL } from './PointerTools';
 import {
@@ -190,7 +190,7 @@ export interface GraphBoardProps {
    * the Annotations panel. Controlled with the callbacks below; without them
    * the board keeps its own.
    */
-  annotations?: readonly BoardAnnotation[];
+  annotations?: readonly Annotation[];
   onAnnotationCreate?: (draft: AnnotationDraft) => void | Promise<unknown>;
   onAnnotationUpdate?: (id: string, patch: AnnotationPatch) => void | Promise<unknown>;
   onAnnotationDelete?: (id: string) => void | Promise<unknown>;
@@ -467,7 +467,7 @@ export function GraphBoard({
       />
 
       <AppContextMenus menus={boardMenus} />
-      <BoardLayoutPopover />
+      <AppLayoutPopover />
       <BoardPanels
         panels={rail}
         defaultOpen={defaultPanel}
@@ -516,7 +516,7 @@ function EditTools() {
         targetLayerId={BOARD_IDS.graph}
         modes={['add']}
         createNode={(at: { x: number; y: number }): GraphNode => ({
-          id: newBoardElementId(),
+          id: newElementId(),
           type: UNKNOWN_TYPE,
           position: { x: at.x, y: at.y },
           pinned: true,
@@ -528,7 +528,7 @@ function EditTools() {
         targetLayerId={BOARD_IDS.graph}
         modes={['connect']}
         createEdge={(source: string, target: string): GraphEdge => ({
-          id: newBoardElementId(),
+          id: newElementId(),
           type: UNKNOWN_TYPE,
           source,
           target,

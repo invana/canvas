@@ -21,7 +21,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig, ToolbarItemPatch } from '@invana/canvas';
 import { AppModes, ElkLayout, MiniMapLayer, Toolbar, type AppModeSpec } from '@invana/canvas-react';
-import { BoardLayoutPopover, GraphCanvasApp, type AppSpec } from '@invana/canvas-ui';
+import { AppLayoutPopover, GraphCanvasApp, type AppSpec } from '@invana/canvas-ui';
 import { twitterActivity } from '@invana/graph-datasets';
 
 const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/AppContextMenus' };
@@ -67,13 +67,13 @@ export const AppContextMenusStory: Story = {
         {/* Tree, Flow and Radial are ELK presets — without it the Layout card offers Network alone. */}
         <ElkLayout id="elk" targetLayerId="graph" />
         <MiniMapLayer backgroundLayerId="background" position="bottom-left" />
-        <Toolbar id="row" region="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
+        <Toolbar id="row" region="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'app-mode' }]} />
         <Toolbar
           id="hint"
           region="footer-left"
           items={[{ type: 'text', text: 'Right-click the board, a node or a relationship · Shift-drag to select several' }]}
         />
-        <BoardLayoutPopover />
+        <AppLayoutPopover />
       </GraphCanvasApp>
     );
   }

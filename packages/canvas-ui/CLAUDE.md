@@ -45,7 +45,7 @@ src/
 │                 instance (node-style{,/simple,/composite}, node-style-overview,
 │                 node-styling, node-structure, schema, hover-preview-card)
 ├─ view-panels/  presentational *ViewPanel surfaces (SchemaViewPanel, LayersViewPanel, CanvasFiltersViewPanel, preview cards) — props in → JSX. A tab strip over pages is the kit's `Workbook` (`@invana/ui`), not a view panel here
-├─ apps/         GraphCanvasApp (+ header/footer) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
+├─ shell/        GraphCanvasApp (+ header/footer) and defineCanvasApp (a standard app = defaults + the shell, `extends` one level) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
 ├─ boards/       the `@invana/canvas-ui/boards` entry — canvas panels for the kit's `@invana/boards` (see "Boards" below)
 ├─ hooks/        UI-only turnkey hooks (useSidePanels — activity-bar for GraphCanvasApp side panels: descriptors → shared-toolbar `items` + active-panel `region`, one docked at a time; useDevTool, useMiniMap)
 └─ shared/       colour utils + presets used across tracks
@@ -66,7 +66,7 @@ One barrel (`index.ts`), sectioned. The folder split is internal organisation; c
 ## Two component flavours: dumb vs connected
 
 - **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarControls`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
-- **Connected components** (`toolbars/`, `menus/`, `apps/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
+- **Connected components** (`toolbars/`, `menus/`, `shell/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
 
 ## Self-wiring: zero-config via context (and multiple canvases on one page)
 
@@ -121,7 +121,7 @@ store.updateNode(id, { style: { ...resolveNodeStyle(node), ...formToStyle(values
 ## Rules
 
 - **No `pixi.js`; no `@invana/canvas` beyond types.** Reach the engine only through `@invana/canvas-react` hooks/context. `@invana/canvas-store` and `@invana/graph` are **types-only**.
-- **Dumb blocks stay dumb** (`components/`): no hooks, no store, no engine — props in / callbacks out. Store wiring lives in the connected components (`toolbars/`, `menus/`, `apps/`, `editor-panels/`, connected editor wrappers).
+- **Dumb blocks stay dumb** (`components/`): no hooks, no store, no engine — props in / callbacks out. Store wiring lives in the connected components (`toolbars/`, `menus/`, `shell/`, `editor-panels/`, connected editor wrappers).
 - **Connected components resolve the canvas via context, never a global.** `useResolvedCanvas(props.canvas ?? context)`; optional `canvas` prop for out-of-tree targeting. This is what makes multiple canvases on one page work — see the self-wiring section.
 - **No module-level / shared mutable state.** Every component must be safe with N concurrent canvases on one page. No singleton store, no global "current canvas".
 - **`@invana/canvas-react` stays a peer dependency** (single, deduped instance) so the context object is shared between the host's root and this package's consumers — a duplicate copy silently breaks `useCanvas()`.

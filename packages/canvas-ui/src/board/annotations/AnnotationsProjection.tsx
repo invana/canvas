@@ -47,7 +47,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { BOARD_IDS } from '../presets';
 import { DRAFT_ID, useAnnotations } from './AnnotationsProvider';
-import { ANNOTATION_TOKEN, type BoardAnnotation } from './types';
+import { ANNOTATION_TOKEN, type Annotation } from './types';
 
 const COLORS: AnnotationColor[] = ['amber', 'blue', 'green', 'red', 'grey'];
 const FALLBACK: Record<AnnotationColor, number> = {
@@ -162,7 +162,7 @@ export function AnnotationsProjection() {
     const store = layer.store;
     const drawing = mode !== 'focus';
     const density = mode === 'annotate' ? 'full' : ctx.view.density;
-    const all: BoardAnnotation[] = ctx.draft ? [...ctx.annotations, ctx.draft] : [...ctx.annotations];
+    const all: Annotation[] = ctx.draft ? [...ctx.annotations, ctx.draft] : [...ctx.annotations];
     const shown = drawing ? all.filter((a) => a.id === DRAFT_ID || (ctx.onBoard(a) && !ctx.hidden(a))) : [];
 
     // ── what the graph should hold ───────────────────────────────────────────

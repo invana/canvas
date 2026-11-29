@@ -13,7 +13,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
-import { GraphBoard, type AnnotationView, type BoardAnnotation } from '@invana/canvas-ui';
+import { GraphBoard, type AnnotationView, type Annotation } from '@invana/canvas-ui';
 import { ANNOTATIONS, aroundValjean } from './annotationFixtures';
 
 const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/BoardAnnotationsHideAll' };
@@ -24,7 +24,7 @@ export const BoardAnnotationsHideAllStory: Story = {
   name: 'BoardAnnotationsHideAll',
   render: function Render() {
     const data = useMemo(aroundValjean, []);
-    const [annotations] = useState<BoardAnnotation[]>(ANNOTATIONS);
+    const [annotations] = useState<Annotation[]>(ANNOTATIONS);
     const [view, setView] = useState<AnnotationView>({ density: 'full', hidden: {} });
     return (
       <div className="h-screen">

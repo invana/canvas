@@ -131,7 +131,7 @@ const ITEMS = defineToolbarItems([
   { type: 'widget', key: 'view-readout', widget: 'view-readout' },
   { type: 'widget', key: 'fullscreen', widget: 'fullscreen' },
   { type: 'widget', key: 'graph-legend', widget: 'graph-legend' },
-  { type: 'widget', key: 'board-mode', widget: 'board-mode' },
+  { type: 'widget', key: 'app-mode', widget: 'app-mode' },
   { type: 'widget', key: 'pointer-tools', widget: 'pointer-tools' },
   { type: 'widget', key: 'zoom-field', widget: 'zoom-field' },
 ]);

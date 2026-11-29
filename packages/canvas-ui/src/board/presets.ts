@@ -89,7 +89,7 @@ export const ANNOTATE_TOOLS: readonly ToolbarItemSpec[] = (
 
 /** The row while working: the picker, then the mode's tools. */
 export const BOARD_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
-  'board-mode',
+  'app-mode',
   { type: 'divider' },
   'pointer-tools',
   // Layout ▾ — the preset cards over `layout.preset`, the same binding as right-click *Layout…*.
@@ -107,7 +107,7 @@ export const BOARD_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
 
 /** The row while viewing: the picker alone (Focus), or with the stepper (Present). */
 export const BOARD_VIEW_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
-  'board-mode',
+  'app-mode',
   { type: 'divider', modes: ['present'] },
   { key: 'playbook-stepper', modes: ['present'] },
 ]);

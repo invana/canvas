@@ -61,7 +61,7 @@ import {
 } from '@invana/graph';
 import { Link2, Settings } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GraphCanvasApp } from '../../apps';
+import { GraphCanvasApp } from '../../shell';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
 import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
 import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';

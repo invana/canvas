@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 
 import { ToolbarControls } from '../components';
-import type { GraphCanvasAppControlContext } from '../apps/GraphCanvasAppRoot';
+import type { GraphCanvasAppControlContext } from '../shell/GraphCanvasAppRoot';
 
 export interface ThemeToggleProps {
   /** The app control context — supplies `themeKind` + `toggleTheme`. */

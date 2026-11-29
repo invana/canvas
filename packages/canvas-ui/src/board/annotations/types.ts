@@ -1,7 +1,7 @@
 /**
  * The board's annotations — what a host says about its records, drawn on the
  * board. The board keeps no backend: a host maps its own rows onto
- * {@link BoardAnnotation} and is called back to create, change and delete them.
+ * {@link Annotation} and is called back to create, change and delete them.
  */
 
 import type { AnnotationColor, AuthorTone } from '@invana/ui';
@@ -26,7 +26,7 @@ export interface AnnotationAuthorRef {
 }
 
 /** One annotation, as the board draws it. */
-export interface BoardAnnotation {
+export interface Annotation {
   id: string;
   kind: AnnotationKind;
   records: readonly AnnotationRecordRef[];
@@ -61,7 +61,7 @@ export interface AnnotationDraft {
   color: AnnotationColor;
 }
 
-export type AnnotationPatch = Partial<Pick<BoardAnnotation, 'text' | 'label' | 'color'>>;
+export type AnnotationPatch = Partial<Pick<Annotation, 'text' | 'label' | 'color'>>;
 
 /** The Legend's switches. `all` hides every one; the rest hide by author or kind. */
 export type AnnotationHideKey = 'all' | 'mine' | 'others' | 'assistant' | 'highlight' | 'group';

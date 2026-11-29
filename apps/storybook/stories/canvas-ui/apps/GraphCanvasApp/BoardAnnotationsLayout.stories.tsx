@@ -15,7 +15,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import { useGraphCanvas } from '@invana/canvas-react';
-import { GraphBoard, type BoardAnnotation } from '@invana/canvas-ui';
+import { GraphBoard, type Annotation } from '@invana/canvas-ui';
 import { Button } from '@invana/ui';
 import { ANNOTATIONS, aroundValjean } from './annotationFixtures';
 
@@ -46,7 +46,7 @@ export const BoardAnnotationsLayoutStory: Story = {
   name: 'BoardAnnotationsLayout',
   render: function Render() {
     const data = useMemo(aroundValjean, []);
-    const [annotations] = useState<BoardAnnotation[]>(ANNOTATIONS);
+    const [annotations] = useState<Annotation[]>(ANNOTATIONS);
     return (
       <div className="h-screen">
         <GraphBoard data={data} config={CONFIG} annotations={annotations} annotationActor={{ id: 'me', canWrite: true }}>

@@ -24,7 +24,7 @@ Rules:
 | ID | Rule |
 |---|---|
 | R1 | An app has **no logic of its own**: `defineCanvasApp({...})` returns `<GraphCanvasApp>` with those defaults merged under the caller's props |
-| R2 | Composition, never inheritance. `extends: '<app>'` builds on another app's defaults, one level deep |
+| R2 | Composition, never inheritance. `extends: ExplorerApp` builds on another app's defaults, one level deep |
 | R3 | Apps are named `*App`, never `*Board` — `Board` is the design kit's dashboard and Studio's Explore board |
 | R4 | Behaviour lives in the catalog, so every app can use all of it |
 | R5 | Code never goes in JSON: a custom panel, command, widget or icon is registered by name in code; the JSON names it |

@@ -1,7 +1,7 @@
 /**
  * **App modes — the work-mode switcher.** `<AppModes>` (canvas-react) holds
  * the board's mode, a viewer's choice that is never saved, as the `app.mode`
- * command; the `board-mode` widget is its picker. Toolbars and their items
+ * command; the `app-mode` widget is its picker. Toolbars and their items
  * say which modes they show in (`modes`), so one declaration covers every mode:
  *
  * | Mode | Group | The row shows |
@@ -76,7 +76,7 @@ export const AppModesStory: Story = {
           surface="hairline"
           modes={['explore', 'edit', 'annotate']}
           items={[
-            { type: 'widget', widget: 'board-mode' },
+            { type: 'widget', widget: 'app-mode' },
             { type: 'divider' },
             {
               type: 'choice',
@@ -108,7 +108,7 @@ export const AppModesStory: Story = {
           modes={['focus', 'present']}
           fade="idle"
           items={[
-            { type: 'widget', widget: 'board-mode' },
+            { type: 'widget', widget: 'app-mode' },
             { type: 'divider', modes: ['present'] },
             { type: 'widget', widget: 'playbook-stepper', modes: ['present'] }
           ]}

@@ -4,12 +4,12 @@ export { PointerTools, HAND_TOOL, POINTER_SELECT_OPTIONS } from './PointerTools'
 export type { PointerToolsProps, PointerSelectOption } from './PointerTools';
 export { BoardPanels, APP_PANEL_COMMAND } from './BoardPanels';
 export type { BoardPanelsProps, BoardPanelSpec } from './BoardPanels';
-export { BoardLayoutPopover, APP_LAYOUT_COMMAND } from './BoardLayoutPopover';
+export { AppLayoutPopover, APP_LAYOUT_COMMAND } from './AppLayoutPopover';
 export { ZoomField } from './ZoomField';
 export type { ZoomFieldProps } from './ZoomField';
 export { GraphBoard } from './GraphBoard';
 export type { GraphBoardLayoutRun, GraphBoardPolicies, GraphBoardProps } from './GraphBoard';
-export { GRAPH_EXPAND_COMMAND, newBoardElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
+export { GRAPH_EXPAND_COMMAND, newElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
 export { defaultBoardPanels } from './defaultBoardPanels';
 export type { DefaultBoardPanelsOptions } from './defaultBoardPanels';
 export {
@@ -101,5 +101,5 @@ export type {
   AnnotationsPanelView,
   AnnotationsProviderProps,
   AnnotationView,
-  BoardAnnotation,
+  Annotation,
 } from './annotations';

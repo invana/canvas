@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { GraphCanvas } from '@invana/graph';
 
 import type { ToolbarIcon, ToolbarToggleControl } from '../components';
-import type { GraphCanvasAppControlContext, GraphCanvasAppSectionOptions } from '../apps';
+import type { GraphCanvasAppControlContext, GraphCanvasAppSectionOptions } from '../shell';
 
 /**
  * A dockable side panel, described declaratively. The hook turns each of these
