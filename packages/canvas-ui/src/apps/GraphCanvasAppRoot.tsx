@@ -56,7 +56,8 @@ import { LassoSelectBehaviour } from '@invana/canvas-react';
 import { EntranceBehaviour } from '@invana/canvas-react';
 import { ColorByBehaviour } from '@invana/canvas-react';
 import { ThemeBehaviour } from '@invana/canvas-react';
-import { Toolbars, type ToolbarsProps } from '../toolbar';
+import { Toolbars } from '../toolbar';
+import { AppRegistryProvider, useRegisterCommands, type AppCommand, type AppRegistryProviderProps } from '../registry/AppRegistry';
 
 // ─── Cross-cutting types ──────────────────────────────────────────────────────
 
@@ -256,7 +257,6 @@ function GraphCanvasAppMain({
   onReady,
   telemetry,
   preference,
-  toolbars,
   children,
 }: {
   data: GraphData;
@@ -268,7 +268,6 @@ function GraphCanvasAppMain({
   onReady: (canvas: GraphCanvas | null) => void;
   telemetry?: CanvasTelemetryConfig;
   preference?: RenderPreference;
-  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
   children?: ReactNode;
 }) {
   return (
@@ -340,7 +339,7 @@ function GraphCanvasAppMain({
       {/* Draws every `definition.toolbars` spec (from <Toolbar>
           children, config, an import, …) over the canvas host. Nothing
           renders while there are none. */}
-      <Toolbars {...toolbars} />
+      <Toolbars />
 
       {/* Last child: publishes the live engine to the lifted context. */}
       <CanvasReady onReady={onReady} />
@@ -360,7 +359,6 @@ interface SurfaceValue {
   onReady: (canvas: GraphCanvas | null) => void;
   telemetry?: CanvasTelemetryConfig;
   preference?: RenderPreference;
-  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
 }
 
 const SurfaceContext = createContext<SurfaceValue | null>(null);
@@ -395,8 +393,18 @@ export interface GraphCanvasAppRootProps {
   preference?: RenderPreference;
   /** `true` = console performance metrics, unless {@link telemetry} is given. */
   debug?: boolean;
-  /** Extra icons / widgets the toolbars may name (merged over the defaults). */
-  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
+  /** Panel components the app's panels may name, merged over the panel catalog. */
+  panels?: AppRegistryProviderProps['panels'];
+  /**
+   * Commands registered on the canvas while the app is mounted, so its items,
+   * menus and ⌘K can name them. A bare function is the command's `run`. Keep
+   * the reference stable.
+   */
+  commands?: Readonly<Record<string, AppCommand>>;
+  /** Icons the app's items may name, merged over `DEFAULT_TOOLBAR_ICONS`. */
+  icons?: AppRegistryProviderProps['icons'];
+  /** Toolbar widgets the app's items may name, merged over `DEFAULT_TOOLBAR_WIDGETS`. */
+  widgets?: AppRegistryProviderProps['widgets'];
   /** Convenience width (number → px). Default: fill the parent. */
   width?: number | string;
   /** Convenience height (number → px). Default: fill the parent. */
@@ -437,7 +445,10 @@ export function GraphCanvasAppRoot({
   telemetry: telemetryProp,
   preference,
   debug,
-  toolbars,
+  panels,
+  commands,
+  icons,
+  widgets,
   width,
   height,
   style,
@@ -506,10 +517,12 @@ export function GraphCanvasAppRoot({
       onReady: handleReady,
       telemetry,
       preference,
-      toolbars,
     }),
-    [data, mergedConfig, bundle, followTheme, instanceKey, handleReady, telemetry, preference, toolbars],
+    [data, mergedConfig, bundle, followTheme, instanceKey, handleReady, telemetry, preference],
   );
+
+  // The app's commands live on its canvas while it is mounted.
+  useRegisterCommands(canvas, commands);
 
   // The root box is sized to fill its parent by default, so the same engine works
   // full-page, in a story, and bounded inside a board panel. Theme classes live on
@@ -522,6 +535,11 @@ export function GraphCanvasAppRoot({
   // live engine. `wrap` sits outermost — above the lifted context — so an
   // arrangement can hoist its own providers above every region alike.
   const tree = (
+    <AppRegistryProvider
+      {...(panels ? { panels } : {})}
+      {...(icons ? { icons } : {})}
+      {...(widgets ? { widgets } : {})}
+    >
     <AppContext.Provider value={ctx}>
       <SurfaceContext.Provider value={surface}>
         <CanvasContext.Provider value={canvas}>
@@ -545,6 +563,7 @@ export function GraphCanvasAppRoot({
         </CanvasContext.Provider>
       </SurfaceContext.Provider>
     </AppContext.Provider>
+    </AppRegistryProvider>
   );
 
   return <>{wrap ? wrap(tree) : tree}</>;
@@ -579,7 +598,6 @@ export function GraphCanvasAppSurface({ children }: GraphCanvasAppSurfaceProps) 
       onReady={surface.onReady}
       telemetry={surface.telemetry}
       preference={surface.preference}
-      {...(surface.toolbars ? { toolbars: surface.toolbars } : {})}
     >
       {children}
     </GraphCanvasAppMain>

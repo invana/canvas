@@ -48,12 +48,13 @@ import type { RenderPreference } from '@invana/canvas-react';
 
 import { buildHeaderNav, type GraphCanvasAppHeaderOptions } from './GraphCanvasAppHeader';
 import { buildFooterNav, type GraphCanvasAppFooterOptions } from './GraphCanvasAppFooter';
-import { hasRegionToolbars, type ToolbarsProps } from '../toolbar';
+import { hasRegionToolbars } from '../toolbar';
 import {
   GraphCanvasAppRoot,
   GraphCanvasAppSurface,
   useGraphCanvasApp,
   type GraphCanvasAppControlContext,
+  type GraphCanvasAppRootProps,
 } from './GraphCanvasAppRoot';
 
 // Re-export the layout's bottom-span union so consumers can type the `bottomSpan`
@@ -264,11 +265,20 @@ export interface GraphCanvasAppProps {
    */
   children?: ReactNode;
   /**
-   * Extra icons / widgets the toolbars may name (merged over the
-   * defaults). Declare panels as `<Toolbar>` children or via
-   * `config.toolbars`; the app draws them over the canvas.
+   * Panel components the app's panels may name (`PanelSpec.component`), merged
+   * by name over the panel catalog.
    */
-  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
+  panels?: GraphCanvasAppRootProps['panels'];
+  /**
+   * Commands registered on the canvas while the app is mounted — a full
+   * command, or just its `run`: `{ 'studio.score-risk': (canvas, args) => … }`.
+   * Keep the reference stable.
+   */
+  commands?: GraphCanvasAppRootProps['commands'];
+  /** Icons the app's items may name, merged by name over the default icons. */
+  icons?: GraphCanvasAppRootProps['icons'];
+  /** Toolbar widgets the app's items may name, merged by name over the default widgets. */
+  widgets?: GraphCanvasAppRootProps['widgets'];
 }
 
 /**
@@ -373,7 +383,10 @@ export function GraphCanvasApp({
   bottom,
   bottomSpan = 'main-right',
   wrap,
-  toolbars,
+  panels,
+  commands,
+  icons,
+  widgets,
   children,
 }: GraphCanvasAppProps) {
   return (
@@ -387,7 +400,10 @@ export function GraphCanvasApp({
       telemetry={telemetry}
       preference={preference}
       debug={debug}
-      toolbars={toolbars}
+      panels={panels}
+      commands={commands}
+      icons={icons}
+      widgets={widgets}
       width={width}
       height={height}
       style={style}

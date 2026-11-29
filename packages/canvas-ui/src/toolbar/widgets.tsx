@@ -21,7 +21,7 @@ export interface ToolbarWidgetProps {
 
 /**
  * A toolbar **widget**: live UI that a `{ type: 'widget', widget: name }`
- * item names. Register app widgets via `<Toolbars widgets={…}>`.
+ * item names. Register app widgets via `<GraphCanvasApp widgets={…}>` (the app registry).
  *
  * A widget may describe its `options` bag with a static {@link ToolbarWidgetOptionsSpec}
  * — the same `CommandArgSpec` vocabulary a command's `args` use — so the Studio's

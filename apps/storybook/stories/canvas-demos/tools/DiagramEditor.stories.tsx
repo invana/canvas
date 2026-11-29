@@ -393,15 +393,13 @@ export const DiagramEditorStory: Story = {
         onReady={onReady}
         header={{ title: 'Diagram' }}
         footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
-        toolbars={{
-          icons: {
-            'fc-process': Square,
-            'fc-decision': Diamond,
-            'fc-terminator': RectangleHorizontal,
-            'fc-data': Database,
-            'fc-text': Type,
-            'fc-lane': Frame
-          }
+        icons={{
+          'fc-process': Square,
+          'fc-decision': Diamond,
+          'fc-terminator': RectangleHorizontal,
+          'fc-data': Database,
+          'fc-text': Type,
+          'fc-lane': Frame
         }}
         right={
           picked

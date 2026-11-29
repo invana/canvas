@@ -105,6 +105,7 @@ export {
   type ToolbarItemEntry,
   type ToolbarItemPatch,
   type ToolbarItemResolver,
+  type PanelSpec,
   mergeItems,
 } from '@invana/canvas-store';
 

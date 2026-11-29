@@ -488,7 +488,7 @@ export const WhiteboardStory: Story = {
         onReady={onReady}
         header={{ title: 'Whiteboard' }}
         footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
-        toolbars={{ icons: { 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame } }}
+        icons={{ 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame }}
         right={
           picked
             ? {

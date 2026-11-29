@@ -1337,6 +1337,20 @@ export {
   type ToolbarCommandName,
 } from './toolbar';
 
+// App registry — the names an app's JSON can use (panel components, icons,
+// widgets), one per app via `GraphCanvasApp`'s `panels` / `icons` / `widgets`,
+// merged over the built-in catalogs; `commands` go on the canvas. `AppPanel`
+// draws one `PanelSpec` from it.
+export { AppRegistryProvider, useAppRegistry, useRegisterCommands, AppPanel, PANEL_CATALOG } from './registry';
+export type {
+  AppCommand,
+  AppRegistry,
+  AppRegistryProviderProps,
+  PanelComponent,
+  PanelComponentProps,
+  AppPanelProps,
+} from './registry';
+
 // The pixels: the `GraphCanvasApp` shell, assembled toolbars, dumb building-block
 // components, context menus, and the two turnkey UI hooks. All built on
 // `@invana/canvas-react`'s headless hooks/context.

@@ -97,7 +97,7 @@ export const DeckStory: Story = {
     );
 
     return (
-      <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} toolbars={{ widgets }}>
+      <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} widgets={widgets}>
         <Toolbar
           id="tools"
           position="top-left"

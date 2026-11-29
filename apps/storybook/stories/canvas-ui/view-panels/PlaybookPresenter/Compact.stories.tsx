@@ -12,7 +12,7 @@
  *   and one dot per step. It has no buttons, because ◀ ▶ ✕ are the toolbar's.
  *
  * Presenting is the host's state, so *Present* and ✕ are widgets this story
- * registers through `toolbars={{ widgets }}`. canvas-ui ships the parts,
+ * registers through `widgets={widgets}`. canvas-ui ships the parts,
  * not the mode.
  */
 
@@ -103,7 +103,7 @@ function Presenting() {
   );
 
   return (
-    <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} toolbars={{ widgets }}>
+    <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} widgets={widgets}>
       <Toolbar
         id="tools"
         position="top-left"

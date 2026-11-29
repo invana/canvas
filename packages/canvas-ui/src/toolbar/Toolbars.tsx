@@ -4,17 +4,12 @@ import type { Canvas, ToolbarItemSpec, ToolbarAnchor, ToolbarSpec } from '@invan
 import { cn } from '@invana/ui';
 import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
-import { ToolbarSizeContext, ToolbarControls, type ToolbarIcon, type ToolbarControl, type TooltipSide } from '../components';
+import { ToolbarSizeContext, ToolbarControls, type ToolbarControl, type TooltipSide } from '../components';
 import { useToolbarItems } from './ToolbarItems';
-import type { ToolbarWidget } from './widgets';
 import { surfaceClass } from './surface';
 import { tidyDividers } from './tidyDividers';
 
 export interface ToolbarsProps {
-  /** Extra / overriding icons by name, merged over {@link DEFAULT_TOOLBAR_ICONS}. */
-  icons?: Record<string, ToolbarIcon>;
-  /** Extra / overriding widgets by name, merged over {@link DEFAULT_TOOLBAR_WIDGETS}. */
-  widgets?: Record<string, ToolbarWidget>;
   /** Stacking order over the canvas. Default `5`. */
   zIndex?: number;
   /** Explicit canvas; defaults to the context canvas. */
@@ -131,8 +126,6 @@ function usePointerIdle(on: boolean): boolean {
 function ToolbarView({
   spec,
   canvas,
-  icons,
-  widgets,
   zIndex,
   folded,
   onFold,
@@ -142,8 +135,6 @@ function ToolbarView({
   /** The board's mode; items limited to other modes are left out. */
   mode: string | null;
   canvas: Canvas;
-  icons?: Record<string, ToolbarIcon>;
-  widgets?: Record<string, ToolbarWidget>;
   zIndex: number;
   /**
    * Whether a collapsible panel is folded. The viewer's, not the spec's: a host
@@ -158,12 +149,7 @@ function ToolbarView({
     return fold && folded ? items.filter((it) => it.key !== undefined && fold.keep.includes(it.key)) : items;
   }, [spec.items, fold, folded, mode]);
   const idle = usePointerIdle(spec.fade === 'idle');
-  const controls = useToolbarItems(shown, {
-    canvas,
-    ...(icons ? { icons } : {}),
-    ...(widgets ? { widgets } : {}),
-    ...(spec.display ? { display: spec.display } : {}),
-  });
+  const controls = useToolbarItems(shown, { canvas, ...(spec.display ? { display: spec.display } : {}) });
   const items: ToolbarControl[] = fold
     ? [
         ...controls,
@@ -231,12 +217,11 @@ function ToolbarView({
  *
  * Mount it once **inside** the `<Canvas>` / `<GraphCanvas>` (whose host is the
  * positioned ancestor the panels pin to). `GraphCanvasApp` mounts it for you.
- * Item names resolve against the canvas's `commands` registry and the
- * {@link ToolbarsProps.icons icon} / {@link ToolbarsProps.widgets widget}
- * registries; an unknown widget renders nothing and an unknown icon falls back
- * to the item's text.
+ * Item names resolve against the canvas's `commands` registry and the app's
+ * icon / widget registry (`useAppRegistry`); an unknown widget renders nothing
+ * and an unknown icon falls back to the item's text.
  */
-export function Toolbars({ icons, widgets, zIndex = 5, canvas }: ToolbarsProps): ReactNode {
+export function Toolbars({ zIndex = 5, canvas }: ToolbarsProps): ReactNode {
   const resolved = useResolvedCanvas(canvas);
   const panels = useToolbars(resolved);
   const mode = useAppMode(resolved);
@@ -257,8 +242,6 @@ export function Toolbars({ icons, widgets, zIndex = 5, canvas }: ToolbarsProps):
             key={id}
             spec={spec}
             canvas={resolved}
-            icons={icons}
-            widgets={widgets}
             zIndex={zIndex}
             folded={isFolded(id, spec)}
             mode={mode}

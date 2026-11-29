@@ -1,18 +1,13 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { Canvas, ToolbarItemSpec, ToolbarSpec } from '@invana/canvas';
 import { useCommandStates, useToolbarSlot, useResolvedCanvas, type CommandRef } from '@invana/canvas-react';
 
 import { ToolbarControls, type ToolbarIcon, type ToolbarControl, type TooltipSide } from '../components';
 import { APP_PANEL_COMMAND } from './commands';
-import { DEFAULT_TOOLBAR_ICONS } from './icons';
 import { tidyDividers } from './tidyDividers';
-import { DEFAULT_TOOLBAR_WIDGETS, type ToolbarWidget } from './widgets';
+import { useAppRegistry } from '../registry/AppRegistry';
 
 export interface UseToolbarItemsOptions {
-  /** Extra / overriding icons by name, merged over {@link DEFAULT_TOOLBAR_ICONS}. */
-  icons?: Record<string, ToolbarIcon>;
-  /** Extra / overriding widgets by name, merged over {@link DEFAULT_TOOLBAR_WIDGETS}. */
-  widgets?: Record<string, ToolbarWidget>;
   /** Explicit canvas; defaults to the context canvas. */
   canvas?: Canvas | null;
   /** The toolbar's face for every button: icon only, icon and text, or text only. Default: as each item sets. */
@@ -116,8 +111,8 @@ function face(
  * spec → pixels mapping behind both `<Toolbars>` (floating, saved) and the
  * `*Toolbar`s (header content). Commands resolve against the canvas's
  * `commands` registry (enabled / active / value / options stay live), icons
- * and widgets against the registries, and slots against `<Toolbar>`
- * children.
+ * and widgets against the app's registry (`useAppRegistry`), and slots against
+ * `<Toolbar>` children.
  *
  * - `hidden` items are left out, and so is an item whose `when` command's value
  *   is falsy or whose `hiddenWhen` command's value is truthy; dividers left
@@ -138,11 +133,11 @@ function face(
  */
 export function useToolbarItems(
   items: readonly ToolbarItemSpec[],
-  { icons, widgets, canvas, display }: UseToolbarItemsOptions = {},
+  { canvas, display }: UseToolbarItemsOptions = {},
 ): ToolbarControl[] {
   const resolved = useResolvedCanvas(canvas);
-  const iconMap = useMemo(() => ({ ...DEFAULT_TOOLBAR_ICONS, ...icons }), [icons]);
-  const widgetMap = useMemo(() => ({ ...DEFAULT_TOOLBAR_WIDGETS, ...widgets }), [widgets]);
+  // Icon and widget names resolve against the app's registry (the built-in catalogs outside an app).
+  const { icons: iconMap, widgets: widgetMap } = useAppRegistry();
 
   // The commands whose values gate items: shown `when`, hidden `hiddenWhen`, disabled `disabledWhen`.
   const gateNames = [...new Set(items.flatMap((it) => [it.when, it.hiddenWhen, it.disabledWhen].filter((n): n is string => !!n)))];

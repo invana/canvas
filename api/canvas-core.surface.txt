@@ -1,7 +1,7 @@
 # @invana/canvas-core — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (407 exports)
+## . (408 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -176,6 +176,7 @@ OverlayFill
 OverlayFillLike
 OverlaySpace
 OverlayStroke
+PanelSpec
 Patch
 Path
 PathCommand

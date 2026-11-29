@@ -62,6 +62,7 @@ export type {
   ToolbarItemEntry,
   ToolbarItemPatch,
   ToolbarItemResolver,
+  PanelSpec,
 } from '@invana/canvas-core';
 export { mergeItems } from '@invana/canvas-core';
 // Data primitives

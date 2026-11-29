@@ -98,7 +98,7 @@ function Board() {
   );
 
   return (
-    <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady} toolbars={{ widgets }}>
+    <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady} widgets={widgets}>
       <ElkLayout id="elk" targetLayerId="graph" />
 
       <Toolbar

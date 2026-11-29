@@ -2,8 +2,6 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import type { Canvas, CommandArgSpec, ToolbarItemSpec, ToolbarSpec } from '@invana/canvas';
 import { useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
-import type { ToolbarIcon } from '../../components';
-import { DEFAULT_TOOLBAR_ICONS } from '../../toolbar/icons';
 import {
   CANVAS_TOOLBAR_ITEMS,
   EDGE_TYPE_TOOLBAR_ITEMS,
@@ -24,7 +22,8 @@ import {
   ZOOM_TOOLBAR_ITEMS,
   ZOOM_LEVEL_TOOLBAR_ITEMS,
 } from '../../toolbar/presets';
-import { DEFAULT_TOOLBAR_WIDGETS, controlWidgetOptionsSpecs, type ToolbarWidget } from '../../toolbar/widgets';
+import { controlWidgetOptionsSpecs } from '../../toolbar/widgets';
+import { useAppRegistry } from '../../registry/AppRegistry';
 import { ToolbarsEditorPanel } from './ToolbarsEditorPanel';
 
 /** The canvas-ui presets, by display name — the default "Insert preset" list. */
@@ -84,10 +83,6 @@ function useRegistryIds(canvas: Canvas): { layers: string[]; behaviours: string[
 }
 
 export interface ToolbarsEditorProps {
-  /** Extra icons the host's `<Toolbars icons>` registers, so the pickers offer them. */
-  icons?: Record<string, ToolbarIcon>;
-  /** Extra widgets the host's `<Toolbars widgets>` registers. */
-  widgets?: Record<string, ToolbarWidget>;
   /** "Insert preset" choices. Default {@link DEFAULT_TOOLBAR_PRESETS}; `{}` hides the picker. */
   presets?: Readonly<Record<string, readonly ToolbarItemSpec[]>>;
   /** Explicit canvas; defaults to the context canvas. */
@@ -107,7 +102,7 @@ export interface ToolbarsEditorProps {
  * component's `items` change; edit such panels in code, or remove the
  * component.
  */
-export function ToolbarsEditor({ icons, widgets, presets = DEFAULT_TOOLBAR_PRESETS, canvas, className }: ToolbarsEditorProps) {
+export function ToolbarsEditor({ presets = DEFAULT_TOOLBAR_PRESETS, canvas, className }: ToolbarsEditorProps) {
   const resolved = useResolvedCanvas(canvas);
   const panels = useToolbars(resolved);
 
@@ -129,8 +124,9 @@ export function ToolbarsEditor({ icons, widgets, presets = DEFAULT_TOOLBAR_PRESE
   // Registry ids for the layer / behaviour / layout argument pickers.
   const ids = useRegistryIds(resolved);
 
-  const iconNames = useMemo(() => Object.keys({ ...DEFAULT_TOOLBAR_ICONS, ...icons }), [icons]);
-  const widgetMap = useMemo(() => ({ ...DEFAULT_TOOLBAR_WIDGETS, ...widgets }), [widgets]);
+  // The pickers offer the names the app's registry knows.
+  const { icons, widgets: widgetMap } = useAppRegistry();
+  const iconNames = useMemo(() => Object.keys(icons), [icons]);
   const widgetNames = useMemo(() => Object.keys(widgetMap), [widgetMap]);
   // Each widget's `optionsSpec` — its options become fields, like command args.
   const widgetOptions = useMemo(() => controlWidgetOptionsSpecs(widgetMap), [widgetMap]);

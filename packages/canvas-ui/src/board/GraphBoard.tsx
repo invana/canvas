@@ -93,6 +93,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type ToolbarWidget, Toolbars } from '../toolbar';
 import { resolveToolbarItem } from '../toolbar/catalog';
+import { AppRegistryProvider } from '../registry/AppRegistry';
 import { BoardContextMenus } from '../menus/BoardContextMenus';
 import { PlaybookPresenter } from '../view-panels/playbook';
 import { typeColor } from '../view-panels/schema';
@@ -469,7 +470,9 @@ export function GraphBoard({
       {onViewTargetChange && <ViewTarget onChange={onViewTargetChange} />}
 
       {children}
-      <Toolbars widgets={widgets} />
+      <AppRegistryProvider widgets={widgets}>
+        <Toolbars />
+      </AppRegistryProvider>
       {/* Last child: publishes the engine once everything registered. */}
       <BoardReady onReady={ready} />
       </AnnotationsProvider>
