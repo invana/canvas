@@ -17,7 +17,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import { GraphCanvasApp, MessageStatus, RendererStatus, ViewStatus } from '@invana/canvas-ui';
 import type { GraphCanvas } from '@invana/graph';
-import { flareImports } from '../../apps/GraphBoard/data';
+import { flareImports } from '../../apps/ExplorerApp/data';
 
 const meta: Meta = { title: 'canvas-ui/components/StatusSections' };
 export default meta;

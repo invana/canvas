@@ -29,7 +29,7 @@ import type { MenuHeader } from '../components/MenuItemList';
 import { catalogItems } from '../toolbar/catalog';
 import { nodeSwatchColor } from '../view-panels/element-display';
 import { commandMenuItems } from './commandMenuItems';
-import { openBoardPanel, useElementCommands } from './elementCommands';
+import { openAppPanel, useElementCommands } from './elementCommands';
 import { GraphContextMenuRoot, type GraphContextMenuContext } from './GraphContextMenuBase';
 
 /** The app's four right-click menus, by what is right-clicked. Each is an item list merged by key. */
@@ -99,7 +99,7 @@ export function appMenuRows(canvas: Canvas, items: readonly ToolbarItemSpec[], m
         id: item.key ?? `panel-${item.panel}`,
         label: fill(item.label, target),
         ...(shortcut ? { shortcut } : {}),
-        ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openBoardPanel(canvas, item.panel) }),
+        ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openAppPanel(canvas, item.panel) }),
       });
       continue;
     }

@@ -10,8 +10,8 @@
 import { useAppMode } from '@invana/canvas-react';
 import { Eyebrow, Legend, LegendItem, SegmentedControl } from '@invana/ui';
 
-import { authorGroup, useAnnotationsOptional } from '../../board/annotations/AnnotationsProvider';
-import type { AnnotationHideKey } from '../../board/annotations/types';
+import { authorGroup, useAnnotationsOptional } from '../../annotations/AnnotationsProvider';
+import type { AnnotationHideKey } from '../../annotations/types';
 import type { Canvas } from '@invana/canvas';
 
 const ROWS: { key: Exclude<AnnotationHideKey, 'all'>; label: string; color: string }[] = [
@@ -27,7 +27,7 @@ export function LegendAnnotations({ canvas }: { canvas: Canvas | null }) {
   const ctx = useAnnotationsOptional();
   const mode = useAppMode(canvas ?? undefined);
   if (!ctx) return null;
-  const here = ctx.annotations.filter((a) => ctx.onBoard(a));
+  const here = ctx.annotations.filter((a) => ctx.onCanvas(a));
   if (here.length === 0) return null;
   const count = (key: Exclude<AnnotationHideKey, 'all'>) =>
     here.filter((a) => (key === 'highlight' || key === 'group' ? a.kind === key : authorGroup(a, ctx.isMine) === key)).length;

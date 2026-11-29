@@ -1,0 +1,706 @@
+/**
+ * `<ExplorerApp>` — the board as one component: a graph, its modes, its rows
+ * and dock, its right-click menus and its panel rail.
+ *
+ * ```tsx
+ * <ExplorerApp data={graph} />                                      // a full board
+ * <ExplorerApp data={graph} styling={s} onStylingChange={setS} />   // styling kept by the host
+ * <ExplorerApp data={graph} onExpand={fetchNeighbours}
+ *   menus={{ node: [{ type: 'command', key: 'more', command: 'studio.openDialog', label: 'Expand…' }] }}
+ *   panels={(rail) => [...rail.slice(0, 3), versions, ...rail.slice(3)]}
+ *   panelOptions={{ changes: { onSave: save, saveDisabledReason } }} />
+ * ```
+ *
+ * | Where | What | From |
+ * |---|---|---|
+ * | top-left | the mode picker, Select ▾ · Hand, Layout ▾ (the preset cards), then the mode's tools | {@link EXPLORER_ROW_ITEMS} · {@link EXPLORER_VIEW_ROW_ITEMS} |
+ * | top-right | the rail — Legend · Styling · History · Element · Annotations · Changes · Export | {@link defaultExplorerPanels} |
+ * | over the graph | the annotations on the records it has loaded — cards, highlights, groups | {@link AnnotationsOverlay} |
+ * | bottom-left | the minimap over zoom · fit · lock | {@link EXPLORER_DOCK_ITEMS} |
+ * | bottom | in Present, the step's question and answer | `PlaybookPresenter` |
+ * | right-click | board · node · relationship · selection | {@link EXPLORER_MENUS} |
+ *
+ * **What the board does on its own** (each switchable through `policies`):
+ * leaving Edit puts its tools down; the minimap shows only in work modes;
+ * Present opens on step 1; a click opens the Element panel; leaving the page
+ * with unsaved changes asks first.
+ *
+ * **What it asks of its host** — anything that needs the host's backend is a
+ * callback: `onExpand` (fetch neighbours), `panelOptions.changes.onSave`
+ * (persist edits), `onLayoutStart` / `onLayoutEnd` (telemetry), `onSlowLayout`
+ * (a toast). The board imports no toaster, telemetry, auth or HTTP.
+ *
+ * Renders its children inside the canvas, after its own pieces — a host's
+ * extra layer or behaviour.
+ */
+
+import type { Canvas, CanvasConfig, PlaybookSpec } from '@invana/canvas';
+import { deepMerge, mergeConfig, mergeItems } from '@invana/canvas';
+import {
+  BackgroundLayer,
+  type AppModeSpec,
+  AppModes,
+  AppToolKeys,
+  BrushSelectBehaviour,
+  CanvasThemeSync,
+  ClickInspectBehaviour,
+  ClickSelectBehaviour,
+  ClickViewBehaviour,
+  Toolbar,
+  CreateNodeBehaviour,
+  D3ForceLayout,
+  DragNodeBehaviour,
+  DragPanBehaviour,
+  DrawEdgeBehaviour,
+  EdgeLODBehaviour,
+  ElkLayout,
+  FocusBehaviour,
+  GraphCanvas as GraphCanvasRoot,
+  GraphLayer,
+  HoverActivateBehaviour,
+  LassoSelectBehaviour,
+  MiniMapLayer,
+  NodeCentralityBehaviour,
+  PinchZoomBehaviour,
+  type RenderPreference,
+  TextResolutionLODBehaviour,
+  ThemeBehaviour,
+  UnsavedChangesBehaviour,
+  UnsavedGhostLayer,
+  useAppMode,
+  useCanvasEvent,
+  useCommandStates,
+  useGraphCanvas,
+  useUnsavedGuard,
+  useViewContext,
+  WheelZoomBehaviour,
+} from '@invana/canvas-react';
+import {
+  type ClickInspectBehaviour as ClickInspect,
+  DEFAULT_EDGE_STATES,
+  EDGE_DENSITY,
+  edgeAlphaForCount,
+  type GraphCanvas,
+  type GraphData,
+  type GraphEdge,
+  type GraphLayer as GraphLayerEngine,
+  type GraphNode,
+  isAnnotationElement,
+  selectedElementIds,
+  thinsEdges,
+  UNKNOWN_TYPE,
+} from '@invana/graph';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ToolbarWidget, Toolbars } from '../../toolbar';
+import { resolveToolbarItem } from '../../toolbar/catalog';
+import { AppRegistryProvider } from '../../registry/AppRegistry';
+import { AppContextMenus, type AppMenus } from '../../menus/AppContextMenus';
+import { PlaybookPresenter } from '../../view-panels/playbook';
+import { typeColor } from '../../view-panels/schema';
+import type { TypeStylingPatch } from '../../view-panels/styling/types';
+import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
+import { AnnotationsOverlay } from '../../annotations/AnnotationsOverlay';
+import { AnnotationsProjection } from '../../annotations/AnnotationsProjection';
+import { AnnotationsProvider } from '../../annotations/AnnotationsProvider';
+import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, Annotation } from '../../annotations/types';
+import { AppLayoutPopover } from '../../shell/AppLayoutPopover';
+import { type ExplorerPanelSpec, ExplorerPanels } from './ExplorerPanels';
+import { GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../../menus/elementCommands';
+import { type DefaultExplorerPanelsOptions, defaultExplorerPanels } from './defaultExplorerPanels';
+import { HAND_TOOL } from '../../toolbar/PointerTools';
+import {
+  ANNOTATE_TOOL_KEYS,
+  EXPLORER_CENTRALITY,
+  EXPLORER_DOCK,
+  EXPLORER_DOCK_ITEMS,
+  EXPLORER_EDGE,
+  EXPLORER_IDS,
+  EXPLORER_LAYOUT_PRESETS,
+  EXPLORER_MENUS,
+  EXPLORER_MODES,
+  EXPLORER_ROW_ITEMS,
+  EXPLORER_VIEW_ROW_ITEMS,
+  explorerConfig,
+  VIEW_MODES,
+  WORK_MODES,
+} from './presets';
+
+/** What the board does on its own; every one on by default. */
+export interface ExplorerPolicies {
+  /** A click on an element opens the Element panel. */
+  openElementOnInspect?: boolean;
+  /** Leaving the page while anything is unsaved asks first. */
+  unsavedGuard?: boolean;
+  /** Leaving Edit puts its tools down; the minimap shows only in work modes; Present opens on step 1. */
+  modeTidy?: boolean;
+}
+
+/** A layout run of the board's active layout. */
+export interface ExplorerLayoutRun {
+  readonly nodeCount: number;
+}
+
+export interface ExplorerAppProps {
+  /** What the graph layer holds. A new reference replaces it and lays it out. */
+  data: GraphData;
+  /** Deep-merged over the board's config ({@link explorerConfig}), keyed by {@link EXPLORER_IDS}. */
+  config?: CanvasConfig;
+  /** Render backend. Changing it remounts the board. */
+  preference?: RenderPreference;
+  className?: string;
+  /** A type's colour — nodes, relationships, the legend. Default: a stable hash onto the board palette. */
+  colorForType?: (type: string, kind: 'node' | 'edge') => number | undefined;
+  /** Per-type styling. Controlled with {@link onStylingChange}; uncontrolled without. */
+  styling?: TypeStylingPatch;
+  onStylingChange?: (next: TypeStylingPatch) => void;
+  /**
+   * Follow the host page's theme — background, labels, borders, the minimap —
+   * through `ThemeBehaviour` + `CanvasThemeSync` (a `@invana/themes`
+   * `ThemeProvider` ancestor is required). `true` (default) takes the canvas
+   * library's palette for the host's theme family; `'tokens'` reads the host
+   * page's own CSS tokens; `false` leaves the canvas to the host.
+   */
+  theme?: boolean | 'tokens';
+  /** Size each node by its connection count, from the start. Default `false`; the Styling panel toggles it. */
+  sizeByConnections?: boolean;
+  /** Hover lights a node's neighbours (`1`) or the node alone (`0`). Default `1`. */
+  hoverDegree?: 0 | 1;
+  /** The board's modes. Default {@link EXPLORER_MODES}. */
+  modes?: readonly AppModeSpec[];
+  /**
+   * Changes to the right-click menus, per target, merged by key over
+   * {@link EXPLORER_MENUS}: add a row (a command the host registered, which reads
+   * `args.target`), hide one (`hidden: true`), or move one (`before` / `after`).
+   */
+  menus?: AppMenus;
+  /** Props for the default rail panels. */
+  panelOptions?: Omit<DefaultExplorerPanelsOptions, 'styling' | 'onStylingChange'>;
+  /** Reshape the rail — insert, drop or reorder. Receives the default panels. */
+  panels?: (defaults: ExplorerPanelSpec[]) => ExplorerPanelSpec[];
+  /** The rail panel open when the board opens. Default `'legend'`. */
+  defaultPanel?: string | null;
+  /** Rail panel width, px. Default `320`. */
+  panelWidth?: number;
+  /** Expand the given nodes' neighbours — registers {@link GRAPH_EXPAND_COMMAND}. */
+  onExpand?: (nodeIds: string[], canvas: GraphCanvas) => void;
+  /** The steps Present walks through. */
+  playbook?: PlaybookSpec<CanvasConfig>;
+  /**
+   * What is said about the records — drawn beside the ones loaded, listed in
+   * the Annotations panel. Controlled with the callbacks below; without them
+   * the board keeps its own.
+   */
+  annotations?: readonly Annotation[];
+  onAnnotationCreate?: (draft: AnnotationDraft) => void | Promise<unknown>;
+  onAnnotationUpdate?: (id: string, patch: AnnotationPatch) => void | Promise<unknown>;
+  onAnnotationDelete?: (id: string) => void | Promise<unknown>;
+  /** *Load* on an annotation whose records are not on the board. */
+  onLoadRecords?: (ids: string[]) => void;
+  /** How annotations show — the Legend's switches and density. Saved by the host with the board. */
+  annotationView?: AnnotationView;
+  onAnnotationViewChange?: (next: AnnotationView) => void;
+  /** Who is looking: may they annotate, may they save the board's view. */
+  annotationActor?: AnnotationActor;
+  /** Beside the presenter's narration. */
+  narrationIcon?: ReactNode;
+  policies?: ExplorerPolicies;
+  /** The live engine once every piece registered; `null` on teardown. */
+  onReady?: (canvas: GraphCanvas | null) => void;
+  /** The clicked element's id, or `null`. */
+  onViewTargetChange?: (id: string | null) => void;
+  /** The active layout started a run. */
+  onLayoutStart?: (run: ExplorerLayoutRun) => void;
+  /** The active layout's run ended — `settled`, or `stopped` (cancelled or superseded). */
+  onLayoutEnd?: (run: ExplorerLayoutRun & { reason: string }) => void;
+  /**
+   * The run is still going after `slowLayoutMs`: say so, with `cancel`. Return
+   * a function to take the notice down; the board calls it when the run ends.
+   */
+  onSlowLayout?: (run: ExplorerLayoutRun & { cancel: () => void }) => (() => void) | void;
+  /** Default `400`. */
+  slowLayoutMs?: number;
+  /** Inside the canvas, after the board's own pieces. */
+  children?: ReactNode;
+}
+
+/** Edges stay opaque while looked at, however faded the rest. */
+const EDGE_STATES = {
+  hovered: { ...DEFAULT_EDGE_STATES.hovered, strokeAlpha: 1 },
+  selected: { ...DEFAULT_EDGE_STATES.selected, strokeAlpha: 1 },
+  highlighted: { ...DEFAULT_EDGE_STATES.highlighted, strokeAlpha: 1 },
+};
+
+const defaultColor = (type: string) => typeColor(type);
+
+/** The theme publisher reads the host page's theme; the accent follows `--color-primary`. */
+const THEME_CONFIG: CanvasConfig = {
+  behaviours: { theme: { enabled: true, mode: 'document', active: 'default', accent: 'css-var' } },
+} as CanvasConfig;
+
+export function ExplorerApp({
+  data,
+  config,
+  preference,
+  className,
+  colorForType,
+  styling: stylingProp,
+  onStylingChange,
+  theme = true,
+  sizeByConnections = false,
+  hoverDegree = 1,
+  modes = EXPLORER_MODES,
+  menus,
+  panelOptions,
+  panels,
+  defaultPanel = 'legend',
+  panelWidth = 320,
+  onExpand,
+  playbook,
+  annotations,
+  onAnnotationCreate,
+  onAnnotationUpdate,
+  onAnnotationDelete,
+  onLoadRecords,
+  annotationView,
+  onAnnotationViewChange,
+  annotationActor,
+  narrationIcon,
+  policies,
+  onReady,
+  onViewTargetChange,
+  onLayoutStart,
+  onLayoutEnd,
+  onSlowLayout,
+  slowLayoutMs = 400,
+  children,
+}: ExplorerAppProps) {
+  // The live engine, set a commit after the root applied `config`, so styling
+  // reads the configured template as the one it falls back to.
+  const [canvas, setCanvas] = useState<GraphCanvas | null>(null);
+  const ready = useCallback(
+    (c: GraphCanvas | null) => {
+      setCanvas(c);
+      c?.setLayoutPresets(EXPLORER_LAYOUT_PRESETS);
+      onReady?.(c);
+    },
+    [onReady],
+  );
+
+  // The colour resolvers read the latest `colorForType` without re-configuring.
+  const colorRef = useRef(colorForType ?? defaultColor);
+  colorRef.current = colorForType ?? defaultColor;
+  const merged = useMemo(
+    () =>
+      mergeConfig(
+        deepMerge(explorerConfig((type, kind) => colorRef.current(type, kind)), theme ? THEME_CONFIG : {}) as CanvasConfig,
+        config ?? {},
+        resolveToolbarItem,
+      ),
+    [config, theme],
+  );
+
+  const [ownStyling, setOwnStyling] = useState<TypeStylingPatch>({});
+  const styling = stylingProp ?? ownStyling;
+  const setStyling = onStylingChange ?? setOwnStyling;
+  useApplyTypeStyling(canvas, EXPLORER_IDS.graph, styling, true);
+
+  // Edges fade as the graph grows.
+  const edgeCount = data.edges.length;
+  useEffect(() => {
+    canvas?.layers
+      .get<GraphLayerEngine>(EXPLORER_IDS.graph)
+      ?.setEdgeDefaults({ strokeAlpha: edgeAlphaForCount(edgeCount) });
+  }, [canvas, edgeCount]);
+
+  const explorerMenus = useMemo<AppMenus>(
+    () =>
+      menus
+        ? {
+            canvas: mergeItems(EXPLORER_MENUS.canvas, menus.canvas ?? []),
+            node: mergeItems(EXPLORER_MENUS.node, menus.node ?? []),
+            edge: mergeItems(EXPLORER_MENUS.edge, menus.edge ?? []),
+            selection: mergeItems(EXPLORER_MENUS.selection, menus.selection ?? []),
+          }
+        : EXPLORER_MENUS,
+    [menus],
+  );
+  // A person who may not annotate sees Annotate in the picker, off, with why.
+  const canAnnotate = annotationActor?.canWrite !== false;
+  const whyNot = annotationActor?.whyNot;
+  const explorerModes = useMemo(
+    () =>
+      (modes as AppModeSpec[]).map((m) =>
+        m.id === 'annotate' && !canAnnotate
+          ? { ...m, disabled: true, description: whyNot ?? 'You can view annotations — ask an admin to annotate' }
+          : m,
+      ),
+    [modes, canAnnotate, whyNot],
+  );
+  const rail = useMemo(() => {
+    const defaults = defaultExplorerPanels({ ...panelOptions, styling, onStylingChange: setStyling });
+    return panels ? panels(defaults) : defaults;
+  }, [panelOptions, styling, setStyling, panels]);
+  const widgets = useMemo<Record<string, ToolbarWidget>>(
+    () => ({
+      presenter: ({ canvas: c }) => (
+        <PlaybookPresenter
+          canvas={c}
+          variant="compact"
+          className="w-[540px] shadow-lg"
+          {...(narrationIcon ? { narrationIcon } : {})}
+        />
+      ),
+    }),
+    [narrationIcon],
+  );
+
+  return (
+    <GraphCanvasRoot
+      key={preference}
+      autoResize
+      {...(preference ? { preference } : {})}
+      config={merged}
+      className={className ?? 'h-full w-full'}
+    >
+      <AnnotationsProvider
+        {...(annotations ? { annotations } : {})}
+        {...(onAnnotationCreate ? { onCreate: onAnnotationCreate } : {})}
+        {...(onAnnotationUpdate ? { onUpdate: onAnnotationUpdate } : {})}
+        {...(onAnnotationDelete ? { onDelete: onAnnotationDelete } : {})}
+        {...(onLoadRecords ? { onLoadRecords } : {})}
+        {...(annotationView ? { view: annotationView } : {})}
+        {...(onAnnotationViewChange ? { onViewChange: onAnnotationViewChange } : {})}
+        {...(annotationActor ? { actor: annotationActor } : {})}
+      >
+      {theme && (
+        <>
+          <ThemeBehaviour id="theme" />
+          <CanvasThemeSync source={theme === 'tokens' ? 'tokens' : 'library'} />
+        </>
+      )}
+      <BackgroundLayer id={EXPLORER_IDS.background} />
+      <GraphLayer id={EXPLORER_IDS.graph} data={data} edge={{ state: EDGE_STATES }} />
+      <D3ForceLayout id={EXPLORER_IDS.layout} targetLayerId={EXPLORER_IDS.graph} />
+      <ElkLayout id={EXPLORER_IDS.elk} targetLayerId={EXPLORER_IDS.graph} />
+      <NodeCentralityBehaviour
+        id={EXPLORER_IDS.sizeByConnections}
+        targetLayerId={EXPLORER_IDS.graph}
+        enabled={sizeByConnections}
+        minSize={EXPLORER_CENTRALITY.minSize}
+        maxSize={EXPLORER_CENTRALITY.maxSize}
+      />
+      <EdgeLODBehaviour
+        id={EXPLORER_IDS.edgeThin}
+        targetLayerId={EXPLORER_IDS.graph}
+        enabled={thinsEdges(edgeCount)}
+        minZoom={EDGE_DENSITY.thinBelowZoom}
+        keepFraction={EDGE_DENSITY.thinKeep}
+        keepBy="sample"
+      />
+
+      <DragPanBehaviour id="pan" />
+      <DragNodeBehaviour id="drag-node" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
+      <WheelZoomBehaviour id="wheel" />
+      <PinchZoomBehaviour id="pinch" />
+      {/* Draws `interaction.focus`: the focused nodes lit, the rest dimmed on request, framed on a `focus` camera intent. */}
+      <FocusBehaviour id="focus" targetLayerId={EXPLORER_IDS.graph} />
+      <HoverActivateBehaviour id="hover" targetLayerId={EXPLORER_IDS.graph} degree={hoverDegree} state="highlighted" />
+      <ClickSelectBehaviour id={EXPLORER_IDS.clickSelect} targetLayerId={EXPLORER_IDS.graph} multiple />
+      <BrushSelectBehaviour id="brush-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
+      <LassoSelectBehaviour id="lasso-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
+      <ClickViewBehaviour id="click-view" targetLayerId={EXPLORER_IDS.graph} />
+      <TextResolutionLODBehaviour id="label-lod" targetLayerId={EXPLORER_IDS.graph} />
+
+      <AppModes modes={explorerModes} escapeTo="explore" />
+      <AppToolKeys />
+      <ClickInspectBehaviour id={EXPLORER_IDS.clickInspect} targetLayerId={EXPLORER_IDS.graph} />
+      <EditTools />
+      <UnsavedChangesBehaviour />
+      <UnsavedGhostLayer />
+      <AppToolKeys mode="annotate" keys={ANNOTATE_TOOL_KEYS} hold={null} />
+      <AppToolKeys mode={WORK_MODES} keys={NO_KEYS} hold={SPACE_HAND} />
+      <HandCursor />
+      <AnnotationsProjection />
+      <AnnotationsOverlay panelWidth={panelWidth} />
+      <MiniMapLayer
+        id={EXPLORER_IDS.minimap}
+        backgroundLayerId={EXPLORER_IDS.background}
+        position="bottom-left"
+        width={EXPLORER_DOCK.width}
+        height={EXPLORER_DOCK.minimapHeight}
+        margin={{ x: EXPLORER_EDGE, y: EXPLORER_EDGE + EXPLORER_DOCK.barHeight }}
+      />
+
+      <Toolbar
+        id="row"
+        region="top-left"
+        offset={EXPLORER_EDGE}
+        surface="hairline"
+        modes={[...WORK_MODES]}
+        items={[...EXPLORER_ROW_ITEMS]}
+      />
+      <Toolbar
+        id="row-view"
+        region="top-left"
+        offset={EXPLORER_EDGE}
+        surface="hairline"
+        modes={[...VIEW_MODES]}
+        fade="idle"
+        items={[...EXPLORER_VIEW_ROW_ITEMS]}
+      />
+      <Toolbar
+        id="dock"
+        region="bottom-left"
+        offset={EXPLORER_EDGE}
+        width={EXPLORER_DOCK.width}
+        surface="hairline"
+        modes={[...WORK_MODES]}
+        items={[...EXPLORER_DOCK_ITEMS]}
+      />
+      <Toolbar
+        id="presenter"
+        region="bottom"
+        offset={EXPLORER_EDGE}
+        surface={false}
+        modes={['present']}
+        items={[{ type: 'widget', widget: 'presenter' }]}
+      />
+
+      <AppContextMenus menus={explorerMenus} />
+      <AppLayoutPopover />
+      <ExplorerPanels
+        panels={rail}
+        defaultOpen={defaultPanel}
+        offset={EXPLORER_EDGE}
+        width={panelWidth}
+        modes={[...WORK_MODES]}
+      />
+
+      <ApplyExplorerPolicies {...(policies ?? {})} onExpand={onExpand} playbook={playbook} />
+      <LayoutProgress
+        onLayoutStart={onLayoutStart}
+        onLayoutEnd={onLayoutEnd}
+        onSlowLayout={onSlowLayout}
+        slowLayoutMs={slowLayoutMs}
+      />
+      {onViewTargetChange && <ViewTarget onChange={onViewTargetChange} />}
+
+      {children}
+      <AppRegistryProvider widgets={widgets}>
+        <Toolbars />
+      </AppRegistryProvider>
+      {/* Last child: publishes the engine once everything registered. */}
+      <ExplorerReady onReady={ready} />
+      </AnnotationsProvider>
+    </GraphCanvasRoot>
+  );
+}
+
+/** Publishes the live engine — the last child. */
+function ExplorerReady({ onReady }: { onReady: (canvas: GraphCanvas | null) => void }) {
+  const canvas = useGraphCanvas();
+  useEffect(() => {
+    onReady(canvas);
+    return () => onReady(null);
+  }, [canvas, onReady]);
+  return null;
+}
+
+/** Edit's drawing: a dropped node, a drawn relationship — each opens as new in the Element panel. */
+function EditTools() {
+  const canvas = useGraphCanvas();
+  return (
+    <>
+      <CreateNodeBehaviour
+        id="create-node"
+        targetLayerId={EXPLORER_IDS.graph}
+        modes={['add']}
+        createNode={(at: { x: number; y: number }): GraphNode => ({
+          id: newElementId(),
+          type: UNKNOWN_TYPE,
+          position: { x: at.x, y: at.y },
+          pinned: true,
+        })}
+        onNodeCreate={(n: GraphNode) => openElementEditor(canvas, 'node', n.id, true)}
+      />
+      <DrawEdgeBehaviour
+        id="draw-edge"
+        targetLayerId={EXPLORER_IDS.graph}
+        modes={['connect']}
+        createEdge={(source: string, target: string): GraphEdge => ({
+          id: newElementId(),
+          type: UNKNOWN_TYPE,
+          source,
+          target,
+        })}
+        onEdgeCreate={(e: GraphEdge) => openElementEditor(canvas, 'edge', e.id, true)}
+      />
+    </>
+  );
+}
+
+/** The board's own conduct — see {@link ExplorerPolicies}. */
+function ApplyExplorerPolicies({
+  openElementOnInspect = true,
+  unsavedGuard = true,
+  modeTidy = true,
+  onExpand,
+  playbook,
+}: ExplorerPolicies & Pick<ExplorerAppProps, 'onExpand' | 'playbook'>) {
+  const canvas = useGraphCanvas();
+  const mode = useAppMode(canvas);
+  useUnsavedGuard({ enabled: unsavedGuard }, canvas);
+
+  const expandRef = useRef(onExpand);
+  expandRef.current = onExpand;
+  const canExpand = onExpand !== undefined;
+  useEffect(() => {
+    // The selected records — an annotation card has no neighbours to fetch.
+    const pickedRecords = (c: Canvas) => {
+      const store = c.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph)?.store;
+      return selectedElementIds(c, EXPLORER_IDS.clickSelect).nodeIds.filter((id) => !isAnnotationElement(store?.getNode(id)));
+    };
+    const offs = [
+      ...(canExpand
+        ? [
+            canvas.commands.register(GRAPH_EXPAND_COMMAND, {
+              label: 'Expand neighbours',
+              isEnabled: (c) => pickedRecords(c).length > 0,
+              run: (c) => expandRef.current?.(pickedRecords(c), c as GraphCanvas),
+            }),
+          ]
+        : []),
+    ];
+    // A node press either moves the node or draws from it — never both.
+    canvas.behaviours.get('drag-node')?.setModes?.(['select', 'add', 'delete']);
+    return () => {
+      for (const off of offs) off?.();
+    };
+  }, [canvas, canExpand]);
+
+  useEffect(() => {
+    if (!openElementOnInspect) return;
+    return canvas.behaviours
+      .get<ClickInspect>(EXPLORER_IDS.clickInspect)
+      ?.events.on('inspect:change', (t) => {
+        if (t === null) return;
+        // An annotation's card, pill or frame opens in the Annotations panel, never as data.
+        const layer = canvas.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph);
+        const el = t.kind === 'edge' ? layer?.store.getEdge(t.id) : layer?.store.getNode(t.id);
+        if (isAnnotationElement(el)) return;
+        openAppPanel(canvas, 'element');
+      });
+  }, [canvas, openElementOnInspect]);
+
+  useEffect(() => {
+    if (playbook) void canvas.playbook.load(playbook);
+  }, [canvas, playbook]);
+
+  useEffect(() => {
+    if (!modeTidy || !mode) return;
+    tidyForMode(canvas, mode);
+  }, [canvas, mode, modeTidy]);
+  return null;
+}
+
+/** Live in every tool but Hand: in Hand a drag only pans. */
+const NOT_HAND = [`!${HAND_TOOL}`];
+const NO_KEYS = {};
+/** Holding Space borrows Hand from whatever tool is in hand. */
+const SPACE_HAND = { key: ' ', tool: HAND_TOOL };
+
+/** The open hand over the board while Hand is in hand; the pan shows the closed one. */
+function HandCursor() {
+  const canvas = useGraphCanvas();
+  const { states } = useCommandStates(TOOL_REFS, canvas);
+  const panning = states[0]?.value === HAND_TOOL;
+  useEffect(() => {
+    const el = canvas.renderer?.canvasElement;
+    if (!el || !panning) return;
+    const before = el.style.cursor;
+    el.style.cursor = 'grab';
+    return () => {
+      el.style.cursor = before;
+    };
+  }, [canvas, panning]);
+  return null;
+}
+const TOOL_REFS = [{ command: 'tool.active' }] as const;
+
+/** Leaving a mode puts its tools down: back to Select, the minimap only where there are tools, Present on step 1. */
+function tidyForMode(canvas: Canvas, mode: string): void {
+  if (mode !== 'edit') void canvas.commands.run('tool.active', { value: 'select' });
+  canvas.layers.get(EXPLORER_IDS.minimap)?.setVisible(WORK_MODES.includes(mode));
+  if (mode === 'present' && canvas.playbook.index < 0 && canvas.playbook.steps.length > 0) void canvas.playbook.next();
+}
+
+/**
+ * Says why the board is empty while its active layout solves off-screen: the
+ * message line counts the solve (`Laying out 912 nodes · 140 / 150`), then
+ * *Graph ready*. A run still going after `slowLayoutMs` calls `onSlowLayout`
+ * with a `cancel` that stops it and draws the nodes where they are.
+ */
+function LayoutProgress({
+  onLayoutStart,
+  onLayoutEnd,
+  onSlowLayout,
+  slowLayoutMs,
+}: Pick<ExplorerAppProps, 'onLayoutStart' | 'onLayoutEnd' | 'onSlowLayout'> & { slowLayoutMs: number }) {
+  const canvas = useGraphCanvas();
+  const nodeCount = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dismiss = useRef<(() => void) | null>(null);
+  const userStopped = useRef(false);
+
+  const clearSlow = useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    dismiss.current?.();
+    dismiss.current = null;
+  }, []);
+  useEffect(() => clearSlow, [clearSlow]);
+
+  useCanvasEvent('layout:run:start', (e) => {
+    if (e.id !== EXPLORER_IDS.layout) return;
+    const n = e.nodeCount ?? 0;
+    nodeCount.current = n;
+    userStopped.current = false;
+    canvas.showMessage(`Laying out ${n} nodes…`);
+    onLayoutStart?.({ nodeCount: n });
+    clearSlow();
+    if (!onSlowLayout) return;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      dismiss.current =
+        onSlowLayout({
+          nodeCount: n,
+          cancel: () => {
+            userStopped.current = true;
+            canvas.stopLayout();
+          },
+        }) ?? null;
+    }, slowLayoutMs);
+  });
+  useCanvasEvent('layout:run:progress', (e) => {
+    if (e.id !== EXPLORER_IDS.layout) return;
+    canvas.showMessage(`Laying out ${nodeCount.current} nodes · ${e.done} / ${e.total}`);
+  });
+  useCanvasEvent('layout:run:end', (e) => {
+    if (e.id !== EXPLORER_IDS.layout) return;
+    clearSlow();
+    onLayoutEnd?.({ nodeCount: nodeCount.current, reason: e.reason ?? 'stopped' });
+    // A run superseded by the next ends "stopped" too; that one's start has
+    // already taken the message line, so only a settle or a cancel speaks.
+    if (e.reason === 'settled') canvas.showMessage('Graph ready', 3000);
+    else if (userStopped.current) canvas.showMessage('Layout cancelled — nodes drawn where they were', 4000);
+  });
+  return null;
+}
+
+/** Tells the host which element was clicked. */
+function ViewTarget({ onChange }: { onChange: (id: string | null) => void }) {
+  const ctx = useViewContext();
+  const id = ctx?.id ?? null;
+  useEffect(() => onChange(id), [id, onChange]);
+  return null;
+}

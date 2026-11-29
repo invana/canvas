@@ -20,9 +20,6 @@ export type {
 export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec } from './GraphCanvasAppRoot';
 // The app as JSON — layout, region toolbars, panels — and the merge of a host's overrides.
 export { mergeAppSpec } from './appSpec';
-// A standard app: defaults + the shell (`defineCanvasApp`), `extends` one level deep.
-export { defineCanvasApp } from './defineCanvasApp';
-export type { CanvasApp, CanvasAppDefaults, CanvasAppProps } from './defineCanvasApp';
 export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './appSpec';
 export type {
   GraphCanvasAppRootProps,

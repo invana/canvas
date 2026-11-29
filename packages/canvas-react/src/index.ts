@@ -78,10 +78,10 @@ export type { GeoFeaturesLayerProps } from './layers/GeoFeaturesLayer';
 // ─── Behaviours ──────────────────────────────────────────────────────────
 // Camera / canvas-scoped
 // Toolbars — headless registrar (the UI kit's <Toolbars> draws them)
-export { AppModes, useAppMode, inAppMode, APP_MODE_COMMAND } from './board/AppModes';
-export { BoardToolKeys } from './board/BoardToolKeys';
-export type { BoardToolKeysProps } from './board/BoardToolKeys';
-export type { AppModesProps, AppModeSpec, AppModeOption } from './board/AppModes';
+export { AppModes, useAppMode, inAppMode, APP_MODE_COMMAND } from './app/AppModes';
+export { AppToolKeys } from './app/AppToolKeys';
+export type { AppToolKeysProps } from './app/AppToolKeys';
+export type { AppModesProps, AppModeSpec, AppModeOption } from './app/AppModes';
 export { Toolbar } from './toolbar/Toolbar';
 export type { ToolbarProps } from './toolbar/Toolbar';
 export { toolbarSlots } from './toolbar/slots';

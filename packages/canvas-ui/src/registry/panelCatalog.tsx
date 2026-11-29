@@ -12,7 +12,7 @@ import type { Canvas } from '@invana/canvas';
 import { useAppMode } from '@invana/canvas-react';
 import type { GraphCanvas } from '@invana/graph';
 
-import { useAnnotationsOptional } from '../board/annotations/AnnotationsProvider';
+import { useAnnotationsOptional } from '../annotations/AnnotationsProvider';
 import { AnnotationsViewPanel } from '../view-panels/annotations';
 import { ChangesViewPanel, type ChangesViewPanelProps } from '../view-panels/changes';
 import { ElementViewPanel, type ElementViewPanelProps } from '../view-panels/element';

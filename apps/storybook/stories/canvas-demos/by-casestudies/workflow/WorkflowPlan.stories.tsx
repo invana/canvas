@@ -10,7 +10,7 @@
  * `data.kind`: `binding` (an output bound into its args), `require` (must
  * settle first) or `sequence` (after it, nothing bound).
  *
- * Drawn by `<LayeredDagBoard>` on the plan's own config. The **Detail**
+ * Drawn by `<VisualiserApp>` on the plan's own config. The **Detail**
  * switcher in the header changes it live: each level is a **template** in
  * `detail-templates.json` — Circles binds every task to `taskDot` (its bound's
  * icon, ringed in its bound's colour), Cards to `taskCard` (icon tile, title,
@@ -26,7 +26,7 @@ import { useMemo } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   EdgePreviewCard,
-  LayeredDagBoard,
+  VisualiserApp,
   NodePreviewCard,
   type DetailTemplates,
   type PreviewCardRow
@@ -85,7 +85,7 @@ export const WorkflowPlanStory: Story = {
   render: function WorkflowPlanRender() {
     const data = useMemo(() => ({ nodes: plan.nodes, edges: plan.edges }) as unknown as GraphData, []);
     return (
-      <LayeredDagBoard
+      <VisualiserApp
         data={data}
         config={CONFIG}
         detail={DETAIL}

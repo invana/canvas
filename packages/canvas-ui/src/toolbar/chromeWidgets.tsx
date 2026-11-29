@@ -17,9 +17,9 @@ import { ToolbarControls, Tooltipped } from '../components';
 import { DEFAULT_LAYOUT_PRESET_CARDS, LayoutPresetsViewPanel, type LayoutPresetValue } from '../view-panels/layout-presets';
 import { PlaybookStepper } from '../view-panels/playbook/PlaybookStepper';
 import { LegendViewPanel } from '../view-panels/legend';
-import { AppModePicker } from '../board/AppModePicker';
-import { PointerTools } from '../board/PointerTools';
-import { ZoomField } from '../board/ZoomField';
+import { AppModePicker } from './AppModePicker';
+import { PointerTools } from './PointerTools';
+import { ZoomField } from './ZoomField';
 import type { GraphCanvas } from '@invana/graph';
 import type { ToolbarWidgetOptionsSpec, ToolbarWidgetProps } from './widgets';
 
@@ -73,7 +73,7 @@ function LayoutPresetsWidget({ canvas }: ToolbarWidgetProps) {
 
   return (
     <Popover>
-      {/* `Tooltipped` brings its own provider: a host (GraphBoard) need not mount one. */}
+      {/* `Tooltipped` brings its own provider: a host (ExplorerApp) need not mount one. */}
       <Tooltipped label={`Layout · ${label}`}>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="sm" aria-label={`Layout · ${label}`} className="gap-0.5 px-1.5">

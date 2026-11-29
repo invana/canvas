@@ -18,7 +18,7 @@ import { UnsavedChangesBehaviour, useUnsavedChanges, useUnsavedGuard } from '@in
 import { GraphCanvasApp } from '@invana/canvas-ui';
 import type { GraphCanvas, GraphLayer } from '@invana/graph';
 import { Button, Eyebrow, PanelBox } from '@invana/ui';
-import { valjeanScenes } from '../../canvas-ui/apps/GraphBoard/data';
+import { valjeanScenes } from '../../canvas-ui/apps/ExplorerApp/data';
 
 const meta: Meta = { title: 'canvas-react/hooks/UseUnsavedGuard' };
 export default meta;

@@ -10,7 +10,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
-import { GraphBoard, useAnnotations, type AnnotationView, type Annotation, type AnnotationsPanelView } from '@invana/canvas-ui';
+import { ExplorerApp, useAnnotations, type AnnotationView, type Annotation, type AnnotationsPanelView } from '@invana/canvas-ui';
 import { useGraphCanvas } from '@invana/canvas-react';
 import { useEffect } from 'react';
 import { lesMiserables } from '@invana/graph-datasets';
@@ -63,7 +63,7 @@ export const DetailStory: Story = {
     const [view, setView] = useState<AnnotationView>({ density: 'full', hidden: {} });
     return (
       <div style={{ height: '100vh' }}>
-        <GraphBoard
+        <ExplorerApp
           data={data}
           annotations={annotations}
           annotationActor={{ id: 'me', canWrite: true, canSaveView: true }}
@@ -74,7 +74,7 @@ export const DetailStory: Story = {
           onAnnotationDelete={(id) => setAnnotations((l) => l.filter((a) => a.id !== id))}
         >
           <OpenOn mode="explore" view={{ kind: 'detail', id: 'v2' }} />
-        </GraphBoard>
+        </ExplorerApp>
       </div>
     );
   },

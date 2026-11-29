@@ -4,7 +4,7 @@
 // it couples to @invana/canvas-store and is live by default. Folder tracks (see
 // CLAUDE.md): components/ (dumb blocks) · toolbars/ · menus/ · panels/ (store-
 // connected) · editors/ (schema state editors) · views/ (presentational) ·
-// shell/ (GraphCanvasApp, defineCanvasApp) · hooks/ (turnkey) · behaviours/ (UI-rendering wrappers).
+// shell/ (GraphCanvasApp) · apps/ (ExplorerApp, ModellerApp, VisualiserApp) · hooks/ (turnkey) · behaviours/ (UI-rendering wrappers).
 // All chrome comes from @invana/forms / @invana/ui for one visual language.
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1034,66 +1034,66 @@ export {
   PointerTools,
   HAND_TOOL,
   POINTER_SELECT_OPTIONS,
-  BoardPanels,
+  ExplorerPanels,
   APP_PANEL_COMMAND,
   AppLayoutPopover,
   APP_LAYOUT_COMMAND,
   ZoomField,
   // The board as one component, and its presets for a host that composes its own.
-  GraphBoard,
-  BOARD_MENUS,
-  defaultBoardPanels,
+  ExplorerApp,
+  EXPLORER_MENUS,
+  defaultExplorerPanels,
   GRAPH_EXPAND_COMMAND,
   newElementId,
-  openBoardPanel,
+  openAppPanel,
   openElementEditor,
   ANNOTATE_TOOL_KEYS,
   ANNOTATE_TOOLS,
-  BOARD_CENTRALITY,
-  BOARD_DOCK,
-  BOARD_DOCK_ITEMS,
-  BOARD_EDGE,
-  BOARD_IDS,
-  BOARD_LAYOUT_PRESETS,
-  BOARD_MODES,
-  BOARD_ROW_ITEMS,
-  BOARD_VIEW_ROW_ITEMS,
-  boardConfig,
+  EXPLORER_CENTRALITY,
+  EXPLORER_DOCK,
+  EXPLORER_DOCK_ITEMS,
+  EXPLORER_EDGE,
+  EXPLORER_IDS,
+  EXPLORER_LAYOUT_PRESETS,
+  EXPLORER_MODES,
+  EXPLORER_ROW_ITEMS,
+  EXPLORER_VIEW_ROW_ITEMS,
+  explorerConfig,
   VIEW_MODES,
   WORK_MODES,
-} from './board';
+} from './apps';
 export type {
   AppModePickerProps,
   PointerToolsProps,
   PointerSelectOption,
-  BoardPanelsProps,
-  BoardPanelSpec,
+  ExplorerPanelsProps,
+  ExplorerPanelSpec,
   ZoomFieldProps,
-  DefaultBoardPanelsOptions,
-  GraphBoardLayoutRun,
-  GraphBoardPolicies,
-  GraphBoardProps,
-} from './board';
+  DefaultExplorerPanelsOptions,
+  ExplorerLayoutRun,
+  ExplorerPolicies,
+  ExplorerAppProps,
+} from './apps';
 // The schema (ER) board: frames of types, ELK, Detail levels as config patches,
 // connect with the host's veto. `detailConfig` / `useDetailTemplates` are the
 // Detail mechanism any board reuses.
 export {
-  SchemaBoard,
+  ModellerApp,
   detailConfig,
   useDetailTemplates,
   renderSchemaEdge,
   renderSchemaNode,
-  SCHEMA_BOARD_CONFIG,
+  MODELLER_CONFIG,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,
   SCHEMA_FRAME_TYPE,
   SCHEMA_LAYER,
   SCHEMA_WILDCARD,
-} from './board';
+} from './apps';
 export type {
-  SchemaBoardConnect,
-  SchemaBoardProps,
-  SchemaBoardSelection,
+  ModellerConnect,
+  ModellerAppProps,
+  ModellerSelection,
   DetailConfigOptions,
   DetailStructureBuilder,
   DetailTemplates,
@@ -1101,30 +1101,30 @@ export type {
   UseDetailTemplatesOptions,
   SchemaEdgeData,
   SchemaDetailLevel,
-} from './board';
+} from './apps';
 // The DAG board: left to right, columns seeded, tones and a legend strip, or a
 // host's own templates with Detail levels; connect with the host's veto.
 export {
-  LayeredDagBoard,
+  VisualiserApp,
   DagLegend,
-  DAG_BOARD_CONFIG,
+  VISUALISER_CONFIG,
   DAG_LAYER,
   DAG_LAYOUT,
   DAG_TONES,
   dagEdgeStyle,
   dagNodeStyle,
-} from './board';
+} from './apps';
 export type {
-  LayeredDagBoardProps,
-  DagBoardConnect,
-  DagBoardSelection,
+  VisualiserAppProps,
+  VisualiserConnect,
+  VisualiserSelection,
   DagLegendKey,
   DagLegendProps,
   DagLegendSpec,
   DagEdgeData,
   DagNodeData,
   DagTones,
-} from './board';
+} from './apps';
 // The app's right-click menus — item lists merged by key; a menu adds `args.target`.
 export { AppContextMenus, appMenuRows, useElementCommands } from './menus';
 export type { AppContextMenusProps, AppMenus } from './menus';
@@ -1157,7 +1157,7 @@ export {
   useAnnotations,
   useAnnotationsOptional,
   whereOf,
-} from './board';
+} from './apps';
 export type {
   AnnotationActor,
   AnnotationAuthorRef,
@@ -1172,7 +1172,7 @@ export type {
   AnnotationsProviderProps,
   AnnotationView,
   Annotation,
-} from './board';
+} from './apps';
 export { HistoryViewPanel } from './view-panels/history';
 export type { HistoryViewPanelProps } from './view-panels/history';
 
@@ -1353,9 +1353,6 @@ export { GraphCanvasApp, CanvasThemeSync, graphCanvasAppBaseConfig, graphCanvasA
 export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec, mergeAppSpec } from './shell';
 export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './shell';
 export type { CanvasThemeSyncProps } from './shell';
-// A standard app: the shell plus its defaults, `extends` one level deep.
-export { defineCanvasApp } from './shell';
-export type { CanvasApp, CanvasAppDefaults, CanvasAppProps } from './shell';
 export type {
   GraphCanvasAppRootProps,
   GraphCanvasAppSurfaceProps,

@@ -45,7 +45,9 @@ src/
 │                 instance (node-style{,/simple,/composite}, node-style-overview,
 │                 node-styling, node-structure, schema, hover-preview-card)
 ├─ view-panels/  presentational *ViewPanel surfaces (SchemaViewPanel, LayersViewPanel, CanvasFiltersViewPanel, preview cards) — props in → JSX. A tab strip over pages is the kit's `Workbook` (`@invana/ui`), not a view panel here
-├─ shell/        GraphCanvasApp (+ header/footer) and defineCanvasApp (a standard app = defaults + the shell, `extends` one level) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
+├─ shell/        GraphCanvasApp (+ header/footer) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
+├─ apps/         the standard apps, one folder each — explorer/ (ExplorerApp), modeller/ (ModellerApp: schema frames, ER and circle templates), visualiser/ (VisualiserApp: layered DAG); each owns its toolbar defaults as catalog keys
+├─ annotations/  annotation model, provider, overlay and projection (ExplorerApp's; read by the annotation view panels)
 ├─ boards/       the `@invana/canvas-ui/boards` entry — canvas panels for the kit's `@invana/boards` (see "Boards" below)
 ├─ hooks/        UI-only turnkey hooks (useSidePanels — activity-bar for GraphCanvasApp side panels: descriptors → shared-toolbar `items` + active-panel `region`, one docked at a time; useDevTool, useMiniMap)
 └─ shared/       colour utils + presets used across tracks

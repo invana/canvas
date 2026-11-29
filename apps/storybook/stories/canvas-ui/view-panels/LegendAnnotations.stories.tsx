@@ -13,7 +13,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
-import { GraphBoard, type AnnotationView, type Annotation } from '@invana/canvas-ui';
+import { ExplorerApp, type AnnotationView, type Annotation } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import type { GraphData } from '@invana/graph';
 
@@ -48,7 +48,7 @@ export const LegendAnnotationsStory: Story = {
     const [view, setView] = useState<AnnotationView>({ density: 'full', hidden: { others: true } });
     return (
       <div style={{ height: '100vh' }}>
-        <GraphBoard
+        <ExplorerApp
           data={data}
           defaultPanel="legend"
           annotations={annotations}

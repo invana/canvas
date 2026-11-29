@@ -7,7 +7,7 @@
  * | What it shows | narrative; its numbers are references (`{panel#n.measure}`) to other panels' values | — |
  * | Airports · Routes · Countries | metric, one tile each (the kit's `grid`) | an aggregate: `count`, no group |
  * | Most routes out | ranked | an aggregate: `count` over `airport → route → airport`, grouped by the start's code |
- * | The ten and the routes between them | `canvas`, registered here over `GraphBoard` | a plan |
+ * | The ten and the routes between them | `canvas`, registered here over `ExplorerApp` | a plan |
  * | Airports | table | a plan |
  *
  * **A panel holds a source, never values.** The board is stored as the engine's

@@ -3,7 +3,7 @@
  * (`@invana/boards`, drawn from a JSON spec), and a board can hold a live canvas,
  * dashboard panels, or both. The canvas panels come from `@invana/canvas-ui/boards`:
  *
- * - **Team** — a `canvas` (the whole `GraphBoard`) and a `canvas-inspector` in
+ * - **Team** — a `canvas` (the whole `ExplorerApp`) and a `canvas-inspector` in
  *   the board's inspector column. Click a node and the column shows it. Who
  *   mentors whom is styled `dashed`.
  * - **Build pipeline** — a `canvas` over a `canvas-table`: the table lists the

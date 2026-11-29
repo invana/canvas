@@ -15,7 +15,7 @@ same way. No tool re-implements chrome.
 | Layer | Is | Owns | Package |
 |---|---|---|---|
 | **Shell** | `GraphCanvasApp` | Regions, the three layouts, density on a board, the catalog lookup, merge by key | `pkg:@invana/canvas-ui` |
-| **App** | `ExplorerApp`, `ModellerApp`, `VisualiserApp`, `DiagramApp`, `WhiteboardApp`, `DesignerApp` | Only default JSON: `defineCanvasApp(defaults)` | `pkg:@invana/canvas-ui` (`DesignerApp`: `pkg:@invana/canvas-designer`) |
+| **App** | `ExplorerApp`, `ModellerApp`, `VisualiserApp` (later `DiagramApp`, `WhiteboardApp`, `DesignerApp`) | Its toolbar, menu and panel defaults as catalog keys | `pkg:@invana/canvas-ui` (`DesignerApp`: `pkg:@invana/canvas-designer`) |
 | **Catalog** | Panels, tools, commands, menus, element states — each registered by id | The behaviour every app picks from | `pkg:@invana/canvas-ui`, `pkg:@invana/graph`, `pkg:@invana/canvas-core` |
 | **Host** | Studio, a docs page, a third party | Overrides as JSON; its own panels, commands and icons registered by name | outside this repo |
 
@@ -23,8 +23,8 @@ Rules:
 
 | ID | Rule |
 |---|---|
-| R1 | An app has **no logic of its own**: `defineCanvasApp({...})` returns `<GraphCanvasApp>` with those defaults merged under the caller's props |
-| R2 | Composition, never inheritance. `extends: ExplorerApp` builds on another app's defaults, one level deep |
+| R1 | An app is a component in `canvas-ui/src/apps/<app>/` over the existing behaviours; what differs per app is its toolbar, menu and panel defaults, written as catalog keys |
+| R2 | A host changes an app by props and overrides merged by key, never by copying a default list |
 | R3 | Apps are named `*App`, never `*Board` — `Board` is the design kit's dashboard and Studio's Explore board |
 | R4 | Behaviour lives in the catalog, so every app can use all of it |
 | R5 | Code never goes in JSON: a custom panel, command, widget or icon is registered by name in code; the JSON names it |
@@ -156,7 +156,7 @@ A panel is an item of type `panel` plus its body:
 | `options` | JSON handed to the panel (Styling's fields, Filter's operators) | `{}` |
 | `title` · `icon` · `count` · `badge` · `modes` · `when` · `density` | As §3 | catalog |
 
-`sym:BoardPanelSpec` becomes `PanelSpec`; its `render` function becomes `component` + `options`.
+`sym:ExplorerPanelSpec` becomes `PanelSpec`; its `render` function becomes `component` + `options`.
 `app.panel` opens one panel at a time in either layout: `run({ value: id })` toggles it, its
 `value` is the open id.
 
@@ -216,12 +216,12 @@ is renamed **`locked`** (*Lock position*).
 Every app also renders in `framed` (`<ExplorerApp layout="framed" />`). On a board,
 `kind: "canvas"` names the app: `{ "app": "explorer", "panels": ["styling", "layers"] }`.
 
-| Today | Becomes |
-|---|---|
-| `sym:GraphBoard` | `ExplorerApp`; its internals move into the shell and catalog one behaviour at a time |
-| `sym:SchemaBoard` | `ModellerApp` |
-| `sym:LayeredDagBoard` | `VisualiserApp` with the Flow layout; its `connect` goes to `ModellerApp` |
-| `sym:CanvasPanel` (wraps `GraphBoard`) | renders the named app at `quiet` density |
+| App | Was | Later (deferred) |
+|---|---|---|
+| `sym:ExplorerApp` | `GraphBoard` | Its internals move onto the shell and catalog |
+| `sym:ModellerApp` | `SchemaBoard` | — |
+| `sym:VisualiserApp` | `LayeredDagBoard` | The Flow layout; its `connect` goes to `ModellerApp` |
+| `sym:CanvasPanel` (renders `ExplorerApp`) | — | Renders the named app at `quiet` density |
 
 ---
 
@@ -248,7 +248,7 @@ those that differ by app or dataset.
 | K2 | GPU context exhaustion with many canvases on one page (~8–16 WebGL contexts) | Lazy-init on viewport intersection; tear down off-screen instances |
 | K3 | SSR / hydration on a docs host (`<Canvas>` is client-only) | Stable initial theme; resolve the host theme after mount |
 | K4 | Hidden controls nobody finds on a `quiet` board | First-hover hint, once per viewer; the dock stays visible on touch |
-| K5 | Moving `GraphBoard`'s internals breaks Studio Explore | One behaviour per step, its story in the same change, a Studio Playwright pass per step |
+| K5 | Moving `ExplorerApp`'s internals breaks Studio Explore | One behaviour per step, its story in the same change, a Studio Playwright pass per step |
 
 ---
 

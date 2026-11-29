@@ -166,7 +166,7 @@ The split axis is **headless vs pixels** (the React Flow split). Detailed rules 
 > **Draws UI the user sees?** → `@invana/canvas-ui`. **Adapts the engine to React *without* drawing UI** (renders `null`, provides a context, or is a hook)? → `@invana/canvas-react`.
 
 - **`@invana/canvas-react`** — headless bindings only: roots, contexts, null-rendering wrappers, store/engine hooks. Never imports `@invana/ui`, draws no application UI. See `packages/canvas-react/CLAUDE.md`.
-- **`@invana/canvas-ui`** — the UI kit: `components/` · `toolbars/` · `menus/` · `panels/` (store-connected) · `editors/` (schema editors, controlled + connected wrappers) · `view-panels/` (presentational `*ViewPanel` surfaces) · `shell/` (`GraphCanvasApp`, `defineCanvasApp`) · `hooks/` (UI-only turnkey). Built on canvas-react's hooks, so it couples to `canvas-store` and is live by default. See `packages/canvas-ui/CLAUDE.md`.
+- **`@invana/canvas-ui`** — the UI kit: `components/` · `toolbars/` · `menus/` · `panels/` (store-connected) · `editors/` (schema editors, controlled + connected wrappers) · `view-panels/` (presentational `*ViewPanel` surfaces) · `shell/` (`GraphCanvasApp`) · `apps/` (`ExplorerApp`, `ModellerApp`, `VisualiserApp`) · `hooks/` (UI-only turnkey). Built on canvas-react's hooks, so it couples to `canvas-store` and is live by default. See `packages/canvas-ui/CLAUDE.md`.
 
 New behaviour/layer/layout ⇒ still ships a schema editor in `canvas-ui/editors/<category>/<surface>/` (`<category>` = `behaviours`/`layers`/`layouts`; high-level/aggregate editors live in the top-level `editor-panels/`, a sibling of `editors/`) — root rule 12. Full plan + move manifest: `docs/ui-consolidation-plan.md`.
 

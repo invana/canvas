@@ -17,7 +17,7 @@ import {
 import type { GraphCanvas, GraphData } from '@invana/graph';
 import { projectLngLat } from '@invana/graph-layer-maplibre';
 
-import { BOARD_IDS } from '../../board/presets';
+import { EXPLORER_IDS } from '../../apps/explorer/presets';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
 import { useCanvasBoardContext } from '../provider';
 import { DEFAULT_CANVAS_ID, type MapGeo, type MapPanelOptions } from '../types';
@@ -105,7 +105,7 @@ export function MapPanel({ options }: PanelRendererProps<MapPanelOptions>) {
   // The same styling by value keeps its identity, so it is not applied again every render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const styling = useMemo(() => options.styling ?? {}, [stylingKey]);
-  useApplyTypeStyling(canvas, BOARD_IDS.graph, styling, true);
+  useApplyTypeStyling(canvas, EXPLORER_IDS.graph, styling, true);
 
   const config = useMemo<CanvasConfig>(() => {
     return {
@@ -157,12 +157,12 @@ export function MapPanel({ options }: PanelRendererProps<MapPanelOptions>) {
           <ThemeBehaviour id="theme" />
           <CanvasThemeSync source="library" />
           <MapLayer id="map" center={view.center} zoom={view.zoom} />
-          <GraphLayer id={BOARD_IDS.graph} data={placed.graph} />
-          <NodeScaleLODBehaviour id="node-scale-lod" layers={[{ targetLayerId: BOARD_IDS.graph, sizePx: 3 }]} />
-          <EdgeScaleLODBehaviour id="edge-scale-lod" layers={[{ targetLayerId: BOARD_IDS.graph, strokeWidthPx: 0.8 }]} />
-          <HoverActivateBehaviour id="hover" targetLayerId={BOARD_IDS.graph} state="highlighted" />
-          <ClickSelectBehaviour id={BOARD_IDS.clickSelect} targetLayerId={BOARD_IDS.graph} />
-          <FocusBehaviour id="focus" targetLayerId={BOARD_IDS.graph} />
+          <GraphLayer id={EXPLORER_IDS.graph} data={placed.graph} />
+          <NodeScaleLODBehaviour id="node-scale-lod" layers={[{ targetLayerId: EXPLORER_IDS.graph, sizePx: 3 }]} />
+          <EdgeScaleLODBehaviour id="edge-scale-lod" layers={[{ targetLayerId: EXPLORER_IDS.graph, strokeWidthPx: 0.8 }]} />
+          <HoverActivateBehaviour id="hover" targetLayerId={EXPLORER_IDS.graph} state="highlighted" />
+          <ClickSelectBehaviour id={EXPLORER_IDS.clickSelect} targetLayerId={EXPLORER_IDS.graph} />
+          <FocusBehaviour id="focus" targetLayerId={EXPLORER_IDS.graph} />
           <MapReady onReady={onReady} />
         </GraphCanvasRoot>
       </div>

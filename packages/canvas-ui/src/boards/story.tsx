@@ -44,7 +44,7 @@ const INTENT = { fit: 'all', focus: 'focus' } as const;
  * the viewer did (expanded or hidden nodes) is changed.
  *
  * Needs a {@link CanvasBoardProvider} above it and a `FocusBehaviour` on the canvas
- * (`GraphBoard` has one).
+ * (`ExplorerApp` has one).
  */
 export function useCanvasScript() {
   const { engines } = useCanvasBoardContext('canvas script');

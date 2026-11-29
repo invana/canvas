@@ -22,14 +22,14 @@ import { editElement } from '../view-panels/element';
 export const GRAPH_EXPAND_COMMAND = 'graph.expand';
 
 /** Open an app panel — unless it is already open, which the command would close. */
-export function openBoardPanel(canvas: Canvas, id: string): void {
+export function openAppPanel(canvas: Canvas, id: string): void {
   if (canvas.commands.value(APP_PANEL_COMMAND) !== id) void canvas.commands.run(APP_PANEL_COMMAND, { value: id });
 }
 
 /** Open an element in the Element panel's editor. */
 export function openElementEditor(canvas: Canvas, kind: 'node' | 'edge', id: string, isNew = false): void {
   editElement(canvas, { kind, id }, { isNew });
-  openBoardPanel(canvas, 'element');
+  openAppPanel(canvas, 'element');
 }
 
 /** A drawn element's id until a backend gives it its own. */

@@ -11,7 +11,7 @@
  * A level change writes the patch with `canvas.update` and re-runs ELK with the
  * camera following; selection and camera survive. `fitMaxZoom: 1` keeps a
  * small graph at its drawn size — a fit never zooms past 100 %. The same hook
- * drives `<SchemaBoard>`'s High · Medium · Low.
+ * drives `<ModellerApp>`'s High · Medium · Low.
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

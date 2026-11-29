@@ -8,7 +8,7 @@
 // are, not how they are drawn.
 //
 // Bare content, like every `view-panels/` surface — the board's rail opens it in
-// a `FloatingPanel` (`BoardPanels`).
+// a `FloatingPanel` (`ExplorerPanels`).
 
 import { isAnnotationElement } from '@invana/graph';
 import { useState } from 'react';

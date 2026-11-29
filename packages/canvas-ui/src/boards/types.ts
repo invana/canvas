@@ -7,7 +7,7 @@ import type { TypeStylingPatch } from '../view-panels/styling/types';
 export const DEFAULT_CANVAS_ID = 'canvas';
 
 /**
- * Options of a `kind: "canvas"` panel — a {@link GraphBoard} on the board.
+ * Options of a `kind: "canvas"` panel — a {@link ExplorerApp} on the board.
  *
  * JSON by design, like every board panel: the graph arrives as a **reference**
  * (`dataRef`) that the host resolves through `CanvasBoardProvider`'s

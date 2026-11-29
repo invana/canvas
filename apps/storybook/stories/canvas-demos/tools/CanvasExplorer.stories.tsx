@@ -4,16 +4,16 @@
  * (the minimap and the zoom) and the panel rail; every other verb is on a
  * right-click menu, and on ⌘K.
  *
- * The whole board is one component, `<GraphBoard>` (canvas-ui); this story
+ * The whole board is one component, `<ExplorerApp>` (canvas-ui); this story
  * passes it data, a model, a save, an expansion and a playbook — what a host
  * knows.
  *
  * | Where | What | canvas-ui |
  * |---|---|---|
- * | top-left | the mode picker, then the mode's tools — Select ▾ (Select · Lasso · Box); Layout ▾ (Network · Tree · Flow · Radial); in Edit *Add node* · *Connect*; in Annotate *Annotate* · *Highlight* · *Group*; in both, Undo · Redo · Redraw | `BOARD_ROW_ITEMS` · `BOARD_VIEW_ROW_ITEMS` |
- * | top-right | the panel rail — Legend · Styling · History · Element · Annotations, Changes with its count (Edit, or while unsaved), a line, Export — and one floating panel left of it | `defaultBoardPanels` |
- * | bottom-left | the view dock: the minimap over − · the zoom field ▾ · + · Fit · lock | `BOARD_DOCK_ITEMS` |
- * | right-click | the board, a node, a relationship, a selection — each headed by what it is for | `defaultBoardMenus` · `<AppLayoutPopover>` (*Layout…* at the pointer) |
+ * | top-left | the mode picker, then the mode's tools — Select ▾ (Select · Lasso · Box); Layout ▾ (Network · Tree · Flow · Radial); in Edit *Add node* · *Connect*; in Annotate *Annotate* · *Highlight* · *Group*; in both, Undo · Redo · Redraw | `EXPLORER_ROW_ITEMS` · `EXPLORER_VIEW_ROW_ITEMS` |
+ * | top-right | the panel rail — Legend · Styling · History · Element · Annotations, Changes with its count (Edit, or while unsaved), a line, Export — and one floating panel left of it | `defaultExplorerPanels` |
+ * | bottom-left | the view dock: the minimap over − · the zoom field ▾ · + · Fit · lock | `EXPLORER_DOCK_ITEMS` |
+ * | right-click | the board, a node, a relationship, a selection — each headed by what it is for | `EXPLORER_MENUS` · `<AppLayoutPopover>` (*Layout…* at the pointer) |
  *
  * **Edit.** *Add node* (N): click the board to drop a node. *Connect* (C): drag
  * from a node onto another to draw a relationship — or, with any tool, hold
@@ -53,7 +53,7 @@
  *
  * **Annotate.** The board keeps its own annotations here (no `annotations`
  * prop): pick Annotate and write on a node, a relationship, a value, a set or a
- * group — see `canvas-ui/apps/GraphCanvasApp/BoardAnnotate` for a host that keeps them.
+ * group — see `canvas-ui/apps/ExplorerApp/Annotate` for a host that keeps them.
  *
  * Not built yet: exporting an image of the selection (the engine captures the
  * view or the whole board).
@@ -63,7 +63,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import { selectedElementIds, type GraphCanvas, type GraphData, type GraphLayer } from '@invana/graph';
-import { GraphBoard } from '@invana/canvas-ui';
+import { ExplorerApp } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import { Sparkles } from 'lucide-react';
 
@@ -147,7 +147,7 @@ function Explorer() {
   const data = useMemo(firstAnswer, []);
   return (
     <div style={{ height: '100vh' }}>
-      <GraphBoard
+      <ExplorerApp
         data={data}
         config={CONFIG}
         playbook={PLAYBOOK as never}

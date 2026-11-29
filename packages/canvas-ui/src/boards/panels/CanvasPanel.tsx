@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PanelRendererProps } from '@invana/boards';
 import type { GraphCanvas } from '@invana/graph';
 
-import { GraphBoard } from '../../board/GraphBoard';
+import { ExplorerApp } from '../../apps/explorer/ExplorerApp';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useCanvasBoardContext } from '../provider';
 import { DEFAULT_CANVAS_ID, type CanvasPanelOptions } from '../types';
 
 /**
- * `kind: "canvas"` — the whole {@link GraphBoard} as one panel of a board: its
+ * `kind: "canvas"` — the whole {@link ExplorerApp} as one panel of a board: its
  * modes, rail, minimap, menus and keys, sized by the panel.
  *
  * Resolves its graph from `dataRef` and registers its engine under `canvasId`,
@@ -42,7 +42,7 @@ export function CanvasPanel({ options }: PanelRendererProps<CanvasPanelOptions>)
 
   return (
     <div className="min-h-0 flex-1">
-      <GraphBoard
+      <ExplorerApp
         data={data}
         styling={styling}
         onStylingChange={setStyling}
