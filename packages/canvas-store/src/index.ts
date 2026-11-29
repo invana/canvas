@@ -39,23 +39,31 @@ export {
   createActions,
   type CanvasActions,
 } from '@invana/canvas-core';
-// Control panels — the floating-chrome spec vocabulary
+// Toolbars — the floating-chrome spec vocabulary
 export type {
-  ControlPanelSpec,
-  ControlPanelAnchor,
-  ControlPanelInsets,
-  ControlPanelPosition,
-  ControlPanelPlacement,
-  ControlItemSpec,
-  ControlCommandItemSpec,
-  ControlToggleItemSpec,
-  ControlChoiceItemSpec,
-  ControlChoiceOption,
-  ControlWidgetItemSpec,
-  ControlDividerItemSpec,
-  ControlTextItemSpec,
-  ControlSlotItemSpec,
+  ToolbarSpec,
+  ToolbarAnchor,
+  ToolbarInsets,
+  ToolbarRegion,
+  ToolbarItemSpec,
+  ToolbarCommandItemSpec,
+  ToolbarToggleItemSpec,
+  ToolbarChoiceItemSpec,
+  ToolbarChoiceOption,
+  ToolbarLinkItemSpec,
+  ToolbarPanelItemSpec,
+  ToolbarItemBase,
+  CanvasDensity,
+  ToolbarWidgetItemSpec,
+  ToolbarDividerItemSpec,
+  ToolbarTextItemSpec,
+  ToolbarSlotItemSpec,
+  ToolbarItemEntry,
+  ToolbarItemPatch,
+  ToolbarItemResolver,
+  PanelSpec,
 } from '@invana/canvas-core';
+export { mergeItems } from '@invana/canvas-core';
 // Data primitives
 export {
   scheduleFlush,

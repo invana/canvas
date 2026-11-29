@@ -1,6 +1,6 @@
 /**
  * The graph domain's {@link CanvasCommand}s — registered on every
- * `GraphCanvas`'s `commands` registry at construction, so a saved control panel
+ * `GraphCanvas`'s `commands` registry at construction, so a saved toolbar
  * can switch the selection mode, route edges and clear the graph with no app
  * code.
  *
@@ -18,12 +18,22 @@
  * | `layout.presetRun` | — | button — *Run again*: `GraphCanvas.runLayoutPreset` |
  * | `tool.active` | `{ tools?, value }` — the modeller tool = `view.interaction.viewMode` | choice; also a per-tool toggle (active while the mode is `args.value`) |
  * | `tool.nodeKind` | `{ kinds?, value }` — `viewModeArgs.nodeKind`; `kinds` maps key → label | choice, enabled while the tool is `add` |
+ * | `graph.hide` | `{ layerId?, clickSelectId?, target? }` | button — hides the target element, else the selected nodes and edges |
+ * | `graph.hideType` | `{ layerId?, target }` | button — hides every element of the target's kind and type |
+ * | `graph.focus` | `{ layerId?, clickSelectId?, target?, zoom? }` | button — centres on the target node, else the first selected one, zooming to at least `zoom` (default `2`) |
+ * | `graph.selectEnds` | `{ layerId?, clickSelectId?, target }` | button — selects the target edge's two nodes |
+ * | `graph.copyId` | `{ target }` | button — copies the target's id to the system clipboard |
+ * | `select.clear` | `{ clickSelectId? }` | button — clears the click-selection; enabled while there is one |
  *
  * The clipboard a command uses is the owning `GraphCanvas`'s, per layer
  * ({@link GraphEditAccess}) — so saved Cut / Paste controls work on every graph
  * canvas, with no provider mounted. Undo / redo are the engine's
  * `history.undo` / `history.redo` over `canvas.history`, which every graph
  * layer's store records into.
+ *
+ * A right-click menu adds `args.target` — what was right-clicked
+ * ({@link CommandTarget}) — to every command it runs; a command reading it falls
+ * back to the selection when there is none (⌘K, a toolbar).
  *
  * Names are public API (`namespace.verb`): renaming one breaks saved panels.
  */
@@ -32,6 +42,7 @@ import type { Canvas, CanvasCommand, CommandArgSpec, CommandOption, CommandRegis
 
 import { GraphClipboard } from '../clipboard/GraphClipboard';
 import type { GraphLayer } from '../layer/GraphLayer';
+import type { ClickSelectBehaviour } from '../behaviours/ClickSelectBehaviour';
 import type { EdgePathType } from '../layer/types';
 import {
   clearGraphLayer,
@@ -119,6 +130,28 @@ const interaction = (canvas: Canvas) => canvas.store.view.getState().interaction
 const clickSelection = (canvas: Canvas, args: unknown) =>
   selectedElementIds(canvas, arg<string>(args, 'clickSelectId') ?? 'click-select');
 
+/** The menu target in `args`, if a menu ran the command. */
+const targetOf = (args: unknown): CommandTarget | undefined => arg<CommandTarget>(args, 'target');
+
+/** The click-select behaviour a command reads. */
+const clickSelect = (canvas: Canvas, args: unknown) =>
+  canvas.behaviours.get<ClickSelectBehaviour>(arg<string>(args, 'clickSelectId') ?? 'click-select');
+
+/** The target's own element, else the selection: the nodes and edges a command acts on. */
+function targetElements(canvas: Canvas, args: unknown): { nodeIds: readonly string[]; edgeIds: readonly string[] } {
+  const t = targetOf(args);
+  if (t?.kind === 'node' && t.id) return { nodeIds: [t.id], edgeIds: [] };
+  if (t?.kind === 'edge' && t.id) return { nodeIds: [], edgeIds: [t.id] };
+  if (t?.kind === 'selection') return { nodeIds: t.nodeIds ?? [], edgeIds: t.edgeIds ?? [] };
+  return clickSelection(canvas, args);
+}
+
+/** The menu target's kind and type, when it names one element. */
+const targetType = (args: unknown): { kind: 'node' | 'edge'; type: string } | null => {
+  const t = targetOf(args);
+  return (t?.kind === 'node' || t?.kind === 'edge') && t.type ? { kind: t.kind, type: t.type } : null;
+};
+
 /**
  * The `graph.erase` command body: delete the click-selection (one undoable
  * entry), or clear the layer when nothing is selected — through the
@@ -150,8 +183,30 @@ export function eraseCommand(defaultLayerId = 'graph'): CanvasCommand<Canvas> {
   };
 }
 
+/**
+ * What a right-click menu was opened on, added as `args.target` to every
+ * command it runs: the empty canvas, one node or edge, or a selection.
+ */
+export interface CommandTarget {
+  kind: 'canvas' | 'node' | 'edge' | 'selection';
+  /** The node or edge id. */
+  id?: string;
+  /** The node or edge type. */
+  type?: string;
+  /** The selection's nodes. */
+  nodeIds?: readonly string[];
+  /** The selection's edges. */
+  edgeIds?: readonly string[];
+  /** Where the pointer was, in world coordinates. */
+  world?: { x: number; y: number };
+  /** Where the pointer was, in screen coordinates (relative to the canvas). */
+  screen?: { x: number; y: number };
+}
+
 /** `{ layerId? }` args (default `'graph'`). */
 type LayerArgs = { layerId?: string } | undefined;
+/** Args of a command that acts on a menu's target, else the selection. */
+type TargetArgs = { layerId?: string; clickSelectId?: string; target?: CommandTarget } | undefined;
 /** `{ layerId?, clickSelectId? }` args — a command over the click-selection of a layer. */
 type SelectionArgs = { layerId?: string; clickSelectId?: string } | undefined;
 
@@ -175,6 +230,12 @@ export interface GraphCommandMap {
   'layout.activate': { value?: string } | undefined;
   'layout.preset': { value?: string; overrides?: Record<string, string> } | undefined;
   'layout.presetRun': undefined;
+  'graph.hide': TargetArgs;
+  'graph.hideType': TargetArgs;
+  'graph.focus': (TargetArgs & { zoom?: number }) | undefined;
+  'graph.selectEnds': TargetArgs;
+  'graph.copyId': TargetArgs;
+  'select.clear': { clickSelectId?: string } | undefined;
 }
 
 /**
@@ -398,6 +459,71 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       if (value) canvas.store.actions.viewMode.setArgs({ nodeKind: value });
     },
   },
+  'graph.hide': {
+    label: 'Hide',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => {
+      const { nodeIds, edgeIds } = targetElements(canvas, args);
+      return graphLayer(canvas, args) !== undefined && nodeIds.length + edgeIds.length > 0;
+    },
+    run: (canvas, args) => {
+      const store = graphLayer(canvas, args)?.store;
+      if (!store) return;
+      const { nodeIds, edgeIds } = targetElements(canvas, args);
+      for (const id of nodeIds) store.setNodeHidden(id, true);
+      for (const id of edgeIds) store.setEdgeHidden(id, true);
+    },
+  },
+  'graph.hideType': {
+    label: 'Hide every one of its type',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined && targetType(args) !== null,
+    run: (canvas, args) => {
+      const store = graphLayer(canvas, args)?.store;
+      const t = targetType(args);
+      if (!store || !t) return;
+      if (t.kind === 'node') {
+        for (const n of store.nodes()) if (String(n.type) === t.type) store.setNodeHidden(n.id, true);
+      } else {
+        for (const e of store.edges()) if (String(e.type) === t.type) store.setEdgeHidden(e.id, true);
+      }
+    },
+  },
+  'graph.focus': {
+    label: 'Centre on it',
+    args: { ...LAYER_ARG, zoom: { kind: 'number', label: 'Zoom at least', default: 2 } },
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined && targetElements(canvas, args).nodeIds.length > 0,
+    run: (canvas, args) => {
+      const id = targetElements(canvas, args).nodeIds[0];
+      if (id) graphLayer(canvas, args)?.focusNode(id, { zoom: arg<number>(args, 'zoom') ?? 2 });
+    },
+  },
+  'graph.selectEnds': {
+    label: 'Select its two nodes',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => targetOf(args)?.kind === 'edge' && graphLayer(canvas, args) !== undefined,
+    run: (canvas, args) => {
+      const id = targetOf(args)?.id;
+      const e = id ? graphLayer(canvas, args)?.store.getEdge(id) : undefined;
+      if (e) clickSelect(canvas, args)?.selectMultiple([{ id: e.source }, { id: e.target }]);
+    },
+  },
+  'graph.copyId': {
+    label: 'Copy id',
+    isEnabled: (_canvas, args) => !!targetOf(args)?.id,
+    run: (_canvas, args) => {
+      const id = targetOf(args)?.id;
+      if (id) void globalThis.navigator?.clipboard?.writeText(id);
+    },
+  },
+  'select.clear': {
+    label: 'Clear selection',
+    isEnabled: (canvas, args) => {
+      const { nodeIds, edgeIds } = clickSelection(canvas, args);
+      return nodeIds.length + edgeIds.length > 0;
+    },
+    run: (canvas, args) => clickSelect(canvas, args)?.clearSelection(),
+  },
   'layout.activate': {
     label: 'Layout',
     args: { value: { kind: 'layout', label: 'Layout', pick: true } },
@@ -429,6 +555,12 @@ const GRAPH_META: { [K in keyof GraphCommandMap]: Pick<CanvasCommand<Canvas>, 'c
   'layout.activate': { category: 'Layout', keywords: ['switch layout'] },
   'layout.preset': { category: 'Layout', keywords: ['network', 'tree', 'flow', 'radial', 'preset'] },
   'layout.presetRun': { category: 'Layout', keywords: ['run again', 'relayout'] },
+  'graph.hide': { category: 'View', keywords: ['hide'] },
+  'graph.hideType': { category: 'View', keywords: ['hide type', 'filter'] },
+  'graph.focus': { category: 'View', keywords: ['centre', 'center', 'zoom to'] },
+  'graph.selectEnds': { category: 'Selection', keywords: ['source', 'target', 'endpoints'] },
+  'graph.copyId': { category: 'Edit', keywords: ['copy id'] },
+  'select.clear': { category: 'Selection', keywords: ['deselect', 'none'] },
 };
 
 /**

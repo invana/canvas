@@ -31,7 +31,7 @@ import {
   GraphCanvasApp,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
@@ -201,7 +201,7 @@ export const SpeakerClashesStory: Story = {
           title: 'Programme scheduling — speaker clashes',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

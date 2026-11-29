@@ -248,21 +248,31 @@ export type {
 export { defaultCanvasView, type CanvasLayoutPreset, type CanvasView, type CanvasSceneOptions } from './state/view/CanvasView';
 export { createActions, type CanvasActions } from './state/view/createActions';
 export type {
-  ControlPanelSpec,
-  ControlPanelAnchor,
-  ControlPanelInsets,
-  ControlPanelPosition,
-  ControlPanelPlacement,
-  ControlItemSpec,
-  ControlCommandItemSpec,
-  ControlToggleItemSpec,
-  ControlChoiceItemSpec,
-  ControlChoiceOption,
-  ControlWidgetItemSpec,
-  ControlDividerItemSpec,
-  ControlTextItemSpec,
-  ControlSlotItemSpec,
-} from './state/view/controlPanels';
+  ToolbarSpec,
+  ToolbarAnchor,
+  ToolbarInsets,
+  ToolbarRegion,
+  ToolbarItemSpec,
+  ToolbarCommandItemSpec,
+  ToolbarToggleItemSpec,
+  ToolbarChoiceItemSpec,
+  ToolbarChoiceOption,
+  ToolbarLinkItemSpec,
+  ToolbarPanelItemSpec,
+  ToolbarItemBase,
+  CanvasDensity,
+  ToolbarWidgetItemSpec,
+  ToolbarDividerItemSpec,
+  ToolbarTextItemSpec,
+  ToolbarSlotItemSpec,
+} from './state/view/toolbars';
+export {
+  mergeItems,
+  type ToolbarItemEntry,
+  type ToolbarItemPatch,
+  type ToolbarItemResolver,
+} from './state/view/mergeItems';
+export type { PanelSpec } from './state/view/panels';
 
 // ─── Events: the bus + emitters (instantiated by the store) ──────────────────
 export { EventEmitter, type Listener, type EventMap } from './state/events/EventEmitter';

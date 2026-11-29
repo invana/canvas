@@ -1,9 +1,9 @@
-import type { Canvas, ControlItemSpec } from '@invana/canvas';
+import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
+import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { eraseSpec } from './controlSpecs';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface EditToolbarProps {
   /** Override the baked icons, by item key. */
@@ -38,16 +38,23 @@ export function EditToolbar({
   className,
 }: EditToolbarProps) {
   const selection = clickSelectId ? { clickSelectId } : undefined;
-  const specs: ControlItemSpec[] = [
+  const specs: ToolbarItemSpec[] = [
     { type: 'command', key: 'cut', command: 'clipboard.cut', ...(selection ? { args: selection } : {}), icon: 'scissors', label: 'Cut' },
     { type: 'command', key: 'copy', command: 'clipboard.copy', ...(selection ? { args: selection } : {}), icon: 'copy', label: 'Copy' },
     { type: 'command', key: 'paste', command: 'clipboard.paste', ...(selection ? { args: selection } : {}), icon: 'clipboard-paste', label: 'Paste' },
     ...(showClear
-      ? [eraseSpec({ icon: 'eraser', ...(layerId ? { layerId } : {}), ...(clickSelectId ? { clickSelectId } : {}) })]
+      ? catalogItems([
+          {
+            key: 'erase',
+            ...(layerId || clickSelectId
+              ? { args: { ...(layerId ? { layerId } : {}), ...(clickSelectId ? { clickSelectId } : {}) } }
+              : {}),
+          },
+        ])
       : []),
   ];
-  const items = useControlItems(specs, { canvas });
+  const items = useToolbarItems(specs, { canvas });
   return (
-    <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
+    <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
   );
 }

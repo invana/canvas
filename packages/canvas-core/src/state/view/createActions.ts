@@ -2,7 +2,7 @@ import type { LayerData, NodeRecord, EdgeRecord, GroupRecord, AnnotationRecord }
 import type { CanvasEventBus } from '../events/CanvasEventBus';
 import type { ReactiveStore } from '../port/types';
 import type { CanvasSceneOptions, CanvasView } from './CanvasView';
-import type { ControlPanelSpec } from './controlPanels';
+import type { ToolbarSpec } from './toolbars';
 import type { CameraIntent } from '../log/types';
 
 /** Loose option/patch bag for the view's per-instance config. */
@@ -21,7 +21,7 @@ type CameraInput = Partial<{ x: number; y: number; zoom: number }>;
  *
  * Group by concern: `node / edge / group / annotation / positions` (data) and
  * `layers / behaviours / layouts / camera / selection / hover / viewMode / templates /
- * theme / controlPanels` (view).
+ * theme / toolbars` (view).
  *
  * ⚠ **Data actions target the default {@link LayerData} store only.** The
  * injected `layer(id)` accessor (see `createCanvasStore`) **throws** for any id
@@ -238,28 +238,28 @@ export function createActions(
         v('view:template:remove', (s) => void (s.definition.templates = s.definition.templates.filter((t) => (t as { id?: string }).id !== id))),
     },
 
-    // ── VIEW · control panels (floating chrome over the canvas) ───────────────
-    controlPanels: {
+    // ── VIEW · toolbars (floating chrome over the canvas) ───────────────
+    toolbars: {
       /** Add (or replace) the panel `id`. */
-      add: (id: string, spec: ControlPanelSpec) =>
-        v('view:controlPanel:add', (s) => void (s.definition.controlPanels[id] = spec)),
+      add: (id: string, spec: ToolbarSpec) =>
+        v('view:toolbar:add', (s) => void (s.definition.toolbars[id] = spec)),
       /** Shallow-merge `patch` into panel `id` (`items` replaces). No-op when absent. */
-      update: (id: string, patch: Partial<ControlPanelSpec>) =>
-        v('view:controlPanel:update', (s) => {
-          const cur = s.definition.controlPanels[id];
-          if (cur) s.definition.controlPanels[id] = { ...cur, ...patch };
+      update: (id: string, patch: Partial<ToolbarSpec>) =>
+        v('view:toolbar:update', (s) => {
+          const cur = s.definition.toolbars[id];
+          if (cur) s.definition.toolbars[id] = { ...cur, ...patch };
         }),
       show: (id: string) =>
-        v('view:controlPanel:show', (s) => {
-          const cur = s.definition.controlPanels[id];
-          if (cur) s.definition.controlPanels[id] = { ...cur, visible: true };
+        v('view:toolbar:show', (s) => {
+          const cur = s.definition.toolbars[id];
+          if (cur) s.definition.toolbars[id] = { ...cur, visible: true };
         }),
       hide: (id: string) =>
-        v('view:controlPanel:hide', (s) => {
-          const cur = s.definition.controlPanels[id];
-          if (cur) s.definition.controlPanels[id] = { ...cur, visible: false };
+        v('view:toolbar:hide', (s) => {
+          const cur = s.definition.toolbars[id];
+          if (cur) s.definition.toolbars[id] = { ...cur, visible: false };
         }),
-      remove: (id: string) => v('view:controlPanel:remove', (s) => void delete s.definition.controlPanels[id]),
+      remove: (id: string) => v('view:toolbar:remove', (s) => void delete s.definition.toolbars[id]),
     },
 
     // ── VIEW · theme ──────────────────────────────────────────────────────────

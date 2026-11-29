@@ -27,7 +27,7 @@ import {
   GraphCanvasApp,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
@@ -334,7 +334,7 @@ export const ServiceTopologyStory: Story = {
           title: 'Microservices Topology',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

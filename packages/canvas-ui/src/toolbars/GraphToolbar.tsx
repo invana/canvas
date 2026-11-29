@@ -1,8 +1,8 @@
 import type { Canvas } from '@invana/canvas';
 import type { EdgePathType } from '@invana/graph';
 
-import { ToolbarItems } from '../components';
-import type { ToolbarIcon, ToolbarItem } from '../components';
+import { ToolbarControls } from '../components';
+import type { ToolbarIcon, ToolbarControl } from '../components';
 import { useStyleEditorSection } from '@invana/canvas-react';
 import { useClipboard } from '@invana/canvas-react';
 import { useClearGraph } from '@invana/canvas-react';
@@ -43,11 +43,11 @@ export interface GraphToolbarProps {
  * Turnkey **horizontal** graph toolbar: a callback-driven layout picker +
  * selection-mode picker + the self-wiring **Style Editor** edge-routing section
  * ({@link useStyleEditorSection}) + a selection-aware erase action. Compiled by
- * {@link ToolbarItems}. To float it over the canvas, put it in a `<ControlPanel>`.
+ * {@link ToolbarControls}. To float it over the canvas, put it in a `<Toolbar>`.
  *
  * @deprecated Callback-driven, with no command behind its controls, so it can't
  * share the control-spec renderer. Use `GraphControlsToolbar`, or
- * `<ControlItems items={…}>` with the `*_CONTROL_ITEMS` presets. Kept for
+ * `<ToolbarItems items={…}>` with the `*_TOOLBAR_ITEMS` presets. Kept for
  * compatibility; see `docs/rfcs/feat/2026-09-28-toolbars-and-control-panels-draw-controls-twice.md` D3.
  * Removal deferred to the next breaking release (rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic G1).
  */
@@ -79,7 +79,7 @@ export function GraphToolbar({
   const { remove, hasSelection } = useClipboard({}, canvas);
   const { clear } = useClearGraph(clearLayerId, canvas);
 
-  const items: ToolbarItem[] = [
+  const items: ToolbarControl[] = [
     { type: 'select', key: 'layout', label: 'Layout', value: layout, options: layoutOptions, onChange: onLayoutChange },
     { type: 'select', key: 'select-mode', label: 'Select', value: selectMode, options: selectModeOptions, onChange: onSelectModeChange },
     ...(edgeTypeLayerId != null ? edgeItems : []),
@@ -93,5 +93,5 @@ export function GraphToolbar({
     },
   ];
 
-  return <ToolbarItems items={items} orientation="horizontal" className={className} />;
+  return <ToolbarControls items={items} orientation="horizontal" className={className} />;
 }

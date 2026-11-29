@@ -12,7 +12,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
-import { GraphBoard, type AnnotationView, type BoardAnnotation } from '@invana/canvas-ui';
+import { ExplorerApp, type AnnotationView, type Annotation } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import type { GraphData } from '@invana/graph';
 
@@ -20,7 +20,7 @@ const meta: Meta = { title: 'canvas-ui/view-panels/AnnotationsViewPanel/List' };
 export default meta;
 type Story = StoryObj;
 
-const ANNOTATIONS: BoardAnnotation[] = [
+const ANNOTATIONS: Annotation[] = [
   { id: 'n1', kind: 'note', records: [{ id: 'Valjean', kind: 'node', label: 'Valjean' }], text: 'Every thread of the story runs through him', color: 'amber', author: { id: 'priya', name: 'Priya Nair', kind: 'person', tone: 'success' }, meta: '2 Oct', canEdit: false, canDelete: false },
   { id: 'v1', kind: 'value', records: [{ id: 'Javert__Valjean', kind: 'edge', label: 'Javert–Valjean' }], prop: 'value', valueThen: 17, text: 'The most scenes any pair shares', color: 'blue', author: { id: 'me', name: 'You', kind: 'person', initials: 'Y' }, meta: 'today', canEdit: true, canDelete: true },
   { id: 'v2', kind: 'value', records: [{ id: 'Fantine', kind: 'node', label: 'Fantine' }], prop: 'group', valueThen: 9, text: 'Moved groups after the factory chapters', color: 'red', author: { id: 'sam', name: 'Sam Okafor', kind: 'person', tone: 'warning' }, meta: '28 Sep', canEdit: false, canDelete: false },
@@ -46,7 +46,7 @@ export const ListStory: Story = {
     const [view, setView] = useState<AnnotationView>({ density: 'full', hidden: {}, hiddenIds: ['v1'] });
     return (
       <div style={{ height: '100vh' }}>
-        <GraphBoard
+        <ExplorerApp
           data={data}
           defaultPanel="annotations"
           annotations={ANNOTATIONS}

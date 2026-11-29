@@ -113,7 +113,7 @@ import {
   GraphControlsToolbar,
   GraphNodeContextMenu,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
@@ -657,7 +657,7 @@ export const PlatformMapStory: Story = {
           title: 'Invana platform map',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

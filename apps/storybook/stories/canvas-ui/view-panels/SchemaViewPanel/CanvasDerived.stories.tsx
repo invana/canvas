@@ -23,7 +23,7 @@ import {
   GraphControlsToolbar,
   GraphStatusBar,
   SchemaViewPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import { D3ForceLayout } from '@invana/graph-layout-d3-force';
@@ -108,7 +108,7 @@ export const CanvasDerivedStory: Story = {
           // One shared toolbar — the schema toggle plus minimap / dev-overlay /
           // theme, all as items.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

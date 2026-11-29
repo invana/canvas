@@ -27,6 +27,7 @@ export type {
   GraphEditAccess,
   GraphLayoutPresetAccess,
   GraphCommandMap,
+  CommandTarget,
   GraphCanvasCommandMap,
   EditCommandName,
   RegisterGraphEditCommandsOptions,

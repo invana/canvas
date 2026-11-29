@@ -1,7 +1,7 @@
 import type { Canvas } from '@invana/canvas';
 import { Redo2, Undo2 } from 'lucide-react';
 
-import type { ToolbarItem } from '../uiModel';
+import type { ToolbarControl } from '../uiModel';
 import { useHistory } from './useHistory';
 
 export interface UseHistorySectionOptions {
@@ -14,16 +14,16 @@ export interface UseHistorySectionOptions {
 }
 
 /**
- * **History** toolbar section — undo / redo {@link ToolbarItem}s built off
+ * **History** toolbar section — undo / redo {@link ToolbarControl}s built off
  * {@link useHistory}, with live `disabled` state (`!canUndo` / `!canRedo`).
- * Compose the result with other sections and render via `ToolbarItems`.
+ * Compose the result with other sections and render via `ToolbarControls`.
  *
  * @deprecated A second way to draw toolbar controls beside the control specs
- * `useControlItems` (in `@invana/canvas-ui`) renders. Use the `history.undo` / `history.redo` control specs (`HISTORY_CONTROL_ITEMS`), or {@link useHistory} for bespoke UI.
+ * `useToolbarItems` (in `@invana/canvas-ui`) renders. Use the `history.undo` / `history.redo` control specs (`HISTORY_TOOLBAR_ITEMS`), or {@link useHistory} for bespoke UI.
  * Kept for compatibility; removal waits for the next breaking release
  * (`rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic` X1).
  */
-export function useHistorySection(options: UseHistorySectionOptions = {}): ToolbarItem[] {
+export function useHistorySection(options: UseHistorySectionOptions = {}): ToolbarControl[] {
   const { layerId, labels, canvas } = options;
   const { undo, redo, canUndo, canRedo } = useHistory(layerId ? { layerId } : {}, canvas);
   return [

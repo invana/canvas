@@ -10,7 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { ControlPanel, ElkLayout } from '@invana/canvas-react';
+import { Toolbar, ElkLayout } from '@invana/canvas-react';
 import { GraphCanvasApp, graphCanvasAppLayoutPresets } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 
@@ -28,7 +28,7 @@ function TooLarge() {
   return (
     <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady}>
       <ElkLayout id="elk" targetLayerId="graph" />
-      <ControlPanel id="layout" position="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
+      <Toolbar id="layout" region="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
     </GraphCanvasApp>
   );
 }

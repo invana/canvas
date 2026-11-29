@@ -22,7 +22,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas, GraphData, GraphLayer } from '@invana/graph';
-import { CanvasLegend, GraphCanvasApp, ToolbarItems } from '@invana/canvas-ui';
+import { CanvasLegend, GraphCanvasApp, ToolbarControls } from '@invana/canvas-ui';
 import { EyeOff } from 'lucide-react';
 
 const meta: Meta = { title: 'canvas-ui/view-panels/CanvasLegend' };
@@ -107,7 +107,7 @@ export const CanvasLegendStory: Story = {
         header={{
           title: 'CanvasLegend',
           right: (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

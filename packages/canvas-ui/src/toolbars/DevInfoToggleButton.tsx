@@ -3,7 +3,7 @@ import { useContext, useState } from 'react';
 import type { Canvas } from '@invana/canvas';
 import { CanvasContext, DevInfoLayer, type DevInfoLayerProps } from '@invana/canvas-react';
 
-import { ToolbarItems } from '../components';
+import { ToolbarControls } from '../components';
 
 export interface DevInfoToggleButtonProps extends Omit<DevInfoLayerProps, 'enabled'> {
   /** Start with the overlay shown. Default `false`. */
@@ -40,7 +40,7 @@ export function DevInfoToggleButton({
   const resolved = canvas ?? contextCanvas;
   return (
     <>
-      <ToolbarItems
+      <ToolbarControls
         orientation="horizontal"
         // One button, placed inside whatever row holds it.
         bare

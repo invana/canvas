@@ -58,7 +58,7 @@ import {
   GraphStatusBar,
   NodeStructureEditorPanel,
   NodeStylingEditorPanel,
-  ToolbarItems
+  ToolbarControls
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
 import {
@@ -266,7 +266,7 @@ export const CanvasDesignerStory: Story = {
           title: 'Canvas Designer',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {
@@ -319,7 +319,7 @@ export const CanvasDesignerStory: Story = {
                   label: 'Templates',
                   content: (
                     <div className="flex flex-col gap-2 p-3">
-                      <ToolbarItems
+                      <ToolbarControls
                         orientation="horizontal"
                         items={[
                           {
@@ -351,7 +351,7 @@ export const CanvasDesignerStory: Story = {
                   label: 'Styling',
                   content: (
                     <div className="flex flex-col gap-2 p-3">
-                      <ToolbarItems
+                      <ToolbarControls
                         orientation="horizontal"
                         items={[
                           {

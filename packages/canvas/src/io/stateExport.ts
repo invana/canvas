@@ -290,14 +290,14 @@ export function importCanvasState(
     ...(scene.entrance !== undefined ? { entrance: scene.entrance } : {}),
   });
 
-  // 2b. Scene / templates / theme / control panels aren't part of `CanvasConfig` — write them to
+  // 2b. Scene / templates / theme / toolbars aren't part of `CanvasConfig` — write them to
   //     the definition directly. Deep-cloned so the store owns fresh objects.
   canvas.store.view.update((s) => {
     s.definition.canvas = jsonClone(definition.canvas);
     s.definition.templates = jsonClone(definition.templates);
     s.definition.theme = jsonClone(definition.theme);
-    // Snapshots from before control panels existed carry none.
-    s.definition.controlPanels = jsonClone(definition.controlPanels ?? {});
+    // Snapshots from before toolbars existed carry none.
+    s.definition.toolbars = jsonClone(definition.toolbars ?? {});
   }, 'canvas:importState:scene');
 
   // An import replaces the definition wholesale; undoing an edit made before it

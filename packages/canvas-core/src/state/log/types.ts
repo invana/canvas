@@ -29,7 +29,7 @@ import type { Patch } from '../port/types';
  */
 export interface ViewLogPart {
   kind: 'view';
-  /** The action the store change carried (e.g. `'edit:control-panels'`). */
+  /** The action the store change carried (e.g. `'edit:toolbars'`). */
   action?: string;
   /** Forward patches (apply to the state before → the state after). */
   patches: Patch[];

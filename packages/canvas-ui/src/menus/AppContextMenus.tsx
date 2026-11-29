@@ -1,0 +1,197 @@
+/**
+ * The app's **right-click menus** — the empty canvas, a node, a relationship,
+ * a selection — as item lists, the same JSON items a toolbar holds, merged by
+ * key. Each menu is headed by what it is for (`LHR · airport` with the type's
+ * colour, `Board · Network`, `Selection · 12 nodes`), then its rows.
+ *
+ * - A `command` / `toggle` / `choice` row runs its command with `args.target`
+ *   added — what was right-clicked ({@link CommandTarget}); label, shortcut,
+ *   disabled and checked follow the command, and one whose command isn't
+ *   registered is left out.
+ * - A `panel` row opens that panel; a `link` row opens its `href`; a `divider`
+ *   is a line, dropped when it would lead, trail or double up.
+ * - `{type}` and `{id}` in a label are the target's.
+ * - `modes`, `hidden`, `when`, `hiddenWhen`, `disabled` and `disabledWhen` apply
+ *   as in a toolbar; `destructive` draws a row in the destructive colour.
+ *
+ * A right-click on a node that is one of two or more selected opens the
+ * selection menu; any other node is selected as its menu opens, so a command
+ * acting on the selection acts on it.
+ */
+
+import { useCallback, useMemo } from 'react';
+import type { Canvas, ToolbarItemEntry, ToolbarItemSpec } from '@invana/canvas';
+import type { ClickSelectBehaviour, CommandTarget, ContextMenuEvent, GraphLayer } from '@invana/graph';
+import { inAppMode, useAppMode, useCanvas } from '@invana/canvas-react';
+import type { MenuItem } from '@invana/ui';
+
+import type { MenuHeader } from '../components/MenuItemList';
+import { catalogItems } from '../toolbar/catalog';
+import { nodeSwatchColor } from '../view-panels/element-display';
+import { commandMenuItems } from './commandMenuItems';
+import { openAppPanel, useElementCommands } from './elementCommands';
+import { GraphContextMenuRoot, type GraphContextMenuContext } from './GraphContextMenuBase';
+
+/** The app's four right-click menus, by what is right-clicked. Each is an item list merged by key. */
+export interface AppMenus {
+  /** The empty canvas. */
+  canvas?: ToolbarItemEntry[];
+  /** A node that is not part of a larger selection. */
+  node?: ToolbarItemEntry[];
+  /** A relationship. */
+  edge?: ToolbarItemEntry[];
+  /** A node that is one of two or more selected. */
+  selection?: ToolbarItemEntry[];
+}
+
+export interface AppContextMenusProps {
+  /** The menus. A menu left out isn't opened. */
+  menus: AppMenus;
+  /** GraphLayer the menus watch. Default `'graph'`. */
+  layerId?: string;
+  /** `ClickSelectBehaviour` the selection is read from. Default `'click-select'`. */
+  selectBehaviourId?: string;
+}
+
+/** Tailwind classes that mark a disabled row (`MenuItem` draws `disabled` only on actions). */
+const DISABLED_CLASS = 'pointer-events-none opacity-50';
+
+/** Whether a command's value counts as on. */
+const truthy = (v: unknown): boolean => v !== null && v !== undefined && v !== false && v !== '' && v !== 0;
+
+/** `{type}` and `{id}` in a label, filled from the target. */
+function fill(label: string, target: CommandTarget): string {
+  return label.replace(/\{type\}/g, target.type ?? '').replace(/\{id\}/g, target.id ?? '');
+}
+
+/** Items → kit `MenuItem`s for the current mode and target, dividers tidied. */
+export function appMenuRows(canvas: Canvas, items: readonly ToolbarItemSpec[], mode: string | null, target: CommandTarget): MenuItem[] {
+  const on = (name: string | undefined): boolean => !!name && canvas.commands.has(name) && truthy(canvas.commands.value(name));
+  const out: MenuItem[] = [];
+  let n = 0;
+  for (const item of items) {
+    if (item.hidden || !inAppMode(item.modes, mode)) continue;
+    if (item.when !== undefined && !on(item.when)) continue;
+    if (on(item.hiddenWhen)) continue;
+    if (item.type === 'divider') {
+      if (out.length > 0 && !out[out.length - 1]!.separator) out.push({ id: `sep-${n++}`, label: '', separator: true });
+      continue;
+    }
+    const disabled = item.disabled === true || on(item.disabledWhen);
+    const shortcut = typeof item.shortcut === 'string' ? item.shortcut : undefined;
+    if (item.type === 'command' || item.type === 'toggle' || item.type === 'choice') {
+      const args = { ...(item.args && typeof item.args === 'object' ? (item.args as object) : {}), target };
+      const rows = commandMenuItems(canvas, [
+        { command: item.command, args, ...(item.label ? { label: fill(item.label, target) } : {}), ...(shortcut ? { shortcut } : {}) },
+      ]);
+      for (const row of rows) {
+        const destructive = item.type === 'command' && item.destructive;
+        out.push({
+          ...row,
+          ...(destructive ? { destructive: true } : {}),
+          ...(disabled ? { onClick: undefined, className: DISABLED_CLASS } : {}),
+        });
+      }
+      continue;
+    }
+    if (item.type === 'panel') {
+      out.push({
+        id: item.key ?? `panel-${item.panel}`,
+        label: fill(item.label, target),
+        ...(shortcut ? { shortcut } : {}),
+        ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openAppPanel(canvas, item.panel) }),
+      });
+      continue;
+    }
+    if (item.type === 'link') {
+      out.push({
+        id: item.key ?? item.href,
+        label: fill(item.label, target),
+        ...(disabled ? { className: DISABLED_CLASS } : { href: item.href }),
+      });
+    }
+  }
+  while (out.length > 0 && out[out.length - 1]!.separator) out.pop();
+  return out;
+}
+
+/** The active layout preset's name, for the canvas menu's header. */
+function presetLabel(canvas: Canvas): string | undefined {
+  const id = canvas.store.view.getState().definition.layoutPreset?.id;
+  if (!id) return undefined;
+  return canvas.commands.options('layout.preset').find((o) => o.value === id)?.label ?? id;
+}
+
+/** The app's right-click menus. Mount it inside the canvas root. Registers `element.edit` / `element.add`. */
+export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 'click-select' }: AppContextMenusProps) {
+  const canvas = useCanvas();
+  const mode = useAppMode(canvas);
+  useElementCommands(canvas, layerId);
+
+  // Strings and patches resolve from the item catalog.
+  const lists = useMemo(
+    () => ({
+      canvas: menus.canvas ? catalogItems(menus.canvas) : undefined,
+      node: menus.node ? catalogItems(menus.node) : undefined,
+      edge: menus.edge ? catalogItems(menus.edge) : undefined,
+      selection: menus.selection ? catalogItems(menus.selection) : undefined,
+    }),
+    [menus],
+  );
+  const at = (base: GraphContextMenuContext) => ({ world: { ...base.world }, screen: { ...base.screen } });
+
+  const buildCanvas = useCallback(
+    (_e: ContextMenuEvent, base: GraphContextMenuContext) =>
+      lists.canvas
+        ? { items: appMenuRows(canvas, lists.canvas, mode, { kind: 'canvas', ...at(base) }), header: { title: 'Board', sub: presetLabel(canvas) } }
+        : [],
+    [lists, canvas, mode],
+  );
+
+  const buildNode = useCallback(
+    (e: ContextMenuEvent, base: GraphContextMenuContext) => {
+      const id = e.id as string;
+      const select = canvas.behaviours.get<ClickSelectBehaviour>(selectBehaviourId);
+      const picked = select?.getSelectedShapeIds() ?? [];
+      if (lists.selection && picked.length > 1 && picked.includes(id)) {
+        const edgeIds = select?.getSelectedConnectorIds() ?? [];
+        return {
+          items: appMenuRows(canvas, lists.selection, mode, { kind: 'selection', nodeIds: picked, edgeIds, ...at(base) }),
+          header: { title: 'Selection', sub: `${picked.length} nodes` },
+        };
+      }
+      if (!lists.node) return [];
+      if (select && !select.isSelected(id)) {
+        select.clearSelection();
+        select.select(id, 'shape');
+      }
+      const layer = canvas.layers.get<GraphLayer>(layerId);
+      const n = layer?.store.getNode(id);
+      const type = n?.type ?? '';
+      const swatch = n && layer ? nodeSwatchColor(layer.resolveNodeStyle(n)) : undefined;
+      const header: MenuHeader = { title: id, sub: type, ...(swatch ? { swatch } : {}) };
+      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }), header };
+    },
+    [canvas, layerId, selectBehaviourId, lists, mode],
+  );
+
+  const buildEdge = useCallback(
+    (e: ContextMenuEvent, base: GraphContextMenuContext) => {
+      if (!lists.edge) return [];
+      const id = e.id as string;
+      const ed = canvas.layers.get<GraphLayer>(layerId)?.store.getEdge(id);
+      const type = ed?.type ?? '';
+      const title = ed ? `${ed.source} → ${ed.target}` : id;
+      return { items: appMenuRows(canvas, lists.edge, mode, { kind: 'edge', id, type, ...at(base) }), header: { title, sub: type } };
+    },
+    [canvas, layerId, lists, mode],
+  );
+
+  return (
+    <>
+      {lists.canvas && <GraphContextMenuRoot target="canvas" id="board-menu" layerId={layerId} build={buildCanvas} />}
+      {(lists.node || lists.selection) && <GraphContextMenuRoot target="node" id="board-node-menu" layerId={layerId} build={buildNode} />}
+      {lists.edge && <GraphContextMenuRoot target="edge" id="board-edge-menu" layerId={layerId} build={buildEdge} />}
+    </>
+  );
+}

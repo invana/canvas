@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import type { Canvas } from '@invana/canvas';
 import { Lock, LockOpen } from 'lucide-react';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
-import type { ToolbarIcon, ToolbarItem } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { fitSpec, zoomSpecs } from './controlSpecs';
+import { ToolbarControls, applyIconOverrides } from '../components';
+import type { ToolbarIcon, ToolbarControl } from '../components';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface CanvasControlsToolbarProps {
   /** Override the baked icons, by item key. */
@@ -42,7 +42,7 @@ export interface CanvasControlsToolbarProps {
  * // in a header slot
  * header={{ right: <CanvasControlsToolbar orientation="horizontal" /> }}
  * // floating over the canvas
- * <ControlPanel id="controls" position="bottom-left"><CanvasControlsToolbar /></ControlPanel>
+ * <Toolbar id="controls" region="bottom-left"><CanvasControlsToolbar /></Toolbar>
  */
 export function CanvasControlsToolbar({
   icons,
@@ -57,8 +57,8 @@ export function CanvasControlsToolbar({
   className,
 }: CanvasControlsToolbarProps) {
   // Zoom + fit only (no auto-lock — this overlay's lock is controlled).
-  const specs = [...(showZoom ? zoomSpecs() : []), ...(showFit ? [fitSpec(fitLayerId)] : [])];
-  const items: ToolbarItem[] = [...useControlItems(specs, { canvas })];
+  const specs = catalogItems([...(showZoom ? ['zoom-in', 'zoom-out'] : []), ...(showFit ? [{ key: 'fit', args: { layerId: fitLayerId } }] : [])]);
+  const items: ToolbarControl[] = [...useToolbarItems(specs, { canvas })];
   // The lock is the host's state (`locked` + `onToggleLock`), not a command.
   if (locked !== undefined && onToggleLock) {
     items.push({
@@ -76,6 +76,6 @@ export function CanvasControlsToolbar({
     items.push({ type: 'custom', key: 'children', render: () => children });
   }
   return (
-    <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
+    <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
   );
 }

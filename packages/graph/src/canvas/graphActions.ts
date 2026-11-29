@@ -2,7 +2,7 @@
  * The graph edit actions shared by `canvas-react`'s hooks (`useClearGraph`,
  * `useClipboard`) and the graph commands (`graph.clear`, `clipboard.*` —
  * `GraphCanvas`'s built-ins and the clipboard provider's plain-canvas forms),
- * so a toolbar button and a control-panel button can never behave
+ * so a toolbar button and a toolbar button can never behave
  * differently. Every edit is recorded by the layer's store into
  * `canvas.history`, so undo needs nothing from here. Plain functions over a
  * `Canvas` — no React — so they also run headless.

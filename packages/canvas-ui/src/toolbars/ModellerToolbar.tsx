@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
-import type { Canvas, ControlItemSpec } from '@invana/canvas';
+import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
+import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
 import { useTool } from '@invana/canvas-react';
 import type { GraphTool } from '@invana/canvas-react';
-import { useControlItems } from '../control-panels/ControlItems';
-import { eraseSpec, historySpecs, joinGroups } from './controlSpecs';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
+import { joinGroups } from './joinGroups';
 
 export interface ModellerToolbarProps {
   /** Override the baked tool / undo / redo / erase icons, by item key. */
@@ -84,7 +85,7 @@ export function ModellerToolbar({
     [nodeKindIcons],
   );
 
-  const toolSpecs: ControlItemSpec[] = tools.map((t) => ({
+  const toolSpecs: ToolbarItemSpec[] = tools.map((t) => ({
     type: 'toggle',
     key: t,
     command: 'tool.active',
@@ -109,14 +110,14 @@ export function ModellerToolbar({
 
   const specs = joinGroups([
     toolSpecs,
-    showHistory ? historySpecs() : [],
-    showClear ? [eraseSpec({ icon: 'trash', layerId })] : [],
+    showHistory ? catalogItems(['undo', 'redo']) : [],
+    showClear ? catalogItems([{ key: 'erase', icon: 'trash', args: { layerId } }]) : [],
   ]);
-  const items = useControlItems(specs, { canvas, ...(kindIcons ? { icons: kindIcons } : {}) })
+  const items = useToolbarItems(specs, { canvas, ...(kindIcons ? { icons: kindIcons } : {}) })
     // The picker keeps its "Shape: Circle" trigger (the spec renderer drops the value when options carry icons).
     .map((it) => (it.key === 'node-kind' && it.type === 'select' ? { ...it, triggerLabelOnly: false } : it));
 
   return (
-    <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
+    <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
   );
 }

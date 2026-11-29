@@ -1,6 +1,6 @@
 import type { Canvas } from '@invana/canvas';
 
-import type { ToolbarItem } from '../uiModel';
+import type { ToolbarControl } from '../uiModel';
 import { useLayout, type LayoutFactory } from './useLayout';
 
 export interface UseLayoutsSectionOptions {
@@ -23,18 +23,18 @@ export interface UseLayoutsSectionOptions {
 }
 
 /**
- * **Layouts** toolbar section — a layout-picker `select` {@link ToolbarItem}
+ * **Layouts** toolbar section — a layout-picker `select` {@link ToolbarControl}
  * built off {@link useLayout} (applies the chosen layout + fits the view).
  * Layouts live in separate packages, so the consumer supplies the factory map
  * (memoize it).
  *
  * @deprecated A second way to draw toolbar controls beside the control specs
- * `useControlItems` (in `@invana/canvas-ui`) renders. Use the `layout.activate` control spec (`LAYOUT_CONTROL_ITEMS`, over layouts registered on the canvas), or
+ * `useToolbarItems` (in `@invana/canvas-ui`) renders. Use the `layout.activate` control spec (`LAYOUT_TOOLBAR_ITEMS`, over layouts registered on the canvas), or
  *   {@link useLayout} for a factory-driven picker.
  * Kept for compatibility; removal waits for the next breaking release
  * (`rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic` X1).
  */
-export function useLayoutsSection(options: UseLayoutsSectionOptions): ToolbarItem[] {
+export function useLayoutsSection(options: UseLayoutsSectionOptions): ToolbarControl[] {
   const { layouts, label = 'Layout', layerId, fitPadding, initial, labels, align, canvas } = options;
   const { layout, layoutOptions, applyLayout } = useLayout(
     layouts,

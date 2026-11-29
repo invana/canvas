@@ -77,15 +77,15 @@ export type { GeoFeaturesLayerProps } from './layers/GeoFeaturesLayer';
 
 // ─── Behaviours ──────────────────────────────────────────────────────────
 // Camera / canvas-scoped
-// Control panels — headless registrar (the UI kit's <ControlPanels> draws them)
-export { BoardModes, useBoardMode, inBoardMode, BOARD_MODE_COMMAND } from './board/BoardModes';
-export { BoardToolKeys } from './board/BoardToolKeys';
-export type { BoardToolKeysProps } from './board/BoardToolKeys';
-export type { BoardModesProps, BoardModeSpec, BoardModeOption } from './board/BoardModes';
-export { ControlPanel } from './control-panels/ControlPanel';
-export type { ControlPanelProps } from './control-panels/ControlPanel';
-export { controlPanelSlots } from './control-panels/slots';
-export type { ControlPanelSlots } from './control-panels/slots';
+// Toolbars — headless registrar (the UI kit's <Toolbars> draws them)
+export { AppModes, useAppMode, inAppMode, APP_MODE_COMMAND } from './app/AppModes';
+export { AppToolKeys } from './app/AppToolKeys';
+export type { AppToolKeysProps } from './app/AppToolKeys';
+export type { AppModesProps, AppModeSpec, AppModeOption } from './app/AppModes';
+export { Toolbar } from './toolbar/Toolbar';
+export type { ToolbarProps } from './toolbar/Toolbar';
+export { toolbarSlots } from './toolbar/slots';
+export type { ToolbarSlots } from './toolbar/slots';
 
 export { DragPanBehaviour } from './behaviours/DragPanBehaviour';
 export type { DragPanBehaviourProps } from './behaviours/DragPanBehaviour';
@@ -248,8 +248,8 @@ export {
   useCanvasStateJson,
   useResolvedCanvas,
   useCanvasMessage,
-  useControlPanels,
-  useControlPanelSlot,
+  useToolbars,
+  useToolbarSlot,
   useCommandStates,
 } from './hooks';
 export type {

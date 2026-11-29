@@ -1,9 +1,9 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  // `boards` is its own entry (`@invana/canvas-ui/boards`) so the main bundle
+  // `app-panels` is its own entry (`@invana/canvas-ui/app-panels`) so the main bundle
   // never imports the optional `@invana/boards` peer.
-  entry: { index: 'src/index.ts', boards: 'src/boards/index.ts' },
+  entry: { index: 'src/index.ts', 'app-panels': 'src/apps/panel/index.ts' },
   format: ['esm'],
   dts: true,
   clean: true,

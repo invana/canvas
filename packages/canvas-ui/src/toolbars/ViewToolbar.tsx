@@ -1,9 +1,9 @@
 import type { Canvas } from '@invana/canvas';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
+import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { fitSpec, lockSpec, zoomSpecs } from './controlSpecs';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface ViewToolbarProps {
   /** Override the baked icons, by item key. */
@@ -24,7 +24,7 @@ export interface ViewToolbarProps {
 /**
  * View bar — zoom in / zoom out / fit-to-content / lock view, drawn from
  * control specs (`camera.zoomIn` / `camera.zoomOut` / `camera.fit` /
- * `view.lock`) — the same commands a saved control panel runs. Lock disables
+ * `view.lock`) — the same commands a saved toolbar runs. Lock disables
  * pan + node drag by default while leaving zoom available.
  */
 export function ViewToolbar({
@@ -36,9 +36,14 @@ export function ViewToolbar({
   canvas,
   className,
 }: ViewToolbarProps) {
-  const specs = [...zoomSpecs(), fitSpec(layerId), ...(showLock ? [lockSpec(lockBehaviourIds)] : [])];
-  const items = useControlItems(specs, { canvas });
+  const specs = catalogItems([
+    'zoom-in',
+    'zoom-out',
+    { key: 'fit', args: { layerId } },
+    ...(showLock ? [lockBehaviourIds ? { key: 'lock', args: { behaviourIds: [...lockBehaviourIds] } } : 'lock'] : []),
+  ]);
+  const items = useToolbarItems(specs, { canvas });
   return (
-    <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
+    <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
   );
 }

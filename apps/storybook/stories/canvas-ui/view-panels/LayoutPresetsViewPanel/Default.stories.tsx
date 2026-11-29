@@ -1,6 +1,6 @@
 /**
  * **Layout presets.** The layout button sits top-left, in a saved
- * `<ControlPanel>` that names the `layout-presets` widget. Its glyph is the
+ * `<Toolbar>` that names the `layout-presets` widget. Its glyph is the
  * active preset. Click it and the popover is a **`<LayoutPresetsViewPanel>`**:
  * four cards (Network · Tree ↓ · Flow → · Radial), then the active preset's
  * options. *Reset to …* appears once an option differs from the preset's
@@ -17,7 +17,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CanvasConfig } from '@invana/canvas';
-import { ControlPanel, ElkLayout } from '@invana/canvas-react';
+import { Toolbar, ElkLayout } from '@invana/canvas-react';
 import { GraphCanvasApp } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 
@@ -32,7 +32,7 @@ export const DefaultStory: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG}>
       <ElkLayout id="elk" targetLayerId="graph" />
-      <ControlPanel id="layout" position="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
+      <Toolbar id="layout" region="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
     </GraphCanvasApp>
   )
 };

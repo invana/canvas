@@ -50,7 +50,7 @@ export interface ExportStateToolbarProps {
  * `canvas` prop) via {@link useCanvasStateJson}. Restore applies onto the
  * canvas's already-registered layers/behaviours/layouts (import addresses
  * instances by id — it doesn't create them). Drop the trigger into
- * any toolbar chrome; to float it over the canvas, put it in a `<ControlPanel>`.
+ * any toolbar chrome; to float it over the canvas, put it in a `<Toolbar>`.
  */
 export function ExportStateToolbar({
   filename = 'canvas-state',

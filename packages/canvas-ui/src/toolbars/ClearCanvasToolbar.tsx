@@ -32,7 +32,7 @@ export interface ClearCanvasToolbarProps {
  * Self-wiring: pulls the engine from the `<Canvas>` context (or an explicit
  * `canvas` prop). Pairs naturally with `ExportStateToolbar` — clear the scene,
  * then **Load JSON…** to restore a saved document. Drop the button into
- * any toolbar chrome; to float it over the canvas, put it in a `<ControlPanel>`.
+ * any toolbar chrome; to float it over the canvas, put it in a `<Toolbar>`.
  */
 export function ClearCanvasToolbar({
   targetLayerId = 'graph',

@@ -22,7 +22,7 @@ import {
   GraphControlsToolbar,
   GraphStatusBar,
   SchemaViewPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { GraphCanvas, GraphSchema } from '@invana/graph';
@@ -142,7 +142,7 @@ export const CustomSchemaStory: Story = {
           // One shared toolbar — the schema toggle plus minimap / dev-overlay /
           // theme, all as items.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

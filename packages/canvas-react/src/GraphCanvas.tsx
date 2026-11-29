@@ -3,7 +3,7 @@ import { GraphCanvas as EngineGraphCanvas } from '@invana/graph';
 
 import { CanvasContext } from './CanvasContext';
 import { GraphCanvasContext } from './GraphCanvasContext';
-import { ToolBinding } from './control-panels/ToolBinding';
+import { ToolBinding } from './toolbar/ToolBinding';
 import { CanvasHost, useCanvasEngine, type CanvasRootProps } from './useCanvasEngine';
 
 /** Props for {@link GraphCanvas} — identical to {@link CanvasRootProps}. */

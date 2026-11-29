@@ -27,7 +27,7 @@ export interface UseGridResult {
 
 /**
  * Background grid toggle, through the `background.grid` command — the same
- * command a saved control panel binds to, so a toolbar and a panel always agree.
+ * command a saved toolbar binds to, so a toolbar and a panel always agree.
  * `showGrid` follows the definition (every write path), not hook-local state.
  */
 export function useGrid(

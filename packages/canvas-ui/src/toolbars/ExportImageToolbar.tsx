@@ -60,7 +60,7 @@ export interface ExportImageToolbarProps {
  * Self-wiring: pulls the engine from the `<Canvas>` context (or an explicit
  * `canvas` prop). Raster formats capture through the renderer; `'svg'` emits a
  * true vector document. Drop the trigger into any toolbar
- * chrome; to float it over the canvas, put it in a `<ControlPanel>`.
+ * chrome; to float it over the canvas, put it in a `<Toolbar>`.
  */
 export function ExportImageToolbar({
   formats,

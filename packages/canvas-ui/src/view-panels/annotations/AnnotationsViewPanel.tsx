@@ -13,7 +13,7 @@
  */
 
 import type { Canvas } from '@invana/canvas';
-import { useBoardMode } from '@invana/canvas-react';
+import { useAppMode } from '@invana/canvas-react';
 import { Textarea } from '@invana/forms';
 import type { GraphLayer } from '@invana/graph';
 import {
@@ -30,10 +30,10 @@ import {
 import { ChevronLeft, Eye, EyeOff, Highlighter, MessageSquareText, StickyNote, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { authorGroup, DRAFT_ID, labelOf, recordsOf, useAnnotations, whereOf } from '../../board/annotations/AnnotationsProvider';
-import { fmt } from '../../board/annotations/AnnotationsOverlay';
-import type { BoardAnnotation } from '../../board/annotations/types';
-import { BOARD_IDS } from '../../board/presets';
+import { authorGroup, DRAFT_ID, labelOf, recordsOf, useAnnotations, whereOf } from '../../annotations/AnnotationsProvider';
+import { fmt } from '../../annotations/AnnotationsOverlay';
+import type { Annotation } from '../../annotations/types';
+import { EXPLORER_IDS } from '../../apps/explorer/presets';
 
 export interface AnnotationsViewPanelProps {
   canvas: Canvas | null;
@@ -58,11 +58,11 @@ export function AnnotationsViewPanel({ canvas, className }: AnnotationsViewPanel
 /** `n here` — the panel's count beside its title. */
 export function AnnotationsCount() {
   const ctx = useAnnotations();
-  const n = ctx.annotations.filter((a) => ctx.onBoard(a)).length;
+  const n = ctx.annotations.filter((a) => ctx.onCanvas(a)).length;
   return n ? <>{n} here</> : null;
 }
 
-function rowProps(a: BoardAnnotation) {
+function rowProps(a: Annotation) {
   return {
     kind: a.kind,
     color: a.color,
@@ -78,9 +78,9 @@ function ListView() {
   const ctx = useAnnotations();
   const [filter, setFilter] = useState<Filter>('all');
   const list = ctx.annotations.filter((a) => a.id !== DRAFT_ID && (filter === 'all' || authorGroup(a, ctx.isMine) === filter));
-  const here = list.filter((a) => ctx.onBoard(a));
-  const elsewhere = list.filter((a) => !ctx.onBoard(a));
-  const hiddenHere = ctx.annotations.filter((a) => ctx.onBoard(a) && ctx.hidden(a)).length;
+  const here = list.filter((a) => ctx.onCanvas(a));
+  const elsewhere = list.filter((a) => !ctx.onCanvas(a));
+  const hiddenHere = ctx.annotations.filter((a) => ctx.onCanvas(a) && ctx.hidden(a)).length;
   const counts = (f: Filter) => ctx.annotations.filter((a) => f === 'all' || authorGroup(a, ctx.isMine) === f).length;
   const filters: { value: Filter; label: string }[] = [
     { value: 'all', label: `All ${counts('all')}` },
@@ -174,8 +174,8 @@ function Back() {
 
 function RecordView({ canvas, recordId }: { canvas: Canvas; recordId: string }) {
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas);
-  const layer = canvas.layers.get<GraphLayer>(BOARD_IDS.graph);
+  const mode = useAppMode(canvas);
+  const layer = canvas.layers.get<GraphLayer>(EXPLORER_IDS.graph);
   const n = layer?.store.getNode(recordId);
   const e = n ? undefined : layer?.store.getEdge(recordId);
   const kind: 'node' | 'edge' = n ? 'node' : 'edge';
@@ -240,7 +240,7 @@ function RecordView({ canvas, recordId }: { canvas: Canvas; recordId: string }) 
 
 function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   const a = ctx.annotations.find((x) => x.id === id);
   const [text, setText] = useState(a?.text ?? '');
   useEffect(() => setText(a?.text ?? ''), [a?.text]);
@@ -252,13 +252,13 @@ function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
       </>
     );
   }
-  const layer = canvas.layers.get<GraphLayer>(BOARD_IDS.graph);
+  const layer = canvas.layers.get<GraphLayer>(EXPLORER_IDS.graph);
   const editable = mode === 'annotate' && a.canEdit && a.kind !== 'highlight';
   const r0 = a.records[0];
   const rec = r0 ? (r0.kind === 'node' ? layer?.store.getNode(r0.id) : layer?.store.getEdge(r0.id)) : undefined;
   const now = a.kind === 'value' && a.prop && rec ? fmt((rec.data as Record<string, unknown> | undefined)?.[a.prop]) : null;
   const then = a.valueThen === undefined ? null : fmt(a.valueThen);
-  const onBoard = ctx.onBoard(a);
+  const onCanvas = ctx.onCanvas(a);
   const names = a.records.map((r) => r.label || r.id);
 
   return (
@@ -289,8 +289,8 @@ function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
         </PropertyRow>
         {a.kind === 'value' && (
           <PropertyRow label="Value" mono>
-            {onBoard ? now : `${then} when noted`}
-            {onBoard && then !== null && then !== now && <span className="text-warning block text-xs">Was {then} when noted. The annotation keeps what it said.</span>}
+            {onCanvas ? now : `${then} when noted`}
+            {onCanvas && then !== null && then !== now && <span className="text-warning block text-xs">Was {then} when noted. The annotation keeps what it said.</span>}
           </PropertyRow>
         )}
         <PropertyRow label="From">{a.author.kind === 'assistant' ? `The assistant${a.meta ? ` · ${a.meta}` : ''}` : `Written by ${a.author.name}${a.meta ? `, ${a.meta}` : ''}`}</PropertyRow>
@@ -299,7 +299,7 @@ function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
         </PropertyRow>
       </PropertyList>
       <div className="flex items-center gap-1.5 border-t pt-2">
-        {onBoard && (
+        {onCanvas && (
           <Button
             size="xs"
             variant="secondary"
@@ -312,7 +312,7 @@ function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
             Show on the board
           </Button>
         )}
-        {!onBoard && ctx.canLoad && (
+        {!onCanvas && ctx.canLoad && (
           <Button size="xs" variant="secondary" onClick={() => ctx.load(a.records.map((r) => r.id))}>
             Load its records
           </Button>

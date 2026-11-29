@@ -41,7 +41,7 @@ import {
   GraphNodeContextMenu,
   GraphStatusBar,
   SchemaEditorPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels,
   type NodeSchema
 } from '@invana/canvas-ui';
@@ -410,7 +410,7 @@ export const SchemaTableStory: Story = {
           title: 'Schema Table',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

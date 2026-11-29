@@ -33,7 +33,7 @@ import {
   GraphControlsToolbar,
   GraphStatusBar,
   StylingViewPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels,
   type TypeStylingPatch
 } from '@invana/canvas-ui';
@@ -132,7 +132,7 @@ export const StylingViewPanelStory: Story = {
           title: 'StylingViewPanel',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

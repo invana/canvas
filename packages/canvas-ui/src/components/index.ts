@@ -1,5 +1,5 @@
-// UI building blocks. The toolbar layer is now data-driven: the `ToolbarItems`
-// renderer compiles `ToolbarItem[]` (produced by the builder hooks) straight to
+// UI building blocks. The toolbar layer is now data-driven: the `ToolbarControls`
+// renderer compiles `ToolbarControl[]` (produced by the builder hooks) straight to
 // `@invana/ui` chrome — there are no per-control wrapper components anymore.
 // `Panel` positions overlays; `Tooltipped` is the shared tooltip helper;
 // `ElementEditorPanel` / `DetailCard` / `PropertyDetailView` / `CanvasMessageBar`
@@ -15,18 +15,19 @@ export type {
   SettingsEditorContext,
   SettingsSection,
 } from './CanvasSettingsBrowser';
-export { ToolbarItems } from './ToolbarItems';
+export { ToolbarControls } from './ToolbarControls';
 export { ToolbarSizeContext, iconButtonSize, useToolbarSize, type ToolbarSize } from './toolbarSize';
-export type { ToolbarItemsProps } from './ToolbarItems';
-export { applyIconOverrides } from './ToolbarItem';
+export type { ToolbarControlsProps } from './ToolbarControls';
+export { applyIconOverrides } from './ToolbarControl';
 export type {
-  ToolbarItem,
-  ToolbarButtonItem,
-  ToolbarToggleItem,
-  ToolbarSelectItem,
-  ToolbarDividerItem,
-  ToolbarCustomItem,
-} from './ToolbarItem';
+  ToolbarControl,
+  ToolbarButtonControl,
+  ToolbarToggleControl,
+  ToolbarSelectControl,
+  ToolbarLinkControl,
+  ToolbarDividerControl,
+  ToolbarCustomControl,
+} from './ToolbarControl';
 export { Tooltipped } from './Tooltipped';
 export type { TooltippedProps } from './Tooltipped';
 export {

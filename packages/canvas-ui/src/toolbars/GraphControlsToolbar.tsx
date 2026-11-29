@@ -1,7 +1,7 @@
 /**
  * `<GraphControlsToolbar>` / `<GraphControlsToolbarLite>` — turnkey **header
  * control bars** for a graph canvas, drawn as a single data-driven
- * `<ToolbarItems>`.
+ * `<ToolbarControls>`.
  *
  * Two presets cover ~80% of cases out of the box:
  *
@@ -15,38 +15,39 @@
  *     is `canvas.history` on any canvas.
  *
  * Both share one core, so they never drift. The controls are **control specs**
- * drawn by `useControlItems` — the same commands a saved control panel runs
+ * drawn by `useToolbarItems` — the same commands a saved toolbar runs
  * (`select.mode`, `graph.edgeType`, `history.*`, `graph.erase`, `camera.fit`,
  * `view.lock`, `background.grid`). The one exception is the factory-based
  * layout picker + Run/Stop: layout factories are closures (no serialisable
  * command can carry them) and a toolbar isn't saved, so those two items are
- * built straight from `useLayout` — with the same fields `useControlItems`
+ * built straight from `useLayout` — with the same fields `useToolbarItems`
  * would produce. Extend for the other 20% by
  * toggling sections off (`sections={{ grid: false }}`) or injecting your own
  * items (`extraItems`), where you supply whatever icon you like per item. Need
- * something fully bespoke? Use `<ControlItems>` with your own specs.
+ * something fully bespoke? Use `<ToolbarItems>` with your own specs.
  *
  * **Contract:** render where a live engine is resolvable — inside `<Canvas>`, or
  * under a lifted `GraphCanvasContext` whose value is non-null (gate on it). The
  * header apps render the toolbar only once `canvas` exists.
  *
- * Like every toolbar it renders its `<ToolbarItems>` content only, for a header
- * slot; float it with a `<ControlPanel>`. (Supersedes the callback-driven
+ * Like every toolbar it renders its `<ToolbarControls>` content only, for a header
+ * slot; float it with a `<Toolbar>`. (Supersedes the callback-driven
  * {@link GraphToolbar} for header use.)
  */
 
 import type { ReactNode } from 'react';
-import type { ControlItemSpec } from '@invana/canvas';
+import type { ToolbarItemSpec } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
 import { D3ForceLayout } from '@invana/graph-layout-d3-force';
 
 import { useGraphCanvas } from '@invana/canvas-react';
 import { GraphClipboardProvider } from '@invana/canvas-react';
 import { type LayoutFactory, useLayout } from '@invana/canvas-react';
-import { ToolbarItems, applyIconOverrides, type ToolbarIcon, type ToolbarItem } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { DEFAULT_CONTROL_ICONS } from '../control-panels/icons';
-import { eraseSpec, fitSpec, gridSpec, historySpecs, joinGroups, lockSpec } from './controlSpecs';
+import { ToolbarControls, applyIconOverrides, type ToolbarIcon, type ToolbarControl } from '../components';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { DEFAULT_TOOLBAR_ICONS } from '../toolbar/icons';
+import { catalogItems } from '../toolbar/catalog';
+import { joinGroups } from './joinGroups';
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
 
@@ -62,7 +63,7 @@ const DEFAULT_LAYOUTS: Record<string, LayoutFactory> = {
 };
 const DEFAULT_LAYOUT_LABEL: Record<string, string> = { 'd3-force': 'Force (d3)' };
 
-/** Stand-in glyph when an icon name isn't registered — the button shows its text instead (as `useControlItems` does). */
+/** Stand-in glyph when an icon name isn't registered — the button shows its text instead (as `useToolbarItems` does). */
 const NoIcon: ToolbarIcon = () => null;
 
 
@@ -121,24 +122,24 @@ export interface GraphControlsToolbarProps {
    * Extra items appended after the preset sections (divider-separated). Each item
    * carries its own `icon`, so this is also how you bring custom-iconed controls.
    */
-  extraItems?: ToolbarItem[] | ((canvas: GraphCanvas | null) => ToolbarItem[]);
+  extraItems?: ToolbarControl[] | ((canvas: GraphCanvas | null) => ToolbarControl[]);
   /** Bar orientation. Default `'horizontal'` (header use). */
   orientation?: 'horizontal' | 'vertical';
-  /** Class on the `<ToolbarItems>` root. */
+  /** Class on the `<ToolbarControls>` root. */
   className?: string;
 }
 
 // ─── Shared section assembly ──────────────────────────────────────────────────
 
 /**
- * The factory-based layout picker + Run/Stop, as plain {@link ToolbarItem}s built
+ * The factory-based layout picker + Run/Stop, as plain {@link ToolbarControl}s built
  * straight from {@link useLayout}. Layout factories are closures, so no saved
  * command can carry them — and a toolbar isn't saved — so these two items skip
  * the spec renderer rather than register private commands. The fields match
- * what `useControlItems` produces for a `choice` + `command` spec pair, so the
+ * what `useToolbarItems` produces for a `choice` + `command` spec pair, so the
  * items look and behave like every other control on the bar.
  */
-function useLayoutItems(props: GraphControlsToolbarProps, segmented: boolean): ToolbarItem[] {
+function useLayoutItems(props: GraphControlsToolbarProps, segmented: boolean): ToolbarControl[] {
   const layerId = props.layerId ?? 'graph';
   const layouts = props.layouts ?? DEFAULT_LAYOUTS;
   const layoutLabel = props.layoutLabel ?? DEFAULT_LAYOUT_LABEL;
@@ -149,7 +150,7 @@ function useLayoutItems(props: GraphControlsToolbarProps, segmented: boolean): T
     applyInitial: props.applyInitialLayout ?? false,
   });
 
-  const items: ToolbarItem[] = [];
+  const items: ToolbarControl[] = [];
   if (Object.keys(lay.layoutOptions).length > 0) {
     items.push({
       type: 'select',
@@ -169,7 +170,7 @@ function useLayoutItems(props: GraphControlsToolbarProps, segmented: boolean): T
   // otherwise it (re-)runs the selected layout.
   const running = lay.isRunning;
   const runLabel = running ? 'Stop layout' : 'Run layout';
-  const runIcon = DEFAULT_CONTROL_ICONS[running ? 'stop' : 'play'];
+  const runIcon = DEFAULT_TOOLBAR_ICONS[running ? 'stop' : 'play'];
   items.push({
     type: 'button',
     key: 'run-layout',
@@ -183,12 +184,12 @@ function useLayoutItems(props: GraphControlsToolbarProps, segmented: boolean): T
 }
 
 /** Click / brush / lasso picker (`select.mode`). */
-function selectSpecs(segmented: boolean): ControlItemSpec[] {
+function selectSpecs(segmented: boolean): ToolbarItemSpec[] {
   return [{ type: 'choice', key: 'select-mode', command: 'select.mode', label: 'Select', ...(segmented ? { display: 'segmented' as const } : {}) }];
 }
 
 /** Edge routing (`graph.edgeType`). */
-function styleSpecs(layerId: string): ControlItemSpec[] {
+function styleSpecs(layerId: string): ToolbarItemSpec[] {
   return [{ type: 'choice', key: 'edge-type', command: 'graph.edgeType', args: { layerId }, label: 'Edge' }];
 }
 
@@ -197,17 +198,17 @@ function styleSpecs(layerId: string): ControlItemSpec[] {
  * `extraItems` (their own group) as one bar. Groups are divider-separated with
  * no leading / doubled divider, as {@link joinGroups} does for specs.
  */
-function useBar(specs: ControlItemSpec[], layout: ToolbarItem[], props: GraphControlsToolbarProps): ReactNode {
+function useBar(specs: ToolbarItemSpec[], layout: ToolbarControl[], props: GraphControlsToolbarProps): ReactNode {
   const canvas = useGraphCanvas();
-  const items = useControlItems(specs, { canvas });
-  const withLayout: ToolbarItem[] =
-    layout.length > 0 ? [...items, ...(items.length > 0 ? [{ type: 'divider', key: 'd-layout' } as ToolbarItem] : []), ...layout] : items;
+  const items = useToolbarItems(specs, { canvas });
+  const withLayout: ToolbarControl[] =
+    layout.length > 0 ? [...items, ...(items.length > 0 ? [{ type: 'divider', key: 'd-layout' } as ToolbarControl] : []), ...layout] : items;
   const extra = typeof props.extraItems === 'function' ? props.extraItems(canvas) : (props.extraItems ?? []);
-  const all: ToolbarItem[] =
+  const all: ToolbarControl[] =
     extra.length > 0
-      ? [...withLayout, ...(withLayout.length > 0 ? [{ type: 'divider', key: 'd-extra' } as ToolbarItem] : []), ...extra]
+      ? [...withLayout, ...(withLayout.length > 0 ? [{ type: 'divider', key: 'd-extra' } as ToolbarControl] : []), ...extra]
       : withLayout;
-  return <ToolbarItems items={applyIconOverrides(all, props.icons)} orientation={props.orientation ?? 'horizontal'} className={props.className} />;
+  return <ToolbarControls items={applyIconOverrides(all, props.icons)} orientation={props.orientation ?? 'horizontal'} className={props.className} />;
 }
 
 // ─── Lite variant ─────────────────────────────────────────────────────────────
@@ -225,8 +226,8 @@ export function GraphControlsToolbarLite(props: GraphControlsToolbarProps): Reac
 
   const specs = joinGroups([
     s.selectMode ? selectSpecs(false) : [],
-    s.view ? [fitSpec(layerId), lockSpec()] : [],
-    s.grid ? [gridSpec()] : [],
+    s.view ? catalogItems([{ key: 'fit', args: { layerId } }, 'lock']) : [],
+    s.grid ? catalogItems(['grid']) : [],
   ]);
   // Layout picker + run sits at the far right of the bar.
   return useBar(specs, s.layout ? layout : [], props);
@@ -250,12 +251,12 @@ function GraphControlsToolbarFullBody(props: GraphControlsToolbarProps): ReactNo
   const layout = useLayoutItems(props, true);
 
   const specs = joinGroups([
-    s.history ? historySpecs() : [],
+    s.history ? catalogItems(['undo', 'redo']) : [],
     s.selectMode ? selectSpecs(true) : [],
     s.style ? styleSpecs(layerId) : [],
-    s.edit ? [eraseSpec({ icon: 'eraser', layerId })] : [],
-    s.view ? [fitSpec(layerId), lockSpec()] : [],
-    s.grid ? [gridSpec()] : [],
+    s.edit ? catalogItems([{ key: 'erase', args: { layerId } }]) : [],
+    s.view ? catalogItems([{ key: 'fit', args: { layerId } }, 'lock']) : [],
+    s.grid ? catalogItems(['grid']) : [],
   ]);
   // Layout picker + run sits at the far right of the bar.
   return useBar(specs, s.layout ? layout : [], props);

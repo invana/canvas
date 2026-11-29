@@ -28,7 +28,7 @@ function readTool(canvas: Canvas): { tool: GraphTool; nodeKind: string | undefin
  * or the component that renders the canvas.
  *
  * The tool itself lives in the canvas store (`view.interaction.viewMode`, with
- * the node kind in `viewModeArgs.nodeKind`), so a saved control panel's
+ * the node kind in `viewModeArgs.nodeKind`), so a saved toolbar's
  * `tool.active` / `tool.nodeKind` commands and this provider always agree, and
  * behaviours declared with `modes` switch themselves. When a `<GraphCanvas>`
  * mounts below, the provider writes its current tool into that canvas's store

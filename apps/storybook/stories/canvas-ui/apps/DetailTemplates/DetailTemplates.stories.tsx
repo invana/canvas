@@ -11,14 +11,14 @@
  * A level change writes the patch with `canvas.update` and re-runs ELK with the
  * camera following; selection and camera survive. `fitMaxZoom: 1` keeps a
  * small graph at its drawn size — a fit never zooms past 100 %. The same hook
- * drives `<SchemaBoard>`'s High · Medium · Low.
+ * drives `<ModellerApp>`'s High · Medium · Low.
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import { ClickSelectBehaviour, DragNodeBehaviour, ElkLayout, GraphLayer } from '@invana/canvas-react';
-import { GraphCanvasApp, ToolbarItems, useDetailTemplates, type DetailTemplates } from '@invana/canvas-ui';
+import { GraphCanvasApp, ToolbarControls, useDetailTemplates, type DetailTemplates } from '@invana/canvas-ui';
 import type { FreeformStructure, GraphCanvas, GraphData } from '@invana/graph';
 import { lesMiserables } from '@invana/graph-datasets';
 
@@ -94,7 +94,7 @@ export const DetailTemplatesStory: Story = {
         header={{
           title: 'DetailTemplates',
           right: () => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[{ type: 'select', key: 'detail', label: 'Detail', value: current, options: DETAIL.options, onChange: (v) => setLevel(v as Level) }]}
             />

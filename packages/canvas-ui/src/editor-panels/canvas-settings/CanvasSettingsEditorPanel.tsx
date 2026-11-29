@@ -19,7 +19,7 @@ import { useStore } from '@invana/canvas-react';
 import type { CanvasConfig, CanvasView } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
 
-import { ControlPanelsEditor } from '../control-panels/ControlPanelsEditor';
+import { ToolbarsEditor } from '../toolbars/ToolbarsEditor';
 import { DEFAULT_CANVAS_SETTINGS_SCHEMAS, type SettingsSchemaEntry } from './registry';
 import type { CanvasSettingsDefinition, CanvasSettingsInstance, SettingsSection } from './types';
 
@@ -64,8 +64,8 @@ const defaultResolveKind = (instance: unknown): string | undefined =>
 
 // ─── Rendering helpers ───────────────────────────────────────────────────────
 
-/** Title of the optional control-panel section. */
-const CONTROL_PANELS_LABEL = 'Control panels';
+/** Title of the optional toolbar section. */
+const TOOLBARS_LABEL = 'Toolbars';
 
 /** The sections rendered, in order. */
 const SECTIONS: { id: SettingsSection; label: string }[] = [
@@ -272,10 +272,10 @@ export interface CanvasSettingsEditorPanelProps {
   /** Panel heading. Default `'Canvas Settings'`; pass `null` to omit. */
   title?: ReactNode;
   /**
-   * Add a **Control panels** section (the `ControlPanelsEditor`: the floating
-   * panels in `definition.controlPanels`) after Layouts. Default `true`.
+   * Add a **Toolbars** section (the `ToolbarsEditor`: the floating
+   * panels in `definition.toolbars`) after Layouts. Default `true`.
    */
-  showControlPanels?: boolean;
+  showToolbars?: boolean;
 }
 
 /**
@@ -332,7 +332,7 @@ function CanvasSettingsEditorPanelContent({
   schemas = DEFAULT_CANVAS_SETTINGS_SCHEMAS,
   applyMode = 'live',
   title = 'Canvas Settings',
-  showControlPanels = true,
+  showToolbars = true,
 }: CanvasSettingsEditorPanelProps & { canvas: GraphCanvas }) {
   // The source of truth: `store.view.definition`, read reactively. Plain
   // `useStore` — the guard above guarantees a non-null canvas here.
@@ -432,11 +432,11 @@ function CanvasSettingsEditorPanelContent({
     layouts: definition.layouts ?? [],
   };
 
-  // The control-panel section matches by its title only (its body is one editor, not a list).
-  const controlPanelsMatch = showControlPanels && (q === '' || CONTROL_PANELS_LABEL.toLowerCase().includes(q));
+  // The toolbar section matches by its title only (its body is one editor, not a list).
+  const toolbarsMatch = showToolbars && (q === '' || TOOLBARS_LABEL.toLowerCase().includes(q));
   const noMatches =
     q !== '' &&
-    !controlPanelsMatch &&
+    !toolbarsMatch &&
     !SECTIONS.some(
       (s) =>
         s.label.toLowerCase().includes(q) ||
@@ -564,18 +564,18 @@ function CanvasSettingsEditorPanelContent({
       ),
       content: renderSectionItems(section.id, items),
     }));
-  if (controlPanelsMatch) {
+  if (toolbarsMatch) {
     sections.push({
-      id: 'controlPanels',
+      id: 'toolbars',
       title: (
         <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          {CONTROL_PANELS_LABEL}
+          {TOOLBARS_LABEL}
           <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-            {Object.keys(config.controlPanels ?? {}).length}
+            {Object.keys(config.toolbars ?? {}).length}
           </Badge>
         </span>
       ),
-      content: <ControlPanelsEditor canvas={canvas} />,
+      content: <ToolbarsEditor canvas={canvas} />,
     });
   }
 

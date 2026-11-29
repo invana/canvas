@@ -1,0 +1,102 @@
+import { useMemo, type ReactNode } from 'react';
+import type { Canvas, ToolbarRegion, ToolbarSpec } from '@invana/canvas';
+import { cn } from '@invana/ui';
+import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
+
+import { ToolbarControls, ToolbarSizeContext } from '../components';
+import { useToolbarItems } from './ToolbarItems';
+import { itemsInMode } from './Toolbars';
+import { rowOf, type ToolbarRow } from './regions';
+import { surfaceClass } from './surface';
+
+/** A rail region a panel can be placed in — left, centre or right. */
+export type HeaderRegion = 'left' | 'center' | 'right';
+
+
+export interface RegionToolbarsProps {
+  /** The rail to draw for. */
+  rail: ToolbarRow;
+  /** The region to draw — toolbars whose `region` is `<rail>-<region>`.  */
+  region: HeaderRegion;
+  /** Explicit canvas; defaults to the context canvas. */
+  canvas?: Canvas | null;
+}
+
+export type HeaderToolbarsProps = Omit<RegionToolbarsProps, 'rail'>;
+
+
+/**
+ * Whether any **visible** panel in `panels` is placed in `rail` — what a shell
+ * reads to show an otherwise empty rail (`GraphCanvasApp`'s footer).
+ */
+export function hasRegionToolbars(
+  panels: Readonly<Record<string, ToolbarSpec>>,
+  rail: ToolbarRow,
+): boolean {
+  return Object.values(panels).some((p) => p.visible !== false && rowOf(p.region) === rail);
+}
+
+/** One rail-placed panel: a row of its items, no card unless `surface` asks for one. */
+function RailPanelView({
+  spec,
+  canvas,
+  rail,
+}: {
+  spec: ToolbarSpec;
+  canvas: Canvas;
+  rail: ToolbarRow;
+}) {
+  const mode = useAppMode(canvas);
+  const shown = useMemo(() => itemsInMode(spec.items, mode), [spec.items, mode]);
+  const items = useToolbarItems(shown, { canvas, ...(spec.display ? { display: spec.display } : {}) });
+  const orientation = spec.orientation ?? 'horizontal';
+  const controls = (
+    // Tooltips open away from the window edge the rail sits on; a column's open beside it.
+    <ToolbarControls
+      items={items}
+      orientation={orientation}
+      tooltipSide={orientation === 'vertical' ? 'right' : rail === 'header' ? 'bottom' : 'top'}
+    />
+  );
+  return (
+    <div className={cn('flex shrink-0', spec.surface === true ? 'rounded-md border border-border bg-background p-0.5' : surfaceClass(spec.surface ?? false))}>
+      {spec.size ? <ToolbarSizeContext.Provider value={spec.size}>{controls}</ToolbarSizeContext.Provider> : controls}
+    </div>
+  );
+}
+
+/**
+ * Draws the **rail-placed toolbars** of one region of the header or
+ * footer — every visible panel in `definition.toolbars` whose `placement`
+ * is `<rail>-<region>`, in insertion order, as inline rows. So controls the
+ * Studio puts in the header or footer save and restore with the canvas like any
+ * other panel.
+ *
+ * `GraphCanvasApp` renders it in each header and footer region (after the
+ * region's own content). A custom shell renders one per region where its rails
+ * live; it must sit under the canvas root's context, or be given `canvas`.
+ */
+export function RegionToolbars({ rail, region, canvas }: RegionToolbarsProps): ReactNode {
+  const resolved = useResolvedCanvas(canvas);
+  const panels = useToolbars(resolved);
+  const placement: ToolbarRegion = `${rail}-${region}`;
+  const mode = useAppMode(resolved);
+
+  return (
+    <>
+      {Object.entries(panels).map(([id, spec]) =>
+        spec.visible === false || spec.region !== placement || !inAppMode(spec.modes, mode) ? null : (
+          <RailPanelView key={id} spec={spec} canvas={resolved} rail={rail} />
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * The header-placed toolbars of one header region —
+ * `<RegionToolbars rail="header">`.
+ */
+export function HeaderToolbars(props: HeaderToolbarsProps): ReactNode {
+  return <RegionToolbars rail="header" {...props} />;
+}

@@ -1,7 +1,7 @@
 /**
  * `CommandRegistry` — named, serialisable-by-reference actions.
  *
- * Serialisable UI (control panels today; shortcuts and menus later) can't hold
+ * Serialisable UI (toolbars today; shortcuts and menus later) can't hold
  * closures, so it names what it does — `'camera.fit'`, `'view.lock'` — and this
  * registry resolves the name to behaviour at run time. Names are
  * `namespace.verb`; the engine registers its built-ins, a domain package or an
@@ -114,7 +114,7 @@ export interface CanvasCommand<C, A = unknown> {
   /** Extra search terms a command palette matches besides the label and name. Data only. */
   keywords?: readonly string[];
   /**
-   * The keys `args` may carry, described for editors (the Studio's control-panel
+   * The keys `args` may carry, described for editors (the Studio's toolbar
    * editor draws a field per key). In dev builds {@link CommandRegistry.run}
    * checks a described key's value against its `kind` and warns (never throws)
    * on a mismatch — see {@link CommandRegistryOptions.validateArgs}. Keys it

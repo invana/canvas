@@ -9,7 +9,7 @@
  *
  * **One shared header toolbar** drives the side panels via `useSidePanels`: it
  * turns the panel descriptors into the toggle `items` (spread into a single
- * `<ToolbarItems>`, not a bar each) and the active panel's `region`. At most one
+ * `<ToolbarControls>`, not a bar each) and the active panel's `region`. At most one
  * panel occupies the resizable `right` region at a time (activity-bar style) —
  * toggling one on swaps the dock, toggling it off drops the region so the canvas
  * reclaims the space.
@@ -32,7 +32,7 @@ import {
   GraphContextMenu,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   FindInCanvasViewPanel,
   CanvasFiltersViewPanel,
   useSidePanels
@@ -104,7 +104,7 @@ export const FindInCanvasViewPanelStory: Story = {
           // One shared toolbar — the panel toggles plus minimap / dev-overlay /
           // theme, all as items.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

@@ -27,7 +27,7 @@ import {
   type UnsavedChangesBehaviour as Tracker
 } from '@invana/graph';
 import { Button, Eyebrow, PanelBox } from '@invana/ui';
-import { valjeanScenes } from '../../../canvas-ui/apps/GraphBoard/data';
+import { valjeanScenes } from '../../../canvas-ui/apps/ExplorerApp/data';
 
 const meta: Meta = { title: 'graph/Behaviours/UnsavedEdits/SaveUnsaved' };
 export default meta;

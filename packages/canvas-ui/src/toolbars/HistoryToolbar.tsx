@@ -1,9 +1,9 @@
-import type { Canvas, ControlItemSpec } from '@invana/canvas';
+import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
+import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { historySpecs } from './controlSpecs';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface HistoryToolbarProps {
   /** Override the baked icons, by item key. */
@@ -32,12 +32,12 @@ export function HistoryToolbar({
   canvas,
   className,
 }: HistoryToolbarProps) {
-  const specs: ControlItemSpec[] = [
-    ...historySpecs(),
+  const specs: ToolbarItemSpec[] = [
+    ...catalogItems(['undo', 'redo']),
     ...(showRedraw
-      ? [{ type: 'command', key: 'redraw', command: 'graph.redraw', ...(layerId ? { args: { layerId } } : {}), icon: 'refresh', label: 'Redraw' } as ControlItemSpec]
+      ? catalogItems([layerId ? { key: 'redraw', args: { layerId } } : 'redraw'])
       : []),
   ];
-  const items = useControlItems(specs, { canvas });
-  return <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />;
+  const items = useToolbarItems(specs, { canvas });
+  return <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />;
 }

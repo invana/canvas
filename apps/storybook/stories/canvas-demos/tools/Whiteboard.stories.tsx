@@ -234,10 +234,10 @@ const config = {
       ]
     }
   },
-  controlPanels: {
+  toolbars: {
     tools: {
-      kind: 'control-panel',
-      placement: 'header-center',
+      kind: 'toolbar',
+      region: 'header-center',
       items: [
         { type: 'widget', key: 'pointer', widget: 'pointer-tools' },
         { type: 'divider' },
@@ -267,8 +267,8 @@ const config = {
       ]
     },
     file: {
-      kind: 'control-panel',
-      placement: 'header-right',
+      kind: 'toolbar',
+      region: 'header-right',
       items: [
         { type: 'widget', key: 'export-image', widget: 'export-image', options: { filename: 'board', formats: ['png', 'svg'] } },
         { type: 'widget', key: 'export-state', widget: 'export-state', options: { filename: 'board' } },
@@ -276,8 +276,8 @@ const config = {
       ]
     },
     view: {
-      kind: 'control-panel',
-      position: 'bottom-right',
+      kind: 'toolbar',
+      region: 'bottom-right',
       items: [
         { type: 'command', key: 'zoom-out', command: 'camera.zoomOut', icon: 'zoom-out', label: 'Zoom out' },
         { type: 'widget', key: 'zoom', widget: 'zoom-readout' },
@@ -488,7 +488,7 @@ export const WhiteboardStory: Story = {
         onReady={onReady}
         header={{ title: 'Whiteboard' }}
         footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
-        controlPanels={{ icons: { 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame } }}
+        icons={{ 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame }}
         right={
           picked
             ? {

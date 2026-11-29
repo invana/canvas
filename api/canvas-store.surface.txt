@@ -1,7 +1,7 @@
 # @invana/canvas-store — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (334 exports)
+## . (342 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -16,6 +16,7 @@ CANVAS_SOURCE
 CameraIntent
 CameraTransform
 CanvasActions
+CanvasDensity
 CanvasEvent
 CanvasEventBus
 CanvasGlobalEvents
@@ -45,20 +46,6 @@ ConnectorHitRecord
 ConnectorLabelPlacement
 ConnectorLabelStyle
 ConnectorPaintStyle
-ControlChoiceItemSpec
-ControlChoiceOption
-ControlCommandItemSpec
-ControlDividerItemSpec
-ControlItemSpec
-ControlPanelAnchor
-ControlPanelInsets
-ControlPanelPlacement
-ControlPanelPosition
-ControlPanelSpec
-ControlSlotItemSpec
-ControlTextItemSpec
-ControlToggleItemSpec
-ControlWidgetItemSpec
 Counter
 CreateCanvasStoreOptions
 DataLogPart
@@ -150,6 +137,7 @@ NoopSink
 Obstacle
 OperationLog
 OperationLogOptions
+PanelSpec
 Patch
 Path
 PathCommand
@@ -235,6 +223,25 @@ Themed
 ToggleDecorationStyle
 ToggleHitGeometry
 TogglePlacement
+ToolbarAnchor
+ToolbarChoiceItemSpec
+ToolbarChoiceOption
+ToolbarCommandItemSpec
+ToolbarDividerItemSpec
+ToolbarInsets
+ToolbarItemBase
+ToolbarItemEntry
+ToolbarItemPatch
+ToolbarItemResolver
+ToolbarItemSpec
+ToolbarLinkItemSpec
+ToolbarPanelItemSpec
+ToolbarRegion
+ToolbarSlotItemSpec
+ToolbarSpec
+ToolbarTextItemSpec
+ToolbarToggleItemSpec
+ToolbarWidgetItemSpec
 TraceSpan
 Tracer
 TransformDelta
@@ -299,6 +306,7 @@ fitTabbedRectToContent
 hasSilhouetteFill
 historyView
 isInherit
+mergeItems
 offsetPolygon
 onCanvasStoreCreated
 pointInPolygon

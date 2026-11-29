@@ -1,7 +1,7 @@
 /**
  * `<SchemaToolbar>` — the turnkey control bar for the schema metagraph
  * (`SchemaViewPanel`), the schema-view analogue of `GraphControlsToolbar`. Up to four
- * groups, assembled into one data-driven `<ToolbarItems>`:
+ * groups, assembled into one data-driven `<ToolbarControls>`:
  *
  *   1. **Nodes** — Simple discs ⇄ composite ER **Table** cards.
  *   2. **Layout** — a picker over the **injected** layouts (rendered only when
@@ -9,7 +9,7 @@
  *   3. **Edges** — connector routing: Straight · Orthogonal · Curved.
  *   4. **Fit** — fit the metagraph to view.
  *
- * **Fit** is a control spec (`camera.fit { layerId }`) drawn by `useControlItems`,
+ * **Fit** is a control spec (`camera.fit { layerId }`) drawn by `useToolbarItems`,
  * like every `*Toolbar` control; it resolves the schema canvas from context, so
  * the toolbar must render inside the schema `<GraphCanvas>` (or be handed an
  * explicit `canvas`).
@@ -20,17 +20,17 @@
  * schema-view API or a private per-instance command — the pattern
  * `GraphControlsToolbar` dropped for its layout picker
  * (rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic T2).
- * Renders a **bare** `<ToolbarItems>` meant to drop into a header slot.
+ * Renders a **bare** `<ToolbarControls>` meant to drop into a header slot.
  */
 
 import { useMemo } from 'react';
 import type { Canvas } from '@invana/canvas';
 import { CornerDownRight, Minus, Spline, Table as TableIcon, Circle } from 'lucide-react';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
-import type { ToolbarIcon, ToolbarItem } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
-import { fitSpec } from './controlSpecs';
+import { ToolbarControls, applyIconOverrides } from '../components';
+import type { ToolbarIcon, ToolbarControl } from '../components';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
+import { catalogItems } from '../toolbar/catalog';
 import type { SchemaEdgeRouting, SchemaNodeMode } from '../view-panels/schema/schema';
 
 const NODE_LABELS: Record<SchemaNodeMode, string> = { simple: 'Simple', table: 'Table' };
@@ -90,9 +90,9 @@ export interface SchemaToolbarProps {
 }
 
 /** Join non-empty groups with dividers (no leading / trailing / doubled dividers). */
-function assemble(groups: ToolbarItem[][]): ToolbarItem[] {
+function assemble(groups: ToolbarControl[][]): ToolbarControl[] {
   const present = groups.filter((g) => g.length > 0);
-  return present.flatMap((g, i) => (i === 0 ? g : [{ type: 'divider', key: `d${i}` } as ToolbarItem, ...g]));
+  return present.flatMap((g, i) => (i === 0 ? g : [{ type: 'divider', key: `d${i}` } as ToolbarControl, ...g]));
 }
 
 /**
@@ -125,10 +125,10 @@ export function SchemaToolbar({
   };
 
   // Fit is the `camera.fit` control spec, drawn by the one spec renderer.
-  const fitSpecs = useMemo(() => [fitSpec(layerId)], [layerId]);
-  const fitItems = useControlItems(fitSpecs, { canvas });
+  const fitSpecs = useMemo(() => catalogItems([{ key: 'fit', args: { layerId } }]), [layerId]);
+  const fitItems = useToolbarItems(fitSpecs, { canvas });
 
-  const nodeGroup: ToolbarItem[] = s.nodes
+  const nodeGroup: ToolbarControl[] = s.nodes
     ? [
         {
           type: 'select',
@@ -144,7 +144,7 @@ export function SchemaToolbar({
     : [];
   // Layout section only when injected layouts are available.
   const hasLayouts = !!layoutOptions && Object.keys(layoutOptions).length > 0;
-  const layoutGroup: ToolbarItem[] =
+  const layoutGroup: ToolbarControl[] =
     s.layout && hasLayouts && layout !== undefined && onLayoutChange
       ? [
           {
@@ -159,7 +159,7 @@ export function SchemaToolbar({
           },
         ]
       : [];
-  const edgeGroup: ToolbarItem[] = s.edges
+  const edgeGroup: ToolbarControl[] = s.edges
     ? [
         {
           type: 'select',
@@ -173,8 +173,8 @@ export function SchemaToolbar({
         },
       ]
     : [];
-  const fitGroup: ToolbarItem[] = s.fit ? applyIconOverrides(fitItems, icons) : [];
+  const fitGroup: ToolbarControl[] = s.fit ? applyIconOverrides(fitItems, icons) : [];
 
   const items = assemble([nodeGroup, layoutGroup, edgeGroup, fitGroup]);
-  return <ToolbarItems items={items} orientation={orientation} className={className} />;
+  return <ToolbarControls items={items} orientation={orientation} className={className} />;
 }

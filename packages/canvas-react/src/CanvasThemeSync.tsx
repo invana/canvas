@@ -102,7 +102,7 @@ export interface CanvasThemeSyncProps {
  * canvas whose theme should follow the host toggle.
  *
  * While a `<ThemeProvider>` is present it also registers the `theme.toggle`
- * command (active while dark), so a control panel can flip the host theme.
+ * command (active while dark), so a toolbar can flip the host theme.
  */
 export function CanvasThemeSync({ behaviourId = 'theme', source = 'tokens', tokens }: CanvasThemeSyncProps) {
   const canvas = useCanvas();
@@ -146,7 +146,7 @@ export function CanvasThemeSync({ behaviourId = 'theme', source = 'tokens', toke
   }, [canvas, behaviourId, mode, active, source, tokenKey, variant]);
 
   // `theme.toggle` flips the **host** theme (the engine follows through the
-  // effect above), so a saved control panel can carry the theme switch on any
+  // effect above), so a saved toolbar can carry the theme switch on any
   // root that mounts this bridge. Re-registered when the mode flips, so a bound
   // toggle re-reads `isActive`.
   const toggleMode = theme?.toggleMode;

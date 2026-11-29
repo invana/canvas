@@ -275,14 +275,14 @@ export class Canvas {
    *
    * What enters it (G5):
    * - **undoable** — a user edit to the definition: an {@link update} whose
-   *   action starts with `edit:` (`canvas.update(patch, 'edit:control-panels')`),
+   *   action starts with `edit:` (`canvas.update(patch, 'edit:toolbars')`),
    *   its `definition/*` patches only; and every recorded data write of an
    *   attached data source (a `GraphLayer`'s `store.applyDelta` and the store
    *   writers that wrap it);
    * - **recorded, skipped by plain undo** — selection, focus, inspect and
    *   camera-intent changes;
    * - **not recorded** — programmatic config (a React root's `config` prop, a
-   *   `<ControlPanel>` mount), camera, hover, layout progress, and derived
+   *   `<Toolbar>` mount), camera, hover, layout progress, and derived
    *   writes (`store.internal`).
    *
    * Undo is linear across actors and across data and view: it takes back the
@@ -348,7 +348,7 @@ export class Canvas {
   readonly layouts: LayoutRegistry;
   /**
    * Named commands (`'camera.fit'`, `'view.lock'`, …) run against this canvas —
-   * what serialised UI such as control panels dispatches through. Holds the
+   * what serialised UI such as toolbars dispatches through. Holds the
    * engine built-ins from construction (see `builtinCommands.ts`); domain
    * packages and apps register their own. Typed with {@link EngineCommandMap}:
    * those names' args are checked at compile time, any other name takes
@@ -1295,9 +1295,9 @@ export class Canvas {
       if (patch.layoutPreset !== undefined) s.definition.layoutPreset = patch.layoutPreset;
       // A panel spec replaces whole (its `items` list has no per-field merge);
       // `null` removes the panel.
-      for (const [id, spec] of Object.entries(patch.controlPanels ?? {})) {
-        if (spec === null) delete s.definition.controlPanels[id];
-        else s.definition.controlPanels[id] = spec;
+      for (const [id, spec] of Object.entries(patch.toolbars ?? {})) {
+        if (spec === null) delete s.definition.toolbars[id];
+        else s.definition.toolbars[id] = spec;
       }
       // Load behaviour is authored config like any other: it belongs in the
       // definition, or `canvas.get()` and export/import silently lose it.
@@ -1447,7 +1447,7 @@ export class Canvas {
       layouts: d.layouts,
       ...(d.activeLayout !== null ? { activeLayout: d.activeLayout } : {}),
       ...(d.layoutPreset ? { layoutPreset: d.layoutPreset } : {}),
-      ...(Object.keys(d.controlPanels).length > 0 ? { controlPanels: d.controlPanels } : {}),
+      ...(Object.keys(d.toolbars).length > 0 ? { toolbars: d.toolbars } : {}),
       ...(d.canvas.fitOnLoad !== undefined ? { fitOnLoad: d.canvas.fitOnLoad } : {}),
       ...(d.canvas.fitAnimation !== undefined ? { fitAnimation: d.canvas.fitAnimation } : {}),
       ...(d.canvas.entrance !== undefined ? { entrance: d.canvas.entrance } : {}),

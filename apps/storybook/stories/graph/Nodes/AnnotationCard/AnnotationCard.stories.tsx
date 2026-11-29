@@ -16,7 +16,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import { GraphLayer } from '@invana/canvas-react';
-import { GraphCanvasApp, ToolbarItems } from '@invana/canvas-ui';
+import { GraphCanvasApp, ToolbarControls } from '@invana/canvas-ui';
 import { annotationTemplates, type GraphData } from '@invana/graph';
 import { Moon, Sun } from 'lucide-react';
 
@@ -64,7 +64,7 @@ export const AnnotationCardStory: Story = {
         header={{
           title: 'AnnotationCard',
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

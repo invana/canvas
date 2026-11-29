@@ -1,7 +1,7 @@
 # @invana/canvas — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (462 exports)
+## . (473 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -34,7 +34,9 @@ CameraTransformValue
 Canvas
 CanvasCommand
 CanvasConfig
+CanvasConfigOverride
 CanvasContext
+CanvasDensity
 CanvasEvent
 CanvasEventBus
 CanvasGlobalEvents
@@ -72,20 +74,6 @@ ConnectorHitRecord
 ConnectorLabelPlacement
 ConnectorLabelStyle
 ConnectorPaintStyle
-ControlChoiceItemSpec
-ControlChoiceOption
-ControlCommandItemSpec
-ControlDividerItemSpec
-ControlItemSpec
-ControlPanelAnchor
-ControlPanelInsets
-ControlPanelPlacement
-ControlPanelPosition
-ControlPanelSpec
-ControlSlotItemSpec
-ControlTextItemSpec
-ControlToggleItemSpec
-ControlWidgetItemSpec
 CustomElementCtor
 DEFAULT_ENDPOINT_BADGE_GAP_PX
 DEFAULT_POSITION_TRANSITION_MS
@@ -228,6 +216,7 @@ OverlayFill
 OverlayFillLike
 OverlaySpace
 OverlayStroke
+PanelSpec
 Path
 PathCommand
 PathSpec
@@ -319,6 +308,26 @@ Themed
 ToggleDecorationStyle
 ToggleHitGeometry
 TogglePlacement
+ToolbarAnchor
+ToolbarChoiceItemSpec
+ToolbarChoiceOption
+ToolbarCommandItemSpec
+ToolbarDividerItemSpec
+ToolbarInsets
+ToolbarItemBase
+ToolbarItemEntry
+ToolbarItemPatch
+ToolbarItemResolver
+ToolbarItemSpec
+ToolbarLinkItemSpec
+ToolbarOverride
+ToolbarPanelItemSpec
+ToolbarRegion
+ToolbarSlotItemSpec
+ToolbarSpec
+ToolbarTextItemSpec
+ToolbarToggleItemSpec
+ToolbarWidgetItemSpec
 TransformDelta
 Tween
 TweenOptions
@@ -406,6 +415,8 @@ linear
 loopCurvePathStyle
 loopPolylinePathStyle
 manhattanRouter
+mergeConfig
+mergeItems
 metroRouter
 normalPathStyle
 normalizeShortcut

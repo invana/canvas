@@ -19,8 +19,9 @@
 
 ```
 src/
-├─ components/   dumb building blocks — Panel, ToolbarItems, Tooltipped, ControlButton, OptionPicker…
-├─ control-panels/  `<ControlPanels>` — UI projection of `definition.controlPanels` + default icon/widget registries (panels are declared with canvas-react's headless `<ControlPanel>`)
+├─ components/   dumb building blocks — Panel, ToolbarControls, Tooltipped, ControlButton, OptionPicker…
+├─ toolbar/   `<Toolbars>` — UI projection of `definition.toolbars`; the item catalog (`TOOLBAR_ITEM_CATALOG`) + presets as key lists; default icons/widgets (toolbars are declared with canvas-react's headless `<Toolbar>`)
+├─ registry/  the app registry — panel components (the panel catalog), icons and widgets by name, one per app (`GraphCanvasApp` `panels` / `icons` / `widgets`); `useRegisterCommands` puts its `commands` on the canvas; `AppPanel` draws a `PanelSpec`
 ├─ toolbars/     assembled *Toolbar (CanvasControlsToolbar, GraphToolbar…)
 ├─ menus/        context menus (GraphNodeContextMenu…)
 ├─ editors/      per-instance schema state-editors — ONE folder per editable engine surface
@@ -37,26 +38,27 @@ src/
 │        └─ index.ts
 ├─ editor-panels/ high-level / non-1:1 editors (NOT one-per-instance): the whole-canvas
 │                 store-connected settings editor (canvas-settings → CanvasSettingsEditorPanel,
-│                 which also hosts the control-panel editor as its last section)
-│                 + the control-panel editor (control-panels → ControlPanelsEditorPanel form +
-│                 ControlPanelsEditor connected wrapper; edits definition.controlPanels)
+│                 which also hosts the toolbar editor as its last section)
+│                 + the toolbar editor (toolbars → ToolbarsEditorPanel form +
+│                 ToolbarsEditor connected wrapper; edits definition.toolbars)
 │                 + graph-domain template editors that edit template JSON, not one engine
 │                 instance (node-style{,/simple,/composite}, node-style-overview,
 │                 node-styling, node-structure, schema, hover-preview-card)
 ├─ view-panels/  presentational *ViewPanel surfaces (SchemaViewPanel, LayersViewPanel, CanvasFiltersViewPanel, preview cards) — props in → JSX. A tab strip over pages is the kit's `Workbook` (`@invana/ui`), not a view panel here
-├─ apps/         GraphCanvasApp (+ header/footer) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
-├─ boards/       the `@invana/canvas-ui/boards` entry — canvas panels for the kit's `@invana/boards` (see "Boards" below)
+├─ shell/        GraphCanvasApp (+ header/footer) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
+├─ apps/         the standard apps, one folder each — explorer/ (ExplorerApp), modeller/ (ModellerApp: schema frames, ER and circle templates), visualiser/ (VisualiserApp: layered DAG); each owns its toolbar defaults as catalog keys. panel/ is the `@invana/canvas-ui/app-panels` entry: the apps as panels of the kit's `@invana/boards` (see "App panels" below)
+├─ annotations/  annotation model, provider, overlay and projection (ExplorerApp's; read by the annotation view panels)
 ├─ hooks/        UI-only turnkey hooks (useSidePanels — activity-bar for GraphCanvasApp side panels: descriptors → shared-toolbar `items` + active-panel `region`, one docked at a time; useDevTool, useMiniMap)
 └─ shared/       colour utils + presets used across tracks
 ```
 
-One barrel (`index.ts`), sectioned. The folder split is internal organisation; consumers import from the package root, so internal moves don't change the public surface. **The one subpath export is `@invana/canvas-ui/boards`** (`src/boards/index.ts`), so the main barrel never imports `@invana/boards`; never re-export `boards/` from `index.ts`.
+One barrel (`index.ts`), sectioned. The folder split is internal organisation; consumers import from the package root, so internal moves don't change the public surface. **The one subpath export is `@invana/canvas-ui/app-panels`** (`src/apps/panel/index.ts`), so the main barrel never imports `@invana/boards`; never re-export `apps/panel/` from `index.ts`.
 
 **Naming standard — a kit part keeps its kit name.** canvas-ui never redraws what `@invana/ui` draws: a canvas surface wraps the kit part and prefixes its domain noun (`PlaybookPresenter` is the kit's `Presenter` over `canvas.playbook`, `CanvasLegend` is `Legend`). Every stepped walk is the kit's `useStepper` — the playbook's controls go through `usePlaybookStepper`. The rule's home is the design kit's `CLAUDE.md` › Conventions.
 
 **Naming standard — `view-panels/` surfaces carry the `*ViewPanel` suffix.** Every presentational / store-connected view in `view-panels/` is a `*ViewPanel` (`SchemaViewPanel`, `LayersViewPanel`, `CanvasFiltersViewPanel`), one folder per surface, with matching `*ViewPanelProps`. It's the counterpart to the `*Toolbar` / `*EditorPanel` suffixes — a stable, greppable name for "a dockable content surface". (`preview-cards.tsx` is the exception: `NodePreviewCard` / `EdgePreviewCard` are render-prop *content*, not dockable panels.)
 
-**Toolbars are content; ControlPanels float.** A `*Toolbar` renders its controls and nothing else — no `position`, no `bare`, no `Panel` wrapper — so it drops into a header / footer slot or a side region. To put controls *over the canvas*, declare a `<ControlPanel>` (canvas-react): `items` for serialisable specs (the `*_CONTROL_ITEMS` presets in `control-panels/presets.ts`, saved with the canvas: camera — `ZOOM` / `ZOOM_LEVEL` / `PAN` / `PAN_PAD` / `INPUT` / `NAVIGATION` / `VIEW`; app modes — `CANVAS` / `EXPLORER` / `MODELLER` / `GRAPH`; building blocks — `HISTORY` / `EDIT` / `SELECT_MODE` / `EDGE_TYPE` / `LAYOUT` / `GRID` / `THEME`) or a toolbar as `children` (drawn, not saved). `<ControlPanels>` draws them; `GraphCanvasApp` mounts it. **One renderer:** a toolbar is control specs + its props — it builds `ControlItemSpec`s (`toolbars/controlSpecs.ts`) and draws them with `useControlItems`, the same spec → `ToolbarItem` mapping `<ControlPanels>` uses, so a toolbar and a panel can't drift. `<ControlItems items={…}>` draws specs in place (header slots, rails) without saving them. A toolbar feature with no serialisable command (factory layouts) builds its `ToolbarItem`s straight from the hook (`useLayout`) — toolbars aren't saved, so they don't need a command (don't register private commands just to reach the spec renderer; `packages/canvas-react/CLAUDE.md` "Hooks vs commands"); everything else goes through public commands. `Panel` stays the internal positioner for docks and banners (`RendererCapabilityBanner`), never for a toolbar. See `docs/rfcs/feat/2026-09-27-two-ways-to-float-a-toolbar.md`.
+**Toolbars are content; Toolbars float.** A `*Toolbar` renders its controls and nothing else — no `position`, no `bare`, no `Panel` wrapper — so it drops into a header / footer slot or a side region. To put controls *over the canvas*, declare a `<Toolbar>` (canvas-react): `items` for serialisable specs (the `*_TOOLBAR_ITEMS` presets in `toolbar/presets.ts`, saved with the canvas: camera — `ZOOM` / `ZOOM_LEVEL` / `PAN` / `PAN_PAD` / `INPUT` / `NAVIGATION` / `VIEW`; app modes — `CANVAS` / `EXPLORER` / `MODELLER` / `GRAPH`; building blocks — `HISTORY` / `EDIT` / `SELECT_MODE` / `EDGE_TYPE` / `LAYOUT` / `GRID` / `THEME`) or a toolbar as `children` (drawn, not saved). `<Toolbars>` draws them; `GraphCanvasApp` mounts it. **One renderer:** a toolbar is control specs + its props — it takes `ToolbarItemSpec`s from the item catalog (`catalogItems`) and draws them with `useToolbarItems`, the same spec → `ToolbarControl` mapping `<Toolbars>` uses, so a toolbar and a panel can't drift. `<ToolbarItems items={…}>` draws specs in place (header slots, rails) without saving them. A toolbar feature with no serialisable command (factory layouts) builds its `ToolbarControl`s straight from the hook (`useLayout`) — toolbars aren't saved, so they don't need a command (don't register private commands just to reach the spec renderer; `packages/canvas-react/CLAUDE.md` "Hooks vs commands"); everything else goes through public commands. `Panel` stays the internal positioner for docks and banners (`RendererCapabilityBanner`), never for a toolbar. See `docs/rfcs/feat/2026-09-27-two-ways-to-float-a-toolbar.md`.
 
 **One element panel.** `sym:ElementViewPanel` (`view-panels/element/`) is the drawn element the user *clicked* (`ClickInspectBehaviour`, never the selection — `SelectionViewPanel` lists that): read-only, and with `editable` its *Edit* (or `editElement`) swaps in `sym:ElementEditorPanel` (`components/`), the generated form, committing through `useEntityEditor`. View and editor share one target and one panel, so a host never wires the switch, the new-element flow or Cancel-removes itself. See `docs/rfcs/feat/2026-10-20-the-board-shows-every-tool-at-once.md` F23.
 
@@ -64,8 +66,8 @@ One barrel (`index.ts`), sectioned. The folder split is internal organisation; c
 
 ## Two component flavours: dumb vs connected
 
-- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarItems`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
-- **Connected components** (`toolbars/`, `menus/`, `apps/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
+- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarControls`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
+- **Connected components** (`toolbars/`, `menus/`, `shell/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
 
 ## Self-wiring: zero-config via context (and multiple canvases on one page)
 
@@ -120,31 +122,30 @@ store.updateNode(id, { style: { ...resolveNodeStyle(node), ...formToStyle(values
 ## Rules
 
 - **No `pixi.js`; no `@invana/canvas` beyond types.** Reach the engine only through `@invana/canvas-react` hooks/context. `@invana/canvas-store` and `@invana/graph` are **types-only**.
-- **Dumb blocks stay dumb** (`components/`): no hooks, no store, no engine — props in / callbacks out. Store wiring lives in the connected components (`toolbars/`, `menus/`, `apps/`, `editor-panels/`, connected editor wrappers).
+- **Dumb blocks stay dumb** (`components/`): no hooks, no store, no engine — props in / callbacks out. Store wiring lives in the connected components (`toolbars/`, `menus/`, `shell/`, `editor-panels/`, connected editor wrappers).
 - **Connected components resolve the canvas via context, never a global.** `useResolvedCanvas(props.canvas ?? context)`; optional `canvas` prop for out-of-tree targeting. This is what makes multiple canvases on one page work — see the self-wiring section.
 - **No module-level / shared mutable state.** Every component must be safe with N concurrent canvases on one page. No singleton store, no global "current canvas".
 - **`@invana/canvas-react` stays a peer dependency** (single, deduped instance) so the context object is shared between the host's root and this package's consumers — a duplicate copy silently breaks `useCanvas()`.
 - **Theme is global CSS tokens**, wired at the host app root — `@invana/themes/styles.css` then `@invana/ui/styles.css` (order matters). There is **no React `<ThemeProvider>`** in this package; don't add one. Storybook wires the stylesheets in `.storybook/preview.ts`.
 - New Behaviour / Layer / Layout ⇒ new `editors/<category>/<surface>/` where `<category>` is `behaviours` / `layers` / `layouts` (root rule 12). High-level / non-1:1 editors (the whole-canvas aggregate, graph-domain template editors) live in the top-level `editor-panels/` (a sibling of `editors/`, not nested under it).
 
-## Boards (`src/boards/` → `@invana/canvas-ui/boards`)
+## App panels (`src/apps/panel/` → `@invana/canvas-ui/app-panels`)
 
-Canvas panels for the design kit's `@invana/boards`. A kit board is drawn from a JSON `BoardSpec`, and the kit deliberately ships no `canvas` panel; these are that panel plus the panels that read a canvas: `canvas` · `canvas-inspector` · `canvas-layers` · `canvas-table`, and `CanvasBoard` (provider + kit `Board`). A board of kit panels only is a dashboard; add a `canvas` panel and it is a canvas board. See `docs/rfcs/feat/2026-10-05-a-board-cannot-hold-a-canvas.md` and `docs/rfcs/feat/2026-10-05-canvas-board-is-a-separate-package.md`.
+The apps as panels of the design kit's `@invana/boards` (a kit board is drawn from a JSON `BoardSpec`; the kit ships no canvas panel). Two kinds: `canvas` (an app — `app: 'explorer' | 'modeller' | 'visualiser'`, default explorer) and `map`. Register `APP_PANELS` on the kit's `Board` / `BoardPages` inside an `AppPanelsProvider`. Anything a canvas offers (element, layers, legend…) is in the app's own rail — never a second panel kind beside it.
 
 | File | Role |
 |---|---|
-| `types.ts` | Each kind's **JSON** options + `CanvasPanelKinds` (the spec's type argument — keep it a `type`, not an `interface`: an index signature would make every option unchecked) |
-| `provider.tsx` | `CanvasBoardProvider` — `resolveData(dataRef)` + the live engines keyed by `canvasId`. Board panels only get their own options, and a canvas is a *sibling* of the panels that read it, so the engine travels through this |
-| `panels/CanvasPanel.tsx` | `GraphCanvasAppRoot` + `GraphCanvasAppSurface` — the app's engine half, none of its chrome |
-| `panels/Canvas{Inspector,Layers,Table}Panel.tsx` | Thin bindings: the view panels, and the kit's own `table` block fed from the live graph |
-| `CanvasBoard.tsx` | `CANVAS_PANELS` registry + `CanvasBoard` (provider + kit `Board`) |
+| `types.ts` | Each kind's **JSON** options + `AppPanelKinds` (the spec's type argument — keep it a `type`, not an `interface`: an index signature would make every option unchecked) |
+| `provider.tsx` | `AppPanelsProvider` — `resolveData(dataRef)` + the live engines keyed by `canvasId`; host code reads one with `usePanelApp(canvasId)` |
+| `AppCanvasPanel.tsx` | `kind: "canvas"` — the named app, sized by the panel |
+| `MapPanel.tsx` | `kind: "map"` — the graph placed on a world map |
+| `story.tsx` | `AppStory` — a stepped walk that drives a panel's canvas (camera, lit records) |
+| `index.ts` | The entry: `APP_PANELS` + the above |
 
-- **Only `boards/` imports `@invana/boards`** (an optional peer). Nothing outside it may, or every canvas-ui consumer would need the kit's boards packages.
-- **Import siblings relatively** (`../../apps`, `../../view-panels/…`), never from `@invana/canvas-ui`. tsup `splitting` stays on so the two entries share one copy of the `GraphCanvasApp` contexts.
+- **Only `apps/panel/` imports `@invana/boards`** (an optional peer). Nothing outside it may, or every canvas-ui consumer would need the kit's boards packages.
+- **Import siblings relatively** (`../explorer/…`, `../../view-panels/…`), never from `@invana/canvas-ui`. tsup `splitting` stays on so the two entries share one copy of the `GraphCanvasApp` contexts.
 - **Options are JSON.** A graph is a `dataRef`, never data; config is `CanvasConfig` data, never a callback or a layout class.
-- **No module state.** Everything per-board lives in `CanvasBoardProvider`, so N boards on one page are independent.
-- **Behaviours are opt-in** (root rule 7): the canvas panel registers `ClickInspectBehaviour` only when the spec says `inspect: true`.
-- **Reuse, don't redraw.** A new kind wraps an existing view panel or a kit block; chrome comes from the kit's `PanelBox`, which every board panel already gets.
+- **No module state.** Everything per board lives in `AppPanelsProvider`, so N boards on one page are independent.
 
 ## No tests
 

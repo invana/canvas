@@ -4,7 +4,7 @@
  * coloured as drawn. Each entry is the switch for its type: a click hides every
  * node (or relationship) of it through `graph.typeVisible` — one undoable write —
  * and the entry stays, struck, to bring it back. Bare content: here it docks in
- * the app's `right` region; on the board the rail opens it (`BoardPanels`).
+ * the app's `right` region; on the board the rail opens it (`ExplorerPanels`).
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
