@@ -16,7 +16,7 @@
  * Outside Annotate nothing here takes the pointer.
  */
 
-import { useBoardMode, useCommandStates, useGraphCanvas } from '@invana/canvas-react';
+import { useAppMode, useCommandStates, useGraphCanvas } from '@invana/canvas-react';
 import { Input, Textarea } from '@invana/forms';
 import { type GraphLayer, type GroupFramesLayer, isAnnotationElement, resolveNodeSize } from '@invana/graph';
 import { type AnnotationColor, Button, cn } from '@invana/ui';
@@ -54,7 +54,7 @@ interface ScreenBox {
 export function AnnotationsOverlay(_props: AnnotationsOverlayProps) {
   const canvas = useGraphCanvas();
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas) ?? 'explore';
+  const mode = useAppMode(canvas) ?? 'explore';
   const { states } = useCommandStates([{ command: 'tool.active' }], canvas);
   const tool = states[0]?.value ?? 'select';
   const host = useRef<HTMLDivElement>(null);

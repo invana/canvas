@@ -37,7 +37,7 @@ import {
   GraphCanvasApp,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels,
   type CanvasSnapshot,
 } from '@invana/canvas-ui';
@@ -144,7 +144,7 @@ export const CanvasSnapshotsViewPanelStory: Story = {
           title: 'CanvasSnapshotsViewPanel',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

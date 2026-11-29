@@ -17,7 +17,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
-import { ControlPanel, MiniMapLayer } from '@invana/canvas-react';
+import { Toolbar, MiniMapLayer } from '@invana/canvas-react';
 import { GraphCanvasApp } from '@invana/canvas-ui';
 import { twitterActivity } from '@invana/graph-datasets';
 
@@ -37,7 +37,7 @@ export const ZoomFieldStory: Story = {
     return (
       <GraphCanvasApp data={data} config={CONFIG} header={{ title: 'ZoomField' }}>
         <MiniMapLayer backgroundLayerId="background" position="bottom-left" width={184} height={116} margin={{ x: EDGE, y: EDGE + 32 }} />
-        <ControlPanel
+        <Toolbar
           id="dock"
           position="bottom-left"
           offset={EDGE}
@@ -48,7 +48,7 @@ export const ZoomFieldStory: Story = {
             { type: 'toggle', key: 'lock', command: 'view.lock', icon: 'lock-open', activeIcon: 'lock', label: 'Lock the view', activeLabel: 'Unlock the view' }
           ]}
         />
-        <ControlPanel id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout', options: { show: 'pan' } }]} />
+        <Toolbar id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout', options: { show: 'pan' } }]} />
       </GraphCanvasApp>
     );
   }

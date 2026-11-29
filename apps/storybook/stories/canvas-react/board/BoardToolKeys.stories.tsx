@@ -16,13 +16,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import {
-  BoardModes,
+  AppModes,
   BoardToolKeys,
-  ControlPanel,
+  Toolbar,
   CreateNodeBehaviour,
   DrawEdgeBehaviour,
-  useBoardMode,
-  type BoardModeSpec
+  useAppMode,
+  type AppModeSpec
 } from '@invana/canvas-react';
 import { GraphCanvasApp } from '@invana/canvas-ui';
 import { twitterActivity } from '@invana/graph-datasets';
@@ -31,7 +31,7 @@ const meta: Meta = { title: 'canvas-react/board/BoardToolKeys' };
 export default meta;
 type Story = StoryObj;
 
-const MODES: BoardModeSpec[] = [
+const MODES: AppModeSpec[] = [
   { id: 'explore', label: 'Explore', icon: 'compass', description: 'Look — the keys do nothing here' },
   { id: 'edit', label: 'Edit', icon: 'pencil', description: 'N · C · hold Shift' }
 ];
@@ -44,11 +44,11 @@ export const BoardToolKeysStory: Story = {
     const data = useMemo(() => twitterActivity, []);
     return (
       <GraphCanvasApp data={data} config={CONFIG} header={{ title: 'BoardToolKeys' }}>
-        <BoardModes modes={MODES} escapeTo="explore" />
+        <AppModes modes={MODES} escapeTo="explore" />
         <BoardToolKeys />
         <CreateNodeBehaviour id="create-node" targetLayerId="graph" modes={['add']} />
         <DrawEdgeBehaviour id="draw-edge" targetLayerId="graph" modes={['connect']} />
-        <ControlPanel
+        <Toolbar
           id="row"
           position="top-left"
           offset={12}
@@ -67,9 +67,9 @@ export const BoardToolKeysStory: Story = {
 };
 
 function ModeReadout() {
-  const mode = useBoardMode();
+  const mode = useAppMode();
   return (
-    <ControlPanel
+    <Toolbar
       id="mode-readout"
       placement="footer-right"
       items={[{ type: 'text', text: mode === 'edit' ? 'Edit — press N or C, or hold Shift' : 'Explore — pick Edit for the keys' }]}

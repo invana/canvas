@@ -73,8 +73,8 @@ export { useGraphCanvasOptions } from './useGraphCanvasOptions';
 // canvas the same way the bindings do.
 export { useResolvedCanvas } from './useResolvedCanvas';
 
-// Section hooks — DEPRECATED. Each returns the `ToolbarItem[]` for one toolbar
-// section. Toolbars now draw control specs through canvas-ui's `useControlItems`;
+// Section hooks — DEPRECATED. Each returns the `ToolbarControl[]` for one toolbar
+// section. Toolbars now draw control specs through canvas-ui's `useToolbarItems`;
 // bespoke UI uses the raw operation hooks above. Kept until the next breaking
 // release (rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic X1).
 export { useHistorySection } from './useHistorySection';
@@ -87,7 +87,7 @@ export { useLayoutsSection } from './useLayoutsSection';
 export type { UseLayoutsSectionOptions } from './useLayoutsSection';
 export { useStyleEditorSection } from './useStyleEditorSection';
 export type { UseStyleEditorSectionOptions } from './useStyleEditorSection';
-export { useControlPanels, useControlPanelSlot } from './useControlPanels';
+export { useToolbars, useToolbarSlot } from './useToolbars';
 export { useCommandStates } from './useCommandStates';
 export type { CommandRef, CommandState } from './useCommandStates';
 export { useUnsavedChanges } from './useUnsavedChanges';

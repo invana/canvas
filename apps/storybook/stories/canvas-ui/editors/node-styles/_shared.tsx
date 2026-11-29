@@ -7,7 +7,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { CompositeShapeOption, GraphData, GraphLayer, NodeStyle } from '@invana/graph';
 import { GraphCanvasContext, useCanvas, useSelection, type LayoutFactory } from '@invana/canvas-react';
-import { CanvasMessageBar, DevInfoToggleButton, GraphBackgroundContextMenu, GraphCanvasApp, GraphControlsToolbar, GraphNodeContextMenu, GraphStatusBar, MiniMapToggleButton, ThemeToggle, ToolbarItems, type GraphNodeMenuContext } from '@invana/canvas-ui';
+import { CanvasMessageBar, DevInfoToggleButton, GraphBackgroundContextMenu, GraphCanvasApp, GraphControlsToolbar, GraphNodeContextMenu, GraphStatusBar, MiniMapToggleButton, ThemeToggle, ToolbarControls, type GraphNodeMenuContext } from '@invana/canvas-ui';
 import { D3ForceLayout, type D3ForceLayoutOptions } from '@invana/graph-layout-d3-force';
 import { ElkLayout } from '@invana/graph-layout-elkjs';
 import type { MenuItem } from '@invana/ui';
@@ -178,7 +178,7 @@ export function LiveStyleEditorApp({ title, message, data, panel }: LiveStyleEdi
           <>
             <MiniMapToggleButton backgroundLayerId="background" position="bottom-left" />
             <DevInfoToggleButton corner="top-left" margin={{ x: 12, y: 48 }} />
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

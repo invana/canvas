@@ -1,8 +1,8 @@
-import type { Canvas, ControlItemSpec } from '@invana/canvas';
+import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 
-import { ToolbarItems, applyIconOverrides } from '../components';
+import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
-import { useControlItems } from '../control-panels/ControlItems';
+import { useToolbarItems } from '../toolbar/ToolbarItems';
 import { eraseSpec } from './controlSpecs';
 
 export interface EditToolbarProps {
@@ -38,7 +38,7 @@ export function EditToolbar({
   className,
 }: EditToolbarProps) {
   const selection = clickSelectId ? { clickSelectId } : undefined;
-  const specs: ControlItemSpec[] = [
+  const specs: ToolbarItemSpec[] = [
     { type: 'command', key: 'cut', command: 'clipboard.cut', ...(selection ? { args: selection } : {}), icon: 'scissors', label: 'Cut' },
     { type: 'command', key: 'copy', command: 'clipboard.copy', ...(selection ? { args: selection } : {}), icon: 'copy', label: 'Copy' },
     { type: 'command', key: 'paste', command: 'clipboard.paste', ...(selection ? { args: selection } : {}), icon: 'clipboard-paste', label: 'Paste' },
@@ -46,8 +46,8 @@ export function EditToolbar({
       ? [eraseSpec({ icon: 'eraser', ...(layerId ? { layerId } : {}), ...(clickSelectId ? { clickSelectId } : {}) })]
       : []),
   ];
-  const items = useControlItems(specs, { canvas });
+  const items = useToolbarItems(specs, { canvas });
   return (
-    <ToolbarItems items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
+    <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />
   );
 }

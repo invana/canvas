@@ -17,8 +17,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { GraphCanvas } from '@invana/graph';
-import { ControlPanel } from '@invana/canvas-react';
-import { GraphCanvasApp, PlaybookPresentButton, PlaybookPresenter, type ControlWidget } from '@invana/canvas-ui';
+import { Toolbar } from '@invana/canvas-react';
+import { GraphCanvasApp, PlaybookPresentButton, PlaybookPresenter, type ToolbarWidget } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 
 const meta: Meta = { title: 'canvas-ui/view-panels/PlaybookPresenter/Deck' };
@@ -81,7 +81,7 @@ export const DeckStory: Story = {
     );
 
     // Host widgets: they close over the presenting state, which canvas-ui doesn't own.
-    const widgets = useMemo<Record<string, ControlWidget>>(
+    const widgets = useMemo<Record<string, ToolbarWidget>>(
       () => ({
         present: ({ canvas }) => <PlaybookPresentButton canvas={canvas} onPresent={() => setPresenting(true)} />,
         deck: ({ canvas }) => (
@@ -97,15 +97,15 @@ export const DeckStory: Story = {
     );
 
     return (
-      <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} controlPanels={{ widgets }}>
-        <ControlPanel
+      <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} toolbars={{ widgets }}>
+        <Toolbar
           id="tools"
           position="top-left"
           offset={12}
           visible={!presenting}
           items={[{ type: 'widget', widget: 'present' }]}
         />
-        <ControlPanel
+        <Toolbar
           id="deck"
           position="bottom"
           offset={12}

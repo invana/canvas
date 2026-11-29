@@ -1,6 +1,6 @@
 /**
  * The engine's built-in {@link CanvasCommand}s — registered on every `Canvas`'s
- * `commands` registry at construction, so a serialised control panel can drive
+ * `commands` registry at construction, so a serialised toolbar can drive
  * the camera, lock the view and run layouts with zero app code.
  *
  * | Name | Args | Kind |
@@ -21,7 +21,7 @@
  * | `history.undo` / `history.redo` | — | button over `canvas.history` — every recorded change: definition edits and every data source's writes (one log) |
  *
  * Each command also describes its args as data (`CanvasCommand.args`), so the
- * Studio's control-panel editor draws a field per key.
+ * Studio's toolbar editor draws a field per key.
  *
  * Names are public API (`namespace.verb`): renaming one breaks saved panels.
  */

@@ -53,7 +53,7 @@ import {
   GraphCanvasApp,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
@@ -423,7 +423,7 @@ export const CompositeCardsStory: Story = {
           title: 'Invana Code KG — ELK cards',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

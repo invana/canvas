@@ -53,9 +53,9 @@ import './global.css';
 
 /**
  * Mode items for the Variant toolbar. Matches `ThemeVariant['mode']`. The icons
- * are pinned `as const` because Storybook's `ToolbarItem.icon` is a closed union
+ * are pinned `as const` because Storybook's `ToolbarControl.icon` is a closed union
  * of its own icon set, which a widened `string` doesn't satisfy — but the array
- * itself stays mutable, since `items` is typed `(string | ToolbarItem)[]`.
+ * itself stays mutable, since `items` is typed `(string | ToolbarControl)[]`.
  */
 const variantItems = [
   { value: 'light', title: 'Light', icon: 'sun' as const },

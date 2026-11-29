@@ -22,9 +22,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { Canvas, CanvasConfig } from '@invana/canvas';
 import type { ClickSelectBehaviour, GraphLayer } from '@invana/graph';
-import { BoardModes, ControlPanel, ElkLayout, MiniMapLayer, type BoardModeSpec } from '@invana/canvas-react';
+import { AppModes, Toolbar, ElkLayout, MiniMapLayer, type AppModeSpec } from '@invana/canvas-react';
 import {
-  BOARD_LAYOUT_COMMAND,
+  APP_LAYOUT_COMMAND,
   BoardContextMenus,
   BoardLayoutPopover,
   GraphCanvasApp,
@@ -36,7 +36,7 @@ const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/BoardContextMenus' };
 export default meta;
 type Story = StoryObj;
 
-const MODES: BoardModeSpec[] = [
+const MODES: AppModeSpec[] = [
   { id: 'explore', label: 'Explore', icon: 'compass', description: 'Look, ask and expand' },
   { id: 'edit', label: 'Edit', icon: 'pencil', description: 'Add, change and delete data' }
 ];
@@ -66,7 +66,7 @@ const BOARD: NonNullable<BoardContextMenusProps['board']> = ({ canvas, screen, w
     }
   },
   { separator: true, modes: ['edit'] },
-  { command: BOARD_LAYOUT_COMMAND, args: { x: screen.x, y: screen.y }, label: 'Layout…' },
+  { command: APP_LAYOUT_COMMAND, args: { x: screen.x, y: screen.y }, label: 'Layout…' },
   { command: 'camera.fit', label: 'Fit to screen', shortcut: '⇧1' },
   { separator: true },
   { command: 'history.undo', label: 'Undo', shortcut: '⌘Z' },
@@ -114,12 +114,12 @@ export const BoardContextMenusStory: Story = {
     const data = useMemo(() => twitterActivity, []);
     return (
       <GraphCanvasApp data={data} config={CONFIG} header={{ title: 'BoardContextMenus' }}>
-        <BoardModes modes={MODES} />
+        <AppModes modes={MODES} />
         {/* Tree, Flow and Radial are ELK presets — without it the Layout card offers Network alone. */}
         <ElkLayout id="elk" targetLayerId="graph" />
         <MiniMapLayer backgroundLayerId="background" position="bottom-left" />
-        <ControlPanel id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
-        <ControlPanel
+        <Toolbar id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
+        <Toolbar
           id="hint"
           placement="footer-left"
           items={[{ type: 'text', text: 'Right-click the board, a node or a relationship · Shift-drag to select several' }]}

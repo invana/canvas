@@ -53,7 +53,7 @@ import {
 import { D3HierarchyLayout } from '@invana/graph-layout-d3-hierarchy';
 import { D3SankeyLayout } from '@invana/graph-layout-d3-sankey';
 import { ClickViewBehaviour, MiniMapLayer, type ViewContext } from '@invana/canvas-react';
-import { CanvasMessageBar, GraphCanvasApp, GraphControlsToolbar, GraphStatusBar, EdgeDetailView, NodeDetailView, Panel, ToolbarItems } from '@invana/canvas-ui';
+import { CanvasMessageBar, GraphCanvasApp, GraphControlsToolbar, GraphStatusBar, EdgeDetailView, NodeDetailView, Panel, ToolbarControls } from '@invana/canvas-ui';
 import { PanelContent } from '@invana/ui';
 import { Moon, Sun, X } from 'lucide-react';
 
@@ -265,7 +265,7 @@ export const GraphVisualiserStory: Story = {
           left: (
             <div className="flex items-center gap-2">
               <span className="text-[13px] font-semibold whitespace-nowrap">Graph Visualiser</span>
-              <ToolbarItems
+              <ToolbarControls
                 orientation="horizontal"
                 items={[
                   {
@@ -283,7 +283,7 @@ export const GraphVisualiserStory: Story = {
           ),
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

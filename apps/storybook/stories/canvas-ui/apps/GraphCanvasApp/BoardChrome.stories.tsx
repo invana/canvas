@@ -1,6 +1,6 @@
 /**
  * **The board's chrome, every piece in its one place.** The layout the Invana
- * Explorer draws (GC21–GC24), composed only from saved `<ControlPanel>`s and
+ * Explorer draws (GC21–GC24), composed only from saved `<Toolbar>`s and
  * canvas-ui widgets:
  *
  * | Where | What |
@@ -20,15 +20,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { ControlPanel, ElkLayout, MiniMapLayer } from '@invana/canvas-react';
+import { Toolbar, ElkLayout, MiniMapLayer } from '@invana/canvas-react';
 import {
   GraphCanvasApp,
-  HISTORY_CONTROL_ITEMS,
+  HISTORY_TOOLBAR_ITEMS,
   PlaybookPresentButton,
   PlaybookPresenter,
   PlaybookStepper,
-  SELECT_MODE_CONTROL_ITEMS,
-  type ControlWidget
+  SELECT_MODE_TOOLBAR_ITEMS,
+  type ToolbarWidget
 } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import { Sparkles } from 'lucide-react';
@@ -77,7 +77,7 @@ function Board() {
   const onReady = useCallback((canvas: GraphCanvas | null) => {
     if (canvas) void canvas.playbook.load(PLAYBOOK);
   }, []);
-  const widgets = useMemo<Record<string, ControlWidget>>(
+  const widgets = useMemo<Record<string, ToolbarWidget>>(
     () => ({
       present: ({ canvas }) => <PlaybookPresentButton canvas={canvas} onPresent={() => setPresenting(true)} />,
       stepper: ({ canvas }) => <PlaybookStepper canvas={canvas} onClose={() => setPresenting(false)} />,
@@ -98,10 +98,10 @@ function Board() {
   );
 
   return (
-    <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady} controlPanels={{ widgets }}>
+    <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady} toolbars={{ widgets }}>
       <ElkLayout id="elk" targetLayerId="graph" />
 
-      <ControlPanel
+      <Toolbar
         id="tools"
         position="top-left"
         offset={EDGE}
@@ -109,11 +109,11 @@ function Board() {
           presenting
             ? [{ type: 'widget', widget: 'stepper' }]
             : [
-                ...SELECT_MODE_CONTROL_ITEMS,
+                ...SELECT_MODE_TOOLBAR_ITEMS,
                 { type: 'divider' },
                 { type: 'widget', widget: 'layout-presets' },
                 { type: 'divider' },
-                ...HISTORY_CONTROL_ITEMS,
+                ...HISTORY_TOOLBAR_ITEMS,
                 { type: 'divider' },
                 { type: 'widget', widget: 'export-image', options: { filename: 'board' } },
                 { type: 'divider' },
@@ -121,7 +121,7 @@ function Board() {
               ]
         }
       />
-      <ControlPanel
+      <Toolbar
         id="legend"
         position="top-left"
         offset={{ x: EDGE, y: 51 }}
@@ -129,7 +129,7 @@ function Board() {
         items={[{ type: 'widget', widget: 'graph-legend' }]}
       />
 
-      <ControlPanel
+      <Toolbar
         id="view"
         position="bottom-left"
         offset={EDGE}
@@ -144,9 +144,9 @@ function Board() {
       />
       <MiniMapLayer position="bottom-left" width={184} height={DOCK_H} margin={{ x: EDGE + BAR_W + EDGE, y: EDGE }} />
 
-      <ControlPanel id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout' }]} />
+      <Toolbar id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout' }]} />
 
-      <ControlPanel
+      <Toolbar
         id="presenter"
         position="bottom"
         offset={EDGE}

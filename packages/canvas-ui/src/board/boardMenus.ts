@@ -17,8 +17,8 @@ import type {
   BoardTargetMenuContext,
 } from '../menus/BoardContextMenus';
 import type { GraphContextMenuContext } from '../menus/GraphContextMenuBase';
-import { BOARD_LAYOUT_COMMAND } from './BoardLayoutPopover';
-import { BOARD_PANEL_COMMAND } from './BoardPanels';
+import { APP_LAYOUT_COMMAND } from './BoardLayoutPopover';
+import { APP_PANEL_COMMAND } from './BoardPanels';
 import { editElement } from '../view-panels/element';
 
 /** Expand the selected nodes' neighbours — registered by the host that can fetch them. */
@@ -47,7 +47,7 @@ export interface DefaultBoardMenusOptions {
 
 /** Open a rail panel — unless it is already open, which the command would close. */
 export function openBoardPanel(canvas: Canvas, id: string): void {
-  if (canvas.commands.value(BOARD_PANEL_COMMAND) !== id) void canvas.commands.run(BOARD_PANEL_COMMAND, { value: id });
+  if (canvas.commands.value(APP_PANEL_COMMAND) !== id) void canvas.commands.run(APP_PANEL_COMMAND, { value: id });
 }
 
 /** Open an element in the Element panel's editor. */
@@ -107,7 +107,7 @@ export function defaultBoardMenus(
             },
           },
           { separator: true, modes: ['edit'] },
-          { command: BOARD_LAYOUT_COMMAND, args: { x: ctx.screen.x, y: ctx.screen.y }, label: 'Layout…' },
+          { command: APP_LAYOUT_COMMAND, args: { x: ctx.screen.x, y: ctx.screen.y }, label: 'Layout…' },
           { command: 'camera.fit', label: 'Fit to screen', shortcut: '⇧1' },
           { separator: true },
           { command: 'history.undo', label: 'Undo', shortcut: '⌘Z' },

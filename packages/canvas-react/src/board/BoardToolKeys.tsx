@@ -1,4 +1,4 @@
-// BoardToolKeys — a board mode's tools on single keys, and a held key that borrows one.
+// BoardToolKeys — a app mode's tools on single keys, and a held key that borrows one.
 //
 // A mode that draws (Edit: *Add node*, *Connect*) picks its tools from the
 // keyboard: a key toggles its tool on and back to Select, and a held key — Shift
@@ -10,10 +10,10 @@
 import { useEffect } from 'react';
 
 import { useCanvas } from '../CanvasContext';
-import { BOARD_MODE_COMMAND } from './BoardModes';
+import { APP_MODE_COMMAND } from './AppModes';
 
 export interface BoardToolKeysProps {
-  /** The board mode, or modes, the keys belong to. Default `'edit'`. */
+  /** The app mode, or modes, the keys belong to. Default `'edit'`. */
   mode?: string | readonly string[];
   /** Key → tool it toggles. Default `{ n: 'add', c: 'connect' }` (case ignored). */
   keys?: Readonly<Record<string, string>>;
@@ -30,7 +30,7 @@ const DEFAULT_HOLD = { key: 'Shift', tool: 'connect' } as const;
  * Edit's keys, declared once:
  *
  * ```tsx
- * <BoardModes modes={MODES} />
+ * <AppModes modes={MODES} />
  * <BoardToolKeys />                          // N · C · hold Shift, in Edit
  * <BoardToolKeys mode="annotate" keys={{ s: 'note', r: 'shape' }} hold={null} />
  * <BoardToolKeys mode={['explore', 'edit']} keys={{}} hold={{ key: ' ', tool: 'hand' }} />  // hold Space to pan
@@ -42,7 +42,7 @@ export function BoardToolKeys({ mode = 'edit', keys = DEFAULT_KEYS, hold = DEFAU
     const byKey = new Map(Object.entries(keys).map(([k, tool]) => [k.toLowerCase(), tool]));
     let held: string | null = null;
     const modes: readonly string[] = typeof mode === 'string' ? [mode] : mode;
-    const active = () => modes.includes(String(canvas.commands.value(BOARD_MODE_COMMAND)));
+    const active = () => modes.includes(String(canvas.commands.value(APP_MODE_COMMAND)));
     const typing = (e: KeyboardEvent) =>
       e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]') !== null;
     const tool = (value: string) => void canvas.commands.run('tool.active', { value });

@@ -1,7 +1,7 @@
 /**
  * The selection-mode rule, shared by the `select.mode` command
  * (`graphCommands.ts`) and `canvas-react`'s `useSelectMode` hook, so a toolbar
- * picker and a saved control panel can never disagree about which mode is on.
+ * picker and a saved toolbar can never disagree about which mode is on.
  *
  * A **modes map** is `mode key → behaviour id`, e.g.
  * `{ click: '', brush: 'brush-select', lasso: 'lasso-select' }`. An empty id

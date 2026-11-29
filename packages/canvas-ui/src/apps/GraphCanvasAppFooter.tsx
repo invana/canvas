@@ -9,7 +9,7 @@
  * Like the header, there's no baked content — compose whatever you want into the
  * slots: drop `<GraphStatusBar/>` on the left, `<CanvasMessageBar/>` on the right,
  * live stats wherever. A slot may be a node or a render-fn handed the live
- * {@link GraphCanvasAppControlContext}. After each slot come the control panels
+ * {@link GraphCanvasAppControlContext}. After each slot come the toolbars
  * saved into that region (`placement: 'footer-<region>'`), as in the header.
  * Shared types are imported **type-only**
  * from `./GraphCanvasApp` (erased at runtime → no cycle).
@@ -18,7 +18,7 @@
 import { type ReactNode } from 'react';
 import type { NavHorizontalProps } from '@invana/ui';
 
-import { RegionControlPanels, type HeaderRegion } from '../control-panels/HeaderControlPanels';
+import { RegionToolbars, type HeaderRegion } from '../toolbar/HeaderToolbars';
 
 import type { RegionSlot } from './GraphCanvasApp';
 import type { GraphCanvasAppControlContext } from './GraphCanvasAppRoot';
@@ -58,12 +58,12 @@ export function buildFooterNav(
 ): NavHorizontalProps {
   // Footer content is engine-bound (status / message), so render only once live.
   const live = ctx.canvas != null;
-  // Each region: its code slot, then the control panels saved into it.
+  // Each region: its code slot, then the toolbars saved into it.
   const region = (slot: RegionSlot | undefined, name: HeaderRegion): ReactNode =>
     live ? (
       <>
         {slot !== undefined ? renderSlot(slot, ctx) : null}
-        <RegionControlPanels rail="footer" region={name} canvas={ctx.canvas} />
+        <RegionToolbars rail="footer" region={name} canvas={ctx.canvas} />
       </>
     ) : null;
   const leftNode = region(left, 'left');

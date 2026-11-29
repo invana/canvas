@@ -22,7 +22,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { GraphCanvas as GraphCanvasInstance, GraphData, GraphSchema } from '@invana/graph';
 import {
   BackgroundLayer,
-  ControlPanel,
+  Toolbar,
   DragNodeBehaviour,
   DragPanBehaviour,
   GraphCanvas,
@@ -38,7 +38,7 @@ import {
 import { CanvasThemeSync } from '@invana/canvas-react';
 
 import type { ToolbarIcon } from '../../components';
-import { ControlPanels } from '../../control-panels';
+import { Toolbars } from '../../toolbar';
 import { SchemaToolbar } from '../../toolbars/SchemaToolbar';
 import { useDerivedSchema, type UseDerivedSchemaOptions } from './useDerivedSchema';
 import {
@@ -231,9 +231,9 @@ export function SchemaViewPanel({
         ) : null}
 
         {/* The schema toolbar carries view-local callbacks, so it floats as a
-            ControlPanel slot (drawn, not persisted). */}
+            Toolbar slot (drawn, not persisted). */}
         {showToolbar ? (
-          <ControlPanel id="schema-toolbar" position="top-left" surface={false}>
+          <Toolbar id="schema-toolbar" position="top-left" surface={false}>
             <SchemaToolbar
               nodeMode={nodeMode}
               onNodeModeChange={setNodeMode}
@@ -245,11 +245,11 @@ export function SchemaViewPanel({
               onEdgeRoutingChange={setEdgeRouting}
               layerId={SCHEMA_METAGRAPH_LAYER_ID}
             />
-          </ControlPanel>
+          </Toolbar>
         ) : null}
 
         {/* Standard zoom controls (fit lives in the SchemaToolbar). */}
-        <ControlPanel
+        <Toolbar
           id="schema-zoom"
           position="bottom-left"
           orientation="vertical"
@@ -260,7 +260,7 @@ export function SchemaViewPanel({
           ]}
         />
         {/* This viewer is its own canvas, so it draws its own panels. */}
-        <ControlPanels />
+        <Toolbars />
       </GraphCanvas>
     </div>
   );

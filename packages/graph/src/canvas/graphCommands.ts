@@ -1,6 +1,6 @@
 /**
  * The graph domain's {@link CanvasCommand}s — registered on every
- * `GraphCanvas`'s `commands` registry at construction, so a saved control panel
+ * `GraphCanvas`'s `commands` registry at construction, so a saved toolbar
  * can switch the selection mode, route edges and clear the graph with no app
  * code.
  *

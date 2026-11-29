@@ -13,7 +13,7 @@ import {
 
 import { Tooltipped, iconButtonSize, useToolbarSize, type ToolbarIcon } from '../components';
 import { ACTIVE_CLASS } from '../components/styles';
-import { DEFAULT_CONTROL_ICONS } from '../control-panels/icons';
+import { DEFAULT_TOOLBAR_ICONS } from '../toolbar/icons';
 
 /** The tool that pans: a drag moves the board, nothing is selected or drawn. */
 export const HAND_TOOL = 'hand';
@@ -37,7 +37,7 @@ export interface PointerToolsProps {
   canvas?: Canvas | null;
   /** Select's kinds. Default {@link POINTER_SELECT_OPTIONS}. */
   options?: readonly PointerSelectOption[];
-  /** Extra / overriding icons by name, merged over the control-panel registry. */
+  /** Extra / overriding icons by name, merged over the toolbar registry. */
   icons?: Record<string, ToolbarIcon>;
 }
 
@@ -62,7 +62,7 @@ export function PointerTools({ canvas, options = POINTER_SELECT_OPTIONS, icons }
   const size = iconButtonSize(useToolbarSize());
   const tool = String(states[0]?.value ?? 'select');
   const kind = String(states[1]?.value ?? options[0]?.value ?? '');
-  const registry = { ...DEFAULT_CONTROL_ICONS, ...icons };
+  const registry = { ...DEFAULT_TOOLBAR_ICONS, ...icons };
   const current = options.find((o) => o.value === kind) ?? options[0];
   const KindIcon = current ? registry[current.icon] : undefined;
   const HandIcon = registry.hand!;

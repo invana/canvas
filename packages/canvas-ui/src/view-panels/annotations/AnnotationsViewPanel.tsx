@@ -13,7 +13,7 @@
  */
 
 import type { Canvas } from '@invana/canvas';
-import { useBoardMode } from '@invana/canvas-react';
+import { useAppMode } from '@invana/canvas-react';
 import { Textarea } from '@invana/forms';
 import type { GraphLayer } from '@invana/graph';
 import {
@@ -174,7 +174,7 @@ function Back() {
 
 function RecordView({ canvas, recordId }: { canvas: Canvas; recordId: string }) {
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   const layer = canvas.layers.get<GraphLayer>(BOARD_IDS.graph);
   const n = layer?.store.getNode(recordId);
   const e = n ? undefined : layer?.store.getEdge(recordId);
@@ -240,7 +240,7 @@ function RecordView({ canvas, recordId }: { canvas: Canvas; recordId: string }) 
 
 function DetailView({ canvas, id }: { canvas: Canvas; id: string }) {
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   const a = ctx.annotations.find((x) => x.id === id);
   const [text, setText] = useState(a?.text ?? '');
   useEffect(() => setText(a?.text ?? ''), [a?.text]);

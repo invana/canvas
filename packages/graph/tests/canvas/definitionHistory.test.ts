@@ -1,6 +1,6 @@
 /**
  * `Canvas.history` — undo / redo for user edits to the definition (the Studio
- * editors' `edit:*` applies), and the argument descriptors the control-panel
+ * editors' `edit:*` applies), and the argument descriptors the toolbar
  * editor draws fields from. Lives here because `packages/canvas` carries no
  * tests; `GraphCanvas` is a `Canvas`.
  *
@@ -94,13 +94,13 @@ describe('Canvas.history', () => {
     canvas.destroy();
   });
 
-  it('undoes a control-panel edit and runs through the history.undo command', () => {
+  it('undoes a toolbar edit and runs through the history.undo command', () => {
     const { canvas } = makeCanvas();
-    const panel = { kind: 'control-panel' as const, items: [] };
-    canvas.update({ controlPanels: { p: panel } }, 'edit:control-panels');
+    const panel = { kind: 'toolbar' as const, items: [] };
+    canvas.update({ toolbars: { p: panel } }, 'edit:toolbars');
     expect(canvas.commands.isEnabled('history.undo')).toBe(true);
     canvas.commands.run('history.undo');
-    expect(canvas.store.view.getState().definition.controlPanels['p']).toBeUndefined();
+    expect(canvas.store.view.getState().definition.toolbars['p']).toBeUndefined();
     expect(canvas.commands.isEnabled('history.redo')).toBe(true);
     canvas.destroy();
   });

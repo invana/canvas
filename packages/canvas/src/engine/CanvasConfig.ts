@@ -10,7 +10,7 @@
  * See `unified-canvas-options-plan.md`.
  */
 
-import type { CanvasLayoutPreset, ControlPanelSpec, EasingName } from '@invana/canvas-core';
+import type { CanvasLayoutPreset, ToolbarSpec, EasingName } from '@invana/canvas-core';
 
 /** Per-instance options keyed by id. Each value is the instance's own option bag. */
 export interface CanvasConfig {
@@ -36,12 +36,12 @@ export interface CanvasConfig {
    */
   layoutPreset?: CanvasLayoutPreset | null;
   /**
-   * Floating control panels over the canvas, keyed by panel id. Each spec
+   * Floating toolbars over the canvas, keyed by panel id. Each spec
    * **replaces** that panel whole (items don't merge); `null` removes it. Pure
    * JSON — items name commands / icons / widgets by string. See
-   * `ControlPanelSpec` and `Canvas.commands`.
+   * `ToolbarSpec` and `Canvas.commands`.
    */
-  controlPanels?: Record<string, ControlPanelSpec | null>;
+  toolbars?: Record<string, ToolbarSpec | null>;
   /**
    * The interaction mode (`view.interaction.viewMode` — the modeller "tool") a
    * canvas **starts** in. Stored as `definition.canvas.defaultViewMode`, and

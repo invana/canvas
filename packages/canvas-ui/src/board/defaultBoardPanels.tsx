@@ -10,10 +10,10 @@
  */
 
 import type { Canvas } from '@invana/canvas';
-import { useBoardMode } from '@invana/canvas-react';
+import { useAppMode } from '@invana/canvas-react';
 import { type GraphCanvas, UNSAVED_COUNT_COMMAND } from '@invana/graph';
 import type { ReactNode } from 'react';
-import { ControlItems, HISTORY_CONTROL_ITEMS } from '../control-panels';
+import { ToolbarItems, HISTORY_TOOLBAR_ITEMS } from '../toolbar';
 import { AnnotationsCount, AnnotationsViewPanel } from '../view-panels/annotations';
 import { ChangesCount, ChangesViewPanel, type ChangesViewPanelProps } from '../view-panels/changes';
 import { ElementViewPanel, type ElementViewPanelProps } from '../view-panels/element';
@@ -57,7 +57,7 @@ export function defaultBoardPanels(options: DefaultBoardPanelsOptions): BoardPan
       title: 'Styling',
       icon: 'palette',
       actions: (
-        <ControlItems
+        <ToolbarItems
           items={[
             {
               type: 'toggle',
@@ -78,7 +78,7 @@ export function defaultBoardPanels(options: DefaultBoardPanelsOptions): BoardPan
       id: 'history',
       title: 'Canvas history',
       icon: 'history',
-      actions: <ControlItems items={HISTORY_CONTROL_ITEMS} />,
+      actions: <ToolbarItems items={HISTORY_TOOLBAR_ITEMS} />,
       render: (c) => <HistoryViewPanel canvas={c} showUndoRedo={false} />,
     },
     {
@@ -121,6 +121,6 @@ function BoardElementPanel({
   editable,
   ...rest
 }: Omit<ElementViewPanelProps, 'canvas'> & { canvas: Canvas }): ReactNode {
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   return <ElementViewPanel canvas={canvas} editable={editable ?? mode === 'edit'} {...rest} />;
 }

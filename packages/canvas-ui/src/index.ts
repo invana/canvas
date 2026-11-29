@@ -138,24 +138,24 @@ export type {
 // `SchemaEditorPanel` — a titled list of typed fields (ER / table-card schema).
 // Edits a `NodeSchema` (label + header colour + fields[{name,type}]) and emits
 // it on Apply; the consumer writes it back to a node's data + redraws.
-// Control panels — edit `definition.controlPanels` (panel position / chrome +
-// items). `ControlPanelsEditorPanel` is the pure form; `ControlPanelsEditor`
-// the connected wrapper that applies through `canvas.update({ controlPanels })`.
+// Toolbars — edit `definition.toolbars` (panel position / chrome +
+// items). `ToolbarsEditorPanel` is the pure form; `ToolbarsEditor`
+// the connected wrapper that applies through `canvas.update({ toolbars })`.
 export {
-  ControlPanelsEditorPanel,
-  ControlPanelsEditor,
-  DEFAULT_CONTROL_PRESETS,
+  ToolbarsEditorPanel,
+  ToolbarsEditor,
+  DEFAULT_TOOLBAR_PRESETS,
   panelToForm,
   formToPanel,
-} from './editor-panels/control-panels';
+} from './editor-panels/toolbars';
 export type {
-  ControlPanelsEditorPanelProps,
-  ControlPanelsEditorProps,
-  ControlPanelFormState,
-  ControlPanelFormError,
+  ToolbarsEditorPanelProps,
+  ToolbarsEditorProps,
+  ToolbarFormState,
+  ToolbarFormError,
   CommandArgDescriptors,
   WidgetOptionDescriptors,
-} from './editor-panels/control-panels';
+} from './editor-panels/toolbars';
 export {
   SchemaEditorPanel,
   SCHEMA_TYPES,
@@ -1025,19 +1025,19 @@ export type {
 } from './view-panels/layout-presets';
 // What the colours on the board mean, with live counts per type.
 // ─── The board, context menu first ───────────────────────────────────────
-// The mode picker (`board.mode`, from canvas-react's `<BoardModes>`), the panel
-// rail and its one floating panel (`board.panel`), the Layout card at the
-// pointer (`board.layoutPresets`), the view dock's zoom field, and the board's
+// The mode picker (`app.mode`, from canvas-react's `<AppModes>`), the panel
+// rail and its one floating panel (`app.panel`), the Layout card at the
+// pointer (`app.layoutPresets`), the view dock's zoom field, and the board's
 // right-click menus with their headers and per-mode entries.
 export {
-  BoardModePicker,
+  AppModePicker,
   PointerTools,
   HAND_TOOL,
   POINTER_SELECT_OPTIONS,
   BoardPanels,
-  BOARD_PANEL_COMMAND,
+  APP_PANEL_COMMAND,
   BoardLayoutPopover,
-  BOARD_LAYOUT_COMMAND,
+  APP_LAYOUT_COMMAND,
   ZoomField,
   // The board as one component, and its presets for a host that composes its own.
   GraphBoard,
@@ -1064,7 +1064,7 @@ export {
   WORK_MODES,
 } from './board';
 export type {
-  BoardModePickerProps,
+  AppModePickerProps,
   PointerToolsProps,
   PointerSelectOption,
   BoardPanelsProps,
@@ -1141,7 +1141,7 @@ export type {
 export type { MenuHeader } from './components/MenuItemList';
 export { ExportViewPanel, exportGraphData } from './view-panels/export';
 export type { ExportViewPanelProps, ExportedData, ExportedNode, ExportedEdge } from './view-panels/export';
-export { useLayoutPresetCards } from './control-panels/chromeWidgets';
+export { useLayoutPresetCards } from './toolbar/chromeWidgets';
 export { CanvasLegend, LegendViewPanel, useLegendTally } from './view-panels/legend';
 export type {
   CanvasLegendEntry,
@@ -1286,53 +1286,53 @@ export { iconSetFromLucide } from './shared/iconSet';
 // ═══════════════════════════════════════════════════════════════════════════
 // Application UI (moved from @invana/canvas-react)
 // ═══════════════════════════════════════════════════════════════════════════
-// Control panels — the UI projection of `definition.controlPanels` (declare
-// panels with canvas-react's headless `<ControlPanel>`; GraphCanvasApp mounts this).
+// Toolbars — the UI projection of `definition.toolbars` (declare
+// panels with canvas-react's headless `<Toolbar>`; GraphCanvasApp mounts this).
 export {
-  ControlPanels,
-  HeaderControlPanels,
-  RegionControlPanels,
-  hasRailControlPanels,
-  ControlItems,
-  useControlItems,
-  DEFAULT_CONTROL_ICONS,
-  DEFAULT_CONTROL_WIDGETS,
-  CHROME_CONTROL_WIDGETS,
+  Toolbars,
+  HeaderToolbars,
+  RegionToolbars,
+  hasRegionToolbars,
+  ToolbarItems,
+  useToolbarItems,
+  DEFAULT_TOOLBAR_ICONS,
+  DEFAULT_TOOLBAR_WIDGETS,
+  CHROME_TOOLBAR_WIDGETS,
   PlaybookPresentButton,
   controlWidgetOptionsSpecs,
-  defineControlItems,
-  CANVAS_CONTROL_ITEMS,
-  EDGE_TYPE_CONTROL_ITEMS,
-  EDIT_CONTROL_ITEMS,
-  EXPLORER_CONTROL_ITEMS,
-  GRAPH_CONTROL_ITEMS,
-  GRID_CONTROL_ITEMS,
-  HISTORY_CONTROL_ITEMS,
-  INPUT_CONTROL_ITEMS,
-  LAYOUT_CONTROL_ITEMS,
-  MODELLER_CONTROL_ITEMS,
-  NAVIGATION_CONTROL_ITEMS,
-  PAN_CONTROL_ITEMS,
-  PAN_PAD_CONTROL_ITEMS,
-  SELECT_MODE_CONTROL_ITEMS,
-  THEME_CONTROL_ITEMS,
-  VIEW_CONTROL_ITEMS,
-  ZOOM_CONTROL_ITEMS,
-  ZOOM_LEVEL_CONTROL_ITEMS,
-  type ControlPanelsProps,
-  type HeaderControlPanelsProps,
+  defineToolbarItems,
+  CANVAS_TOOLBAR_ITEMS,
+  EDGE_TYPE_TOOLBAR_ITEMS,
+  EDIT_TOOLBAR_ITEMS,
+  EXPLORER_TOOLBAR_ITEMS,
+  GRAPH_TOOLBAR_ITEMS,
+  GRID_TOOLBAR_ITEMS,
+  HISTORY_TOOLBAR_ITEMS,
+  INPUT_TOOLBAR_ITEMS,
+  LAYOUT_TOOLBAR_ITEMS,
+  MODELLER_TOOLBAR_ITEMS,
+  NAVIGATION_TOOLBAR_ITEMS,
+  PAN_TOOLBAR_ITEMS,
+  PAN_PAD_TOOLBAR_ITEMS,
+  SELECT_MODE_TOOLBAR_ITEMS,
+  THEME_TOOLBAR_ITEMS,
+  VIEW_TOOLBAR_ITEMS,
+  ZOOM_TOOLBAR_ITEMS,
+  ZOOM_LEVEL_TOOLBAR_ITEMS,
+  type ToolbarsProps,
+  type HeaderToolbarsProps,
   type HeaderRegion,
-  type RegionControlPanelsProps,
-  type ControlPanelRail,
-  type ControlItemsProps,
-  type UseControlItemsOptions,
-  type ControlWidget,
-  type ControlWidgetProps,
+  type RegionToolbarsProps,
+  type ToolbarRow,
+  type ToolbarItemsProps,
+  type UseToolbarItemsOptions,
+  type ToolbarWidget,
+  type ToolbarWidgetProps,
   type PlaybookPresentButtonProps,
-  type ControlWidgetOptionsSpec,
-  type AuthoredControlItemSpec,
-  type ControlCommandName,
-} from './control-panels';
+  type ToolbarWidgetOptionsSpec,
+  type AuthoredToolbarItemSpec,
+  type ToolbarCommandName,
+} from './toolbar';
 
 // The pixels: the `GraphCanvasApp` shell, assembled toolbars, dumb building-block
 // components, context menus, and the two turnkey UI hooks. All built on
@@ -1419,13 +1419,13 @@ export { useSidePanels } from './hooks';
 export type { SidePanelDef, UseSidePanelsOptions, UseSidePanelsResult } from './hooks';
 
 // ─── UI components (building blocks) ───────────────────────────────────────
-// The toolbar layer is data-driven: the `ToolbarItems` renderer compiles
-// `ToolbarItem[]` (from the builder hooks) straight to `@invana/ui` chrome — no
+// The toolbar layer is data-driven: the `ToolbarControls` renderer compiles
+// `ToolbarControl[]` (from the builder hooks) straight to `@invana/ui` chrome — no
 // per-control wrapper components. `Panel` positions overlays; `Tooltipped` is
 // the shared tooltip helper; the rest are standalone panels.
 export {
   Panel,
-  ToolbarItems,
+  ToolbarControls,
   applyIconOverrides,
   Tooltipped,
   ExportImagePanel,
@@ -1464,13 +1464,13 @@ export type {
   // `CanvasSettingsBrowser`'s section shape — aliased to avoid colliding with the
   // `CanvasSettingsEditorPanel` `SettingsSection` exported above.
   SettingsSection as CanvasSettingsBrowserSection,
-  ToolbarItemsProps,
-  ToolbarItem,
-  ToolbarButtonItem,
-  ToolbarToggleItem,
-  ToolbarSelectItem,
-  ToolbarDividerItem,
-  ToolbarCustomItem,
+  ToolbarControlsProps,
+  ToolbarControl,
+  ToolbarButtonControl,
+  ToolbarToggleControl,
+  ToolbarSelectControl,
+  ToolbarDividerControl,
+  ToolbarCustomControl,
   TooltippedProps,
   TooltipSide,
   ExportImagePanelProps,

@@ -234,9 +234,9 @@ const config = {
       ]
     }
   },
-  controlPanels: {
+  toolbars: {
     tools: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       placement: 'header-center',
       items: [
         { type: 'widget', key: 'pointer', widget: 'pointer-tools' },
@@ -267,7 +267,7 @@ const config = {
       ]
     },
     file: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       placement: 'header-right',
       items: [
         { type: 'widget', key: 'export-image', widget: 'export-image', options: { filename: 'board', formats: ['png', 'svg'] } },
@@ -276,7 +276,7 @@ const config = {
       ]
     },
     view: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       position: 'bottom-right',
       items: [
         { type: 'command', key: 'zoom-out', command: 'camera.zoomOut', icon: 'zoom-out', label: 'Zoom out' },
@@ -488,7 +488,7 @@ export const WhiteboardStory: Story = {
         onReady={onReady}
         header={{ title: 'Whiteboard' }}
         footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
-        controlPanels={{ icons: { 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame } }}
+        toolbars={{ icons: { 'wb-sticky': StickyNote, 'wb-text': Type, 'wb-rect': Square, 'wb-circle': Circle, 'wb-frame': Frame } }}
         right={
           picked
             ? {

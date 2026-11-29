@@ -64,7 +64,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { GraphCanvasApp } from '../../apps';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
 import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
-import { CanvasMessageBar, GraphStatusBar, ToolbarItems } from '../../components';
+import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';
 import { GraphControlsToolbar } from '../../toolbars';
 import { type DetailStructureBuilder, type DetailTemplates, useDetailTemplates } from './detailTemplates';
 import { SCHEMA_BOARD_CONFIG, SCHEMA_DETAIL, SCHEMA_LAYER, SCHEMA_WILDCARD } from './presets';
@@ -334,7 +334,7 @@ export function SchemaBoard({
           />
         ),
         right: () => (
-          <ToolbarItems
+          <ToolbarControls
             orientation="horizontal"
             items={[
               ...(levels.length > 1

@@ -18,7 +18,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import { ClickSelectBehaviour, DragNodeBehaviour, ElkLayout, GraphLayer } from '@invana/canvas-react';
-import { GraphCanvasApp, ToolbarItems, useDetailTemplates, type DetailTemplates } from '@invana/canvas-ui';
+import { GraphCanvasApp, ToolbarControls, useDetailTemplates, type DetailTemplates } from '@invana/canvas-ui';
 import type { FreeformStructure, GraphCanvas, GraphData } from '@invana/graph';
 import { lesMiserables } from '@invana/graph-datasets';
 
@@ -94,7 +94,7 @@ export const DetailTemplatesStory: Story = {
         header={{
           title: 'DetailTemplates',
           right: () => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[{ type: 'select', key: 'detail', label: 'Detail', value: current, options: DETAIL.options, onChange: (v) => setLevel(v as Level) }]}
             />

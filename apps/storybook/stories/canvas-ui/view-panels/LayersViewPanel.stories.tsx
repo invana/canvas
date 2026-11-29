@@ -10,7 +10,7 @@ import {
   GraphNodeContextMenu,
   GraphStatusBar,
   LayersViewPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import { epicSaga } from '@invana/graph-datasets/epic-saga';
@@ -144,13 +144,13 @@ export const LayersViewPanelStory: Story = {
         config={ds.config}
         onReady={onReady}
         header={{
-          // Title + the dataset dropdown (a `select` ToolbarItem — its trigger
+          // Title + the dataset dropdown (a `select` ToolbarControl — its trigger
           // reads `Dataset: <current>`, so it doubles as the loaded-dataset
           // label). `left` renders immediately, so the switch is always live.
           left: (
             <>
               <span className="text-[13px] font-semibold whitespace-nowrap mr-3">LayersViewPanel</span>
-              <ToolbarItems
+              <ToolbarControls
                 orientation="horizontal"
                 items={[
                   {
@@ -175,7 +175,7 @@ export const LayersViewPanelStory: Story = {
           // One shared toolbar — Layers (from `useSidePanels`), the minimap /
           // dev-overlay layer toggles, and the theme toggle, all as `items`.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

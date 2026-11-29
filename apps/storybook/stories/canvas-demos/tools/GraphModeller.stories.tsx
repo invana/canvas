@@ -44,9 +44,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Circle, Square, Diamond, Sun, Moon } from 'lucide-react';
 import { BackgroundLayer, GraphLayer, DragPanBehaviour, WheelZoomBehaviour, DragNodeBehaviour, ClickSelectBehaviour, ClickInspectBehaviour, CreateNodeBehaviour, DrawEdgeBehaviour, EraseBehaviour, ParallelEdgeBehaviour, GraphToolProvider, useGraphCanvas, useGraphCanvasUpdate, useTool, useFitContent, useClearGraph, useEntityEditor } from '@invana/canvas-react';
-import { CanvasMessageBar, GraphNodeContextMenu, GraphEdgeContextMenu, GraphBackgroundContextMenu, GraphCanvasApp, ModellerToolbar, Panel, ElementViewPanel, editElement, GraphStatusBar, ToolbarItems } from '@invana/canvas-ui';
+import { CanvasMessageBar, GraphNodeContextMenu, GraphEdgeContextMenu, GraphBackgroundContextMenu, GraphCanvasApp, ModellerToolbar, Panel, ElementViewPanel, editElement, GraphStatusBar, ToolbarControls } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas-react';
-import type { GraphCanvasAppControlContext, GraphNodeMenuContext, GraphEdgeMenuContext, GraphBackgroundMenuContext, ToolbarItem } from '@invana/canvas-ui';
+import type { GraphCanvasAppControlContext, GraphNodeMenuContext, GraphEdgeMenuContext, GraphBackgroundMenuContext, ToolbarControl } from '@invana/canvas-ui';
 import { FloatingPanel, type MenuItem } from '@invana/ui';
 import type {
   GraphData,
@@ -192,7 +192,7 @@ function HeaderToolbar() {
  * in-canvas `<ThemeSync>` repaints the engine; this button only toggles.
  */
 function HeaderThemeToggle({ ctx }: { ctx: GraphCanvasAppControlContext }) {
-  const items: ToolbarItem[] = [
+  const items: ToolbarControl[] = [
     {
       type: 'toggle',
       key: 'theme',
@@ -204,7 +204,7 @@ function HeaderThemeToggle({ ctx }: { ctx: GraphCanvasAppControlContext }) {
       onToggle: ctx.toggleTheme
     },
   ];
-  return <ToolbarItems items={items} orientation="horizontal" />;
+  return <ToolbarControls items={items} orientation="horizontal" />;
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Shared design-kit "active / selected" styling for toolbar controls. Reused by
- * the {@link ToolbarItems} renderer so active toggles and selected dropdown
+ * the {@link ToolbarControls} renderer so active toggles and selected dropdown
  * options match the design-kit sidebar nav-item treatment without per-control
  * style forks. Requires the host to run the design-kit Tailwind theme (which
  * provides the `primary` token).

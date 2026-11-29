@@ -20,7 +20,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Canvas } from '@invana/canvas';
-import { BoardModes, ClickInspectBehaviour, UnsavedChangesBehaviour } from '@invana/canvas-react';
+import { AppModes, ClickInspectBehaviour, UnsavedChangesBehaviour } from '@invana/canvas-react';
 import type { GraphCanvas, GraphLayer, UnsavedChangesBehaviour as Tracker } from '@invana/graph';
 import {
   ChangesCount,
@@ -117,7 +117,7 @@ function WithoutABackend() {
 
   return (
     <GraphCanvasApp data={data} showHeader={false} onReady={onReady} right={{ content: right, defaultSize: '380px' }}>
-      <BoardModes modes={[{ id: 'edit', label: 'Edit' }]} />
+      <AppModes modes={[{ id: 'edit', label: 'Edit' }]} />
       <ClickInspectBehaviour id="click-inspect" targetLayerId="graph" />
       <UnsavedChangesBehaviour />
     </GraphCanvasApp>

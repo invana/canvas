@@ -13,9 +13,9 @@
  * slot may be a node or a render-fn handed the live
  * {@link GraphCanvasAppControlContext}, so a control built in a slot can drive the
  * app. `title` is a convenience default for `left`. After each region's slot come
- * the control panels saved into that region (`ControlPanelSpec.placement`
+ * the toolbars saved into that region (`ToolbarSpec.placement`
  * `'header-left' | 'header-center' | 'header-right'`), drawn by
- * {@link HeaderControlPanels} — so header controls authored in the Studio save
+ * {@link HeaderToolbars} — so header controls authored in the Studio save
  * and restore with the canvas. Shared types are imported
  * **type-only** from `./GraphCanvasApp` (erased at runtime → no import cycle).
  */
@@ -23,7 +23,7 @@
 import { type ReactNode } from 'react';
 import type { NavHorizontalProps } from '@invana/ui';
 
-import { HeaderControlPanels, type HeaderRegion } from '../control-panels/HeaderControlPanels';
+import { HeaderToolbars, type HeaderRegion } from '../toolbar/HeaderToolbars';
 import type { RegionSlot } from './GraphCanvasApp';
 import type { GraphCanvasAppControlContext } from './GraphCanvasAppRoot';
 
@@ -67,10 +67,10 @@ export function buildHeaderNav(
   // once the engine is live; `left` (the brand) shows immediately.
   const live = ctx.canvas != null;
 
-  // Each region: its code slot first, then the control panels saved into it
+  // Each region: its code slot first, then the toolbars saved into it
   // (`placement: 'header-<region>'`) — so the Studio can add to an app's header
   // without the app giving up its own content.
-  const saved = (region: HeaderRegion) => (live ? <HeaderControlPanels region={region} canvas={ctx.canvas} /> : null);
+  const saved = (region: HeaderRegion) => (live ? <HeaderToolbars region={region} canvas={ctx.canvas} /> : null);
   const leftNode = (
     <>
       {left !== undefined ? (
@@ -103,7 +103,7 @@ export function buildHeaderNav(
   // flexible columns shrink via `min-w-0` first).
   //
   // Each region's *content* sits in a `shrink-0` group. Header controls are often
-  // `ToolbarItems` (a `w-full` `NavHorizontal`); a content-sized `shrink-0` parent
+  // `ToolbarControls` (a `w-full` `NavHorizontal`); a content-sized `shrink-0` parent
   // collapses that `w-full` to its natural width, so multiple controls pack tight
   // instead of each stretching to fill the flexible column. The right group uses
   // `ml-auto` (not `justify-end`) to sit flush right — only utilities that the

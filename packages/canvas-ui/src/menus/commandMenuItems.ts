@@ -5,7 +5,7 @@ import type { MenuItem } from '@invana/ui';
 import { Check } from 'lucide-react';
 
 import type { ToolbarIcon } from '../components';
-import { DEFAULT_CONTROL_ICONS } from '../control-panels/icons';
+import { DEFAULT_TOOLBAR_ICONS } from '../toolbar/icons';
 
 /** One menu entry bound to a command. */
 export interface CommandMenuRef {
@@ -15,7 +15,7 @@ export interface CommandMenuRef {
   args?: unknown;
   /** Menu label. Default: the command's own `label`, else its name. */
   label?: string;
-  /** Icon name from the control-panel icon registry (e.g. `'scissors'`). */
+  /** Icon name from the toolbar icon registry (e.g. `'scissors'`). */
   icon?: string;
   /** Shortcut hint shown on the right (e.g. `'⌘C'`). Display only. */
   shortcut?: string;
@@ -25,7 +25,7 @@ export interface CommandMenuRef {
 
 /** Options for {@link commandMenuItems} / {@link useCommandMenuItems}. */
 export interface CommandMenuItemsOptions {
-  /** Extra / overriding icons by name, merged over `DEFAULT_CONTROL_ICONS`. */
+  /** Extra / overriding icons by name, merged over `DEFAULT_TOOLBAR_ICONS`. */
   icons?: Record<string, ToolbarIcon>;
   /** Keep items whose command isn't registered (shown disabled). Default `false`: left out. */
   showUnavailable?: boolean;
@@ -46,7 +46,7 @@ function buildItems(
   run: (command: string, args?: unknown) => void,
   opts: CommandMenuItemsOptions,
 ): MenuItem[] {
-  const icons = { ...DEFAULT_CONTROL_ICONS, ...opts.icons };
+  const icons = { ...DEFAULT_TOOLBAR_ICONS, ...opts.icons };
   const seen = new Map<string, number>();
   const items: MenuItem[] = [];
   refs.forEach((ref, i) => {

@@ -39,7 +39,7 @@ import {
   CanvasSettingsEditorPanel,
   GraphCanvasApp,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
@@ -253,7 +253,7 @@ export const AirRoutesStory: Story = {
         header={{
           title: 'Geo Air Routes',
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

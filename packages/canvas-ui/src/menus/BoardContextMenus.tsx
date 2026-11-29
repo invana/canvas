@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { Canvas } from '@invana/canvas';
 import type { ClickSelectBehaviour, ContextMenuEvent, GraphLayer } from '@invana/graph';
-import { inBoardMode, useBoardMode, useCanvas } from '@invana/canvas-react';
+import { inAppMode, useAppMode, useCanvas } from '@invana/canvas-react';
 import type { MenuItem } from '@invana/ui';
 
 import type { ToolbarIcon } from '../components';
@@ -12,7 +12,7 @@ import { GraphContextMenuRoot, type GraphContextMenuContext } from './GraphConte
 
 /** What every board menu entry can say about itself. */
 interface BoardMenuEntryBase {
-  /** Board modes the entry shows in. Default: every mode. */
+  /** App modes the entry shows in. Default: every mode. */
   modes?: string[];
 }
 
@@ -67,7 +67,7 @@ export interface BoardContextMenusProps {
   edge?: (ctx: BoardTargetMenuContext) => BoardMenuEntry[];
   /** Right-click on a node that is one of two or more selected. */
   selection?: (ctx: BoardSelectionMenuContext) => BoardMenuEntry[];
-  /** Icons by name for command entries, merged over the control-panel registry. */
+  /** Icons by name for command entries, merged over the toolbar registry. */
   icons?: Record<string, ToolbarIcon>;
 }
 
@@ -93,7 +93,7 @@ export function BoardContextMenus({
   icons,
 }: BoardContextMenusProps) {
   const canvas = useCanvas();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
 
   const toItems = useCallback(
     (entries: readonly BoardMenuEntry[]): MenuItem[] => menuItems(canvas, entries, mode, icons),
@@ -178,7 +178,7 @@ export function menuItems(
   };
   let n = 0;
   for (const entry of entries) {
-    if (!inBoardMode(entry.modes, mode)) continue;
+    if (!inAppMode(entry.modes, mode)) continue;
     if ('separator' in entry) {
       if (out.length > 0 && !out[out.length - 1]!.separator) out.push({ id: `sep-${n++}`, label: '', separator: true });
       continue;

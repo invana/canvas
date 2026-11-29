@@ -27,7 +27,7 @@ function OpenWithGroup() {
   const canvas = useGraphCanvas();
   useEffect(() => {
     // Entering a mode puts its tools down, so Group is picked a beat after.
-    const mode = setTimeout(() => void canvas.commands.run('board.mode', { value: 'annotate' }), 50);
+    const mode = setTimeout(() => void canvas.commands.run('app.mode', { value: 'annotate' }), 50);
     const tool = setTimeout(() => void canvas.commands.run('tool.active', { value: 'group' }), 300);
     return () => {
       clearTimeout(mode);

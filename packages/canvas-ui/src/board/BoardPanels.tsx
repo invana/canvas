@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Canvas, CommandOption, ControlItemSpec } from '@invana/canvas';
-import { ControlPanel, inBoardMode, useBoardMode, useCanvas, useCommandStates } from '@invana/canvas-react';
+import type { Canvas, CommandOption, ToolbarItemSpec } from '@invana/canvas';
+import { Toolbar, inAppMode, useAppMode, useCanvas, useCommandStates } from '@invana/canvas-react';
 import { FloatingPanel } from '@invana/ui';
 
 /** The command that opens a board panel: `run({ value: id })` toggles it, `value` is the open one. */
-export const BOARD_PANEL_COMMAND = 'board.panel';
+export const APP_PANEL_COMMAND = 'app.panel';
 
 /** One panel the rail opens — Legend, Styling, History, Export, Properties… */
 export interface BoardPanelSpec {
-  /** Stable id — the `board.panel` command's `value`. */
+  /** Stable id — the `app.panel` command's `value`. */
   id: string;
   /** Rail tooltip and the panel's title. */
   title: string;
-  /** Rail icon, by name in the control-panel icon registry. */
+  /** Rail icon, by name in the toolbar icon registry. */
   icon: string;
   /** The panel's content — usually a `*ViewPanel`. */
   render: (canvas: Canvas) => ReactNode;
@@ -20,7 +20,7 @@ export interface BoardPanelSpec {
   count?: ReactNode;
   /** The panel's own controls in its bar — *Show all*, undo · redo. */
   actions?: ReactNode;
-  /** Board modes the panel is offered in. Default: every mode. */
+  /** App modes the panel is offered in. Default: every mode. */
   modes?: string[];
   /** Draw a line above its rail icon — Export sits apart from the views. */
   separatorBefore?: boolean;
@@ -45,7 +45,7 @@ export interface BoardPanelsProps {
   /** Panel width, px. Default `300`. */
   width?: number;
   /**
-   * Board modes the rail and its panel show in — the work modes, so Focus and
+   * App modes the rail and its panel show in — the work modes, so Focus and
    * Present keep the board clear. Default: every mode a panel names, or every
    * mode when a panel names none.
    */
@@ -64,14 +64,14 @@ const GAP = 6;
  * `FloatingPanel` (title · count · its actions · ✕). One panel at a time:
  * opening another replaces it, its icon or ✕ closes it.
  *
- * The rail is a saved `<ControlPanel id="board-rail">` of `board.panel`
+ * The rail is a saved `<Toolbar id="board-rail">` of `app.panel`
  * toggles, so ⌘K and a menu can open a panel too. A panel limited to `modes`
  * leaves the rail in other modes, and the board's modes decide whether the rail
  * shows at all (`modes` on the rail are the union of its panels').
  */
 export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset = 12, width = 300, modes }: BoardPanelsProps) {
   const canvas = useCanvas();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   const [open, setOpen] = useState<string | null>(defaultOpen);
   const latest = useRef({ open, panels, onOpenChange });
   latest.current = { open, panels, onOpenChange };
@@ -81,7 +81,7 @@ export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset =
       setOpen(next);
       latest.current.onOpenChange?.(next);
     };
-    return canvas.commands.register(BOARD_PANEL_COMMAND, {
+    return canvas.commands.register(APP_PANEL_COMMAND, {
       label: 'Panel',
       category: 'View',
       value: () => latest.current.open,
@@ -103,14 +103,14 @@ export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset =
     return i >= 0 && whenStates[i]?.value ? undefined : p.modes;
   };
 
-  const items: ControlItemSpec[] = panels.flatMap((p): ControlItemSpec[] => {
+  const items: ToolbarItemSpec[] = panels.flatMap((p): ToolbarItemSpec[] => {
     const pm = modesOf(p);
     return [
       ...(p.separatorBefore ? [{ type: 'divider' as const, ...(pm ? { modes: pm } : {}) }] : []),
       {
         type: 'toggle',
         key: p.id,
-        command: BOARD_PANEL_COMMAND,
+        command: APP_PANEL_COMMAND,
         args: { value: p.id },
         icon: p.icon,
         label: p.title,
@@ -122,11 +122,11 @@ export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset =
   const everywhere = panels.some((p) => !p.modes);
   const railModes = modes ?? (everywhere ? undefined : [...new Set(panels.flatMap((p) => p.modes ?? []))]);
 
-  const shown = panels.find((p) => p.id === open && inBoardMode(modesOf(p), mode) && inBoardMode(railModes, mode));
+  const shown = panels.find((p) => p.id === open && inAppMode(modesOf(p), mode) && inAppMode(railModes, mode));
 
   return (
     <>
-      <ControlPanel
+      <Toolbar
         id="board-rail"
         position="top-right"
         offset={offset}
@@ -145,7 +145,7 @@ export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset =
             title={shown.title}
             aside={shown.count}
             actions={shown.actions}
-            onClose={() => void canvas.commands.run(BOARD_PANEL_COMMAND, { value: shown.id })}
+            onClose={() => void canvas.commands.run(APP_PANEL_COMMAND, { value: shown.id })}
             className="w-full"
           >
             {shown.render(canvas)}

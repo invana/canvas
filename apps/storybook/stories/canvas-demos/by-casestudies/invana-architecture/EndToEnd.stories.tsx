@@ -173,7 +173,7 @@ import {
   GraphStatusBar,
   NodeStructureEditorPanel,
   StylingViewPanel,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels,
   type TypeStylingPatch
 } from '@invana/canvas-ui';
@@ -701,7 +701,7 @@ export const EndToEndStory: Story = {
           title: 'Invana — end-to-end architecture',
           center: <GraphControlsToolbar />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {
@@ -715,7 +715,7 @@ export const EndToEndStory: Story = {
                   onChange: (v) => applyLayout(v as 'authored' | 'force' | 'elk')
                 },
                 // One toolbar for both docks — the activity-bar convention is a
-                // single `ToolbarItems`, not a bar per region.
+                // single `ToolbarControls`, not a bar per region.
                 ...dock.items,
                 ...dataDock.items,
                 {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { GraphCanvas } from '@invana/graph';
 
-import type { ToolbarIcon, ToolbarToggleItem } from '../components';
+import type { ToolbarIcon, ToolbarToggleControl } from '../components';
 import type { GraphCanvasAppControlContext, GraphCanvasAppSectionOptions } from '../apps';
 
 /**
@@ -19,7 +19,7 @@ export interface SidePanelDef {
   activeIcon?: ToolbarIcon;
   /**
    * Toggle label. The item flips `"<label>: hidden"` ⇄ `"<label>: shown"` with the
-   * open-state (a `ToolbarItems` toggle convention); pass `activeLabel` to override.
+   * open-state (a `ToolbarControls` toggle convention); pass `activeLabel` to override.
    */
   label: string;
   /** Label while the panel is open. Default `"<label>: shown"`. */
@@ -50,8 +50,8 @@ export interface UseSidePanelsResult {
   open: (id: string | null) => void;
   /** Toggle a panel — opens it, or closes it if it's already the open one. */
   toggle: (id: string) => void;
-  /** Toolbar toggle items — spread into a **single** shared `<ToolbarItems>`. */
-  items: ToolbarToggleItem[];
+  /** Toolbar toggle items — spread into a **single** shared `<ToolbarControls>`. */
+  items: ToolbarToggleControl[];
   /** The open panel's region config for `GraphCanvasApp`'s `right` (or `bottom`); `undefined` when none is open. */
   region: GraphCanvasAppSectionOptions | undefined;
 }
@@ -68,7 +68,7 @@ export interface UseSidePanelsResult {
  *   { id: 'find',    icon: Search, label: 'Find',    render: (c) => <FindInCanvasViewPanel  canvas={c} /> },
  * ]);
  * <GraphCanvasApp
- *   header={{ right: <ToolbarItems items={dock.items} /> }}
+ *   header={{ right: <ToolbarControls items={dock.items} /> }}
  *   right={dock.region}
  * />
  * ```
@@ -82,7 +82,7 @@ export function useSidePanels(panels: SidePanelDef[], options: UseSidePanelsOpti
   const [openId, setOpen] = useState<string | null>(defaultOpenId);
   const toggle = (id: string): void => setOpen((cur) => (cur === id ? null : id));
 
-  const items: ToolbarToggleItem[] = panels.map((p) => ({
+  const items: ToolbarToggleControl[] = panels.map((p) => ({
     type: 'toggle',
     key: p.id,
     icon: p.icon,

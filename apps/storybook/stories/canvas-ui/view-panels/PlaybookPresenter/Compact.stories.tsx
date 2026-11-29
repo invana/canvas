@@ -12,20 +12,20 @@
  *   and one dot per step. It has no buttons, because ◀ ▶ ✕ are the toolbar's.
  *
  * Presenting is the host's state, so *Present* and ✕ are widgets this story
- * registers through `controlPanels={{ widgets }}`. canvas-ui ships the parts,
+ * registers through `toolbars={{ widgets }}`. canvas-ui ships the parts,
  * not the mode.
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { GraphCanvas } from '@invana/graph';
-import { ControlPanel } from '@invana/canvas-react';
+import { Toolbar } from '@invana/canvas-react';
 import {
   GraphCanvasApp,
   PlaybookPresentButton,
   PlaybookPresenter,
   PlaybookStepper,
-  type ControlWidget
+  type ToolbarWidget
 } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import { Sparkles } from 'lucide-react';
@@ -82,7 +82,7 @@ function Presenting() {
   }, []);
 
   // Host widgets: they close over the presenting state, which canvas-ui doesn't own.
-  const widgets = useMemo<Record<string, ControlWidget>>(
+  const widgets = useMemo<Record<string, ToolbarWidget>>(
     () => ({
       present: ({ canvas }) => <PlaybookPresentButton canvas={canvas} onPresent={() => setPresenting(true)} />,
       stepper: ({ canvas }) => <PlaybookStepper canvas={canvas} onClose={() => setPresenting(false)} />,
@@ -103,8 +103,8 @@ function Presenting() {
   );
 
   return (
-    <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} controlPanels={{ widgets }}>
-      <ControlPanel
+    <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} toolbars={{ widgets }}>
+      <Toolbar
         id="tools"
         position="top-left"
         offset={12}
@@ -114,7 +114,7 @@ function Presenting() {
             : [{ type: 'widget', widget: 'layout-presets' }, { type: 'divider' }, { type: 'widget', widget: 'present' }]
         }
       />
-      <ControlPanel
+      <Toolbar
         id="presenter"
         position="bottom"
         offset={12}

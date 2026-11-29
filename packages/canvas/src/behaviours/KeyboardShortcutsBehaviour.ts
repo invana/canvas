@@ -2,7 +2,7 @@
  * `KeyboardShortcutsBehaviour` — key bindings that run **commands**.
  *
  * Each binding names keys and a command (`{ keys: 'mod+z', command: 'history.undo' }`),
- * so a shortcut does exactly what the matching control-panel button does, and
+ * so a shortcut does exactly what the matching toolbar button does, and
  * the bindings are plain JSON: they save with the canvas in
  * `definition.behaviours` and edit in the Studio. A binding whose command is
  * missing or disabled is skipped — the key falls through to the browser (so

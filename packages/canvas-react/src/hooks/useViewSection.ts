@@ -1,7 +1,7 @@
 import type { Canvas } from '@invana/canvas';
 import { Lock, LockOpen, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 
-import type { ToolbarItem } from '../uiModel';
+import type { ToolbarControl } from '../uiModel';
 import { useZoom } from './useZoom';
 import { useFitContent } from './useFitContent';
 import { useLock } from './useLock';
@@ -21,19 +21,19 @@ export interface UseViewSectionOptions {
 
 /**
  * **View** toolbar section — zoom in / zoom out / fit-to-content / lock-view
- * {@link ToolbarItem}s built off {@link useZoom} + {@link useFitContent} +
+ * {@link ToolbarControl}s built off {@link useZoom} + {@link useFitContent} +
  * {@link useLock}. Set `showZoom: false` to omit the two zoom buttons (fit stays);
  * the lock is a toggle whose icon flips unlocked↔locked (set `showLock: false` to
  * omit it); locking disables pan + node drag by default while leaving zoom
  * available. Icons are baked in.
  *
  * @deprecated A second way to draw toolbar controls beside the control specs
- * `useControlItems` (in `@invana/canvas-ui`) renders. Use the `camera.zoomIn` / `camera.zoomOut` / `camera.fit` / `view.lock` control specs
- *   (`VIEW_CONTROL_ITEMS`), or {@link useZoom} / {@link useFitContent} / {@link useLock} for bespoke UI.
+ * `useToolbarItems` (in `@invana/canvas-ui`) renders. Use the `camera.zoomIn` / `camera.zoomOut` / `camera.fit` / `view.lock` control specs
+ *   (`VIEW_TOOLBAR_ITEMS`), or {@link useZoom} / {@link useFitContent} / {@link useLock} for bespoke UI.
  * Kept for compatibility; removal waits for the next breaking release
  * (`rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic` X1).
  */
-export function useViewSection(options: UseViewSectionOptions = {}): ToolbarItem[] {
+export function useViewSection(options: UseViewSectionOptions = {}): ToolbarControl[] {
   const { showZoom = true, showLock = true, layerId = 'graph', lockBehaviourIds, canvas } = options;
   const { zoomIn, zoomOut } = useZoom(canvas);
   const { fitContent } = useFitContent(layerId, canvas);
@@ -42,7 +42,7 @@ export function useViewSection(options: UseViewSectionOptions = {}): ToolbarItem
     canvas,
   );
 
-  const items: ToolbarItem[] = [];
+  const items: ToolbarControl[] = [];
   if (showZoom) {
     items.push(
       { type: 'button', key: 'zoom-in', icon: ZoomIn, label: 'Zoom in', onClick: () => zoomIn() },

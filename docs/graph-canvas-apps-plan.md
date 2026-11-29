@@ -29,6 +29,18 @@ Rules:
 | R4 | Behaviour lives in the catalog, so every app can use all of it |
 | R5 | Code never goes in JSON: a custom panel, command, widget or icon is registered by name in code; the JSON names it |
 
+### 1.1 Names
+
+One noun per thing (the full rename table: the landing RFC, §4.1).
+
+| Noun | Is | Type |
+|---|---|---|
+| **item** | One clickable thing — a command, toggle, choice, link, panel opener, widget, divider, text or slot | `sym:ToolbarItemSpec` |
+| **toolbar** | A list of items placed in a region, saved with the view | `sym:ToolbarSpec` |
+| **region** | Where a toolbar or a section sits in the shell (§2.2) | a region name |
+| **panel** | A side card with content (Styling, Legend, Pinned) | `PanelSpec` (§3.2) |
+| **app** | The shell with its defaults; its commands are `app.*` (`app.mode`, `app.panel`) | `sym:GraphCanvasApp` |
+
 ---
 
 ## 2. The shell — `GraphCanvasApp`
@@ -55,6 +67,9 @@ apps use only `framed` or `floating`.
 | `bottom-left` · `bottom` · `bottom-right` | horizontal | Floating; `bottom` holds the presenter |
 | `left-section` · `right-section` · `bottom-section` | — | Docked, resizable sections (Framed panels, Designer's template list) |
 | `menus.canvas` · `menus.node` · `menus.edge` · `menus.selection` | vertical | Right-click menus |
+
+A toolbar names its `region`; `custom` layouts may also give exact insets. Content that is not
+JSON goes in a `slot` item — the shell has no ReactNode header or footer props.
 
 Every region takes:
 
@@ -97,7 +112,7 @@ canvas, owns the story presenter: the canvas follows each step's focus and camer
 
 ## 3. One item shape — toolbars, rails and menus
 
-Extends `sym:ControlItemSpec` (`file:packages/canvas-core/src/state/view/controlPanels.ts`).
+Extends `sym:ToolbarItemSpec` (`file:packages/canvas-core/src/state/view/toolbars.ts`).
 An item does **one** thing: run a command (a function), toggle a panel, or open a link.
 
 | Field | Is | Default |
@@ -129,6 +144,7 @@ An item does **one** thing: run a command (a function), toggle a panel, or open 
 | M3 | `hidden: true` removes an item without rewriting the list |
 | M4 | A plain string is the catalog item with its defaults: `"find"` ≡ `{ "key": "find" }` |
 | M5 | A host never copies a default list to change one item |
+| M6 | The catalog is one list of items keyed by name; a preset is a list of keys |
 
 ### 3.2 Panels
 
@@ -140,7 +156,9 @@ A panel is an item of type `panel` plus its body:
 | `options` | JSON handed to the panel (Styling's fields, Filter's operators) | `{}` |
 | `title` · `icon` · `count` · `badge` · `modes` · `when` · `density` | As §3 | catalog |
 
-`sym:BoardPanelSpec`'s `render` function becomes `component` + `options`.
+`sym:BoardPanelSpec` becomes `PanelSpec`; its `render` function becomes `component` + `options`.
+`app.panel` opens one panel at a time in either layout: `run({ value: id })` toggles it, its
+`value` is the open id.
 
 ### 3.3 The host's side
 

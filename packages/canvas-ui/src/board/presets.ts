@@ -2,7 +2,7 @@
  * The board's presets — its modes, rows, dock and config — as data.
  *
  * `GraphBoard` composes them; a host that builds its own board from the
- * pieces (`BoardModes`, `ControlPanel`, `BoardPanels`, …) reuses them so the
+ * pieces (`AppModes`, `Toolbar`, `BoardPanels`, …) reuses them so the
  * two read the same. Everything here is serialisable except the resolvers in
  * {@link boardConfig}, which are what a config may carry.
  *
@@ -14,8 +14,8 @@
  * | bottom-left | {@link BOARD_DOCK_ITEMS} under the minimap — zoom, fit, lock |
  */
 
-import type { CanvasConfig, ControlItemSpec } from '@invana/canvas';
-import type { BoardModeSpec } from '@invana/canvas-react';
+import type { CanvasConfig, ToolbarItemSpec } from '@invana/canvas';
+import type { AppModeSpec } from '@invana/canvas-react';
 import {
   DEFAULT_LAYOUT_PRESETS,
   type GraphEdge,
@@ -25,7 +25,7 @@ import {
 } from '@invana/graph';
 
 /** Explore · Edit · Annotate are work modes; Focus and Present are view modes. */
-export const BOARD_MODES: readonly BoardModeSpec[] = [
+export const BOARD_MODES: readonly AppModeSpec[] = [
   { id: 'explore', label: 'Explore', icon: 'compass', description: 'Look, ask and expand' },
   { id: 'edit', label: 'Edit', icon: 'pencil', description: 'Add, change and delete data' },
   { id: 'annotate', label: 'Annotate', icon: 'sticky-note', description: 'Annotate the data: records, values, paths' },
@@ -69,7 +69,7 @@ export const ANNOTATE_TOOL_KEYS = { a: 'annotate', h: 'highlight', g: 'group' } 
  * relationship, *Highlight* a node or a drag over several, *Group* a drag
  * around two or more. Every annotation is on data — there is no free shape.
  */
-export const ANNOTATE_TOOLS: readonly ControlItemSpec[] = (
+export const ANNOTATE_TOOLS: readonly ToolbarItemSpec[] = (
   [
     ['annotate', 'sticky-note', 'Annotate (A)'],
     ['highlight', 'highlight', 'Highlight (H)'],
@@ -86,7 +86,7 @@ export const ANNOTATE_TOOLS: readonly ControlItemSpec[] = (
 }));
 
 /** The row while working: the picker, then the mode's tools. */
-export const BOARD_ROW_ITEMS: readonly ControlItemSpec[] = [
+export const BOARD_ROW_ITEMS: readonly ToolbarItemSpec[] = [
   { type: 'widget', widget: 'board-mode' },
   { type: 'divider' },
   { type: 'widget', widget: 'pointer-tools' },
@@ -104,14 +104,14 @@ export const BOARD_ROW_ITEMS: readonly ControlItemSpec[] = [
 ];
 
 /** The row while viewing: the picker alone (Focus), or with the stepper (Present). */
-export const BOARD_VIEW_ROW_ITEMS: readonly ControlItemSpec[] = [
+export const BOARD_VIEW_ROW_ITEMS: readonly ToolbarItemSpec[] = [
   { type: 'widget', widget: 'board-mode' },
   { type: 'divider', modes: ['present'] },
   { type: 'widget', widget: 'playbook-stepper', modes: ['present'] },
 ];
 
 /** The view dock's bar, under the minimap. */
-export const BOARD_DOCK_ITEMS: readonly ControlItemSpec[] = [
+export const BOARD_DOCK_ITEMS: readonly ToolbarItemSpec[] = [
   { type: 'widget', widget: 'zoom-field' },
   { type: 'command', key: 'fit', command: 'camera.fit', icon: 'fit', label: 'Fit to screen (⇧1)' },
   {

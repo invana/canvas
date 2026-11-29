@@ -51,7 +51,7 @@ function OpenOn({ mode, view }: { mode: string; view: AnnotationsPanelView }) {
   const ctx = useAnnotations();
   useEffect(() => {
     const t = setTimeout(() => {
-      void canvas.commands.run('board.mode', { value: mode });
+      void canvas.commands.run('app.mode', { value: mode });
       ctx.openPanel(view);
     }, 50);
     return () => clearTimeout(t);

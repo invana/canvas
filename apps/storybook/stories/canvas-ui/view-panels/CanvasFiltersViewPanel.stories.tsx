@@ -27,7 +27,7 @@ import {
   GraphContextMenu,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   CanvasFiltersViewPanel,
   useSidePanels
 } from '@invana/canvas-ui';
@@ -96,7 +96,7 @@ export const CanvasFiltersViewPanelStory: Story = {
           // One shared toolbar — the panel toggle plus minimap / dev-overlay /
           // theme, all as items.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

@@ -37,7 +37,7 @@ type Story = StoryObj;
  *   look and a saved diagram are all JSON.
  * - **Tools are interaction modes.** Each drawing behaviour carries `modes`, so
  *   `tool.active` (the header toggles, the keys, Esc) turns exactly one on.
- * - **All chrome is saved control panels** (`config.controlPanels`): the tool
+ * - **All chrome is saved toolbars** (`config.toolbars`): the tool
  *   row and file actions in the header, zoom + minimap over the canvas.
  *
  * | Do | Tool / key |
@@ -240,9 +240,9 @@ const config = {
       ]
     }
   },
-  controlPanels: {
+  toolbars: {
     tools: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       placement: 'header-center',
       items: [
         { type: 'widget', key: 'pointer', widget: 'pointer-tools' },
@@ -276,7 +276,7 @@ const config = {
       ]
     },
     file: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       placement: 'header-right',
       items: [
         { type: 'toggle', key: 'grid', command: 'background.grid', icon: 'grid', label: 'Toggle grid' },
@@ -286,7 +286,7 @@ const config = {
       ]
     },
     view: {
-      kind: 'control-panel',
+      kind: 'toolbar',
       position: 'bottom-right',
       items: [
         { type: 'command', key: 'zoom-out', command: 'camera.zoomOut', icon: 'zoom-out', label: 'Zoom out' },
@@ -393,7 +393,7 @@ export const DiagramEditorStory: Story = {
         onReady={onReady}
         header={{ title: 'Diagram' }}
         footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
-        controlPanels={{
+        toolbars={{
           icons: {
             'fc-process': Square,
             'fc-decision': Diamond,

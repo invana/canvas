@@ -1,6 +1,6 @@
 import type { EasingName } from '../../lib/animation/easings';
 import type { CameraTransform, Rect } from '../../specs/geom';
-import type { ControlPanelSpec } from './controlPanels';
+import type { ToolbarSpec } from './toolbars';
 import type { CameraIntent } from '../log/types';
 
 /**
@@ -52,10 +52,10 @@ export interface CanvasView {
     /** Theme **config** (registry + active family + mode + accent). The *resolved* theme is derived. */
     theme: Record<string, unknown>;
     /**
-     * Floating control panels over the canvas, keyed by panel id. Pure JSON —
-     * items name commands / icons / widgets by string (see {@link ControlPanelSpec}).
+     * Floating toolbars over the canvas, keyed by panel id. Pure JSON —
+     * items name commands / icons / widgets by string (see {@link ToolbarSpec}).
      */
-    controlPanels: Record<string, ControlPanelSpec>;
+    toolbars: Record<string, ToolbarSpec>;
   };
   /** "The live view onto it" — mostly ephemeral / per-user (Awareness later). */
   interaction: {
@@ -209,7 +209,7 @@ export function defaultCanvasView(): CanvasView {
       layoutPreset: null,
       templates: [],
       theme: {},
-      controlPanels: {},
+      toolbars: {},
     },
     interaction: {
       selection: new Set<string>(),

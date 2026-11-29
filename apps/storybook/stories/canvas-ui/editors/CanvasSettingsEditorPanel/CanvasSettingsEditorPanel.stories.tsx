@@ -27,7 +27,7 @@ import {
   GraphNodeContextMenu,
   type GraphNodeMenuContext,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import type { GraphCanvas } from '@invana/graph';
@@ -142,7 +142,7 @@ export const CanvasSettingsEditorPanelStory: Story = {
           // One shared toolbar — the settings toggle plus minimap / dev-overlay /
           // theme, all as items.
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 ...dock.items,

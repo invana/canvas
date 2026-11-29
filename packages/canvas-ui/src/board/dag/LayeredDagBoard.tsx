@@ -45,7 +45,7 @@ import type { ClickSelectBehaviour as ClickSelect, GraphCanvas, GraphData, Graph
 import { MousePointer2, Settings, Spline } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GraphCanvasApp } from '../../apps';
-import { CanvasMessageBar, GraphStatusBar, ToolbarItems } from '../../components';
+import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
 import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
 import { GraphControlsToolbar } from '../../toolbars';
@@ -395,7 +395,7 @@ export function LayeredDagBoard({
                   />
                 ),
                 right: () => (
-                  <ToolbarItems
+                  <ToolbarControls
                     orientation="horizontal"
                     items={[
                       ...(levelKeys.length > 1
@@ -449,7 +449,7 @@ export function LayeredDagBoard({
         ) : null}
         {panel && connect ? (
           <div className="absolute left-2 top-2 rounded-sm border bg-card/90 p-0.5 backdrop-blur">
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

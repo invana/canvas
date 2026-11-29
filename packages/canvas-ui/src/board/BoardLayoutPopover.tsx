@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCanvas } from '@invana/canvas-react';
 import { FloatingPanel } from '@invana/ui';
 
-import { useLayoutPresetCards } from '../control-panels/chromeWidgets';
+import { useLayoutPresetCards } from '../toolbar/chromeWidgets';
 import { LayoutPresetsViewPanel } from '../view-panels/layout-presets';
 
 /**
  * Opens the Layout card at a point on the board: `run({ x, y })` in board px —
  * a menu's `ctx.screen`. Running it again, Esc, or a press outside closes it.
  */
-export const BOARD_LAYOUT_COMMAND = 'board.layoutPresets';
+export const APP_LAYOUT_COMMAND = 'app.layoutPresets';
 
 /** The card's width, px — what a point near the right edge is held back by. */
 const W = 340;
@@ -20,7 +20,7 @@ const EDGE = 12;
  * The Layout card where it was asked for — the preset cards and their options,
  * the same `layout.preset` binding as the toolbar's popover, on the kit's
  * `FloatingPanel` at the pointer. Mount it once inside the canvas tree; the
- * board menu's *Layout…* runs {@link BOARD_LAYOUT_COMMAND} with the pointer.
+ * board menu's *Layout…* runs {@link APP_LAYOUT_COMMAND} with the pointer.
  */
 export function BoardLayoutPopover() {
   const canvas = useCanvas();
@@ -32,7 +32,7 @@ export function BoardLayoutPopover() {
 
   useEffect(
     () =>
-      canvas.commands.register(BOARD_LAYOUT_COMMAND, {
+      canvas.commands.register(APP_LAYOUT_COMMAND, {
         label: 'Layout…',
         category: 'Layout',
         isActive: () => open.current !== null,

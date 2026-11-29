@@ -48,7 +48,7 @@ import type { RenderPreference } from '@invana/canvas-react';
 
 import { buildHeaderNav, type GraphCanvasAppHeaderOptions } from './GraphCanvasAppHeader';
 import { buildFooterNav, type GraphCanvasAppFooterOptions } from './GraphCanvasAppFooter';
-import { hasRailControlPanels, type ControlPanelsProps } from '../control-panels';
+import { hasRegionToolbars, type ToolbarsProps } from '../toolbar';
 import {
   GraphCanvasAppRoot,
   GraphCanvasAppSurface,
@@ -209,7 +209,7 @@ export interface GraphCanvasAppProps {
   /**
    * Force the footer rail on/off. The footer has no default content, so it shows
    * automatically when you pass a `footer` bag or the canvas saves a visible
-   * control panel with a `footer-*` placement; set `true` to render an empty
+   * toolbar with a `footer-*` placement; set `true` to render an empty
    * rail, or `false` to suppress it even then. Default: auto.
    */
   showFooter?: boolean;
@@ -263,15 +263,15 @@ export interface GraphCanvasAppProps {
    */
   children?: ReactNode;
   /**
-   * Extra icons / widgets the control panels may name (merged over the
-   * defaults). Declare panels as `<ControlPanel>` children or via
-   * `config.controlPanels`; the app draws them over the canvas.
+   * Extra icons / widgets the toolbars may name (merged over the
+   * defaults). Declare panels as `<Toolbar>` children or via
+   * `config.toolbars`; the app draws them over the canvas.
    */
-  controlPanels?: Pick<ControlPanelsProps, 'icons' | 'widgets'>;
+  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
 }
 
 /**
- * Whether the canvas saves a visible control panel placed in the footer rail —
+ * Whether the canvas saves a visible toolbar placed in the footer rail —
  * re-read on view-store writes; `false` until the engine is ready.
  */
 function useHasFooterPanels(canvas: GraphCanvas | null): boolean {
@@ -280,7 +280,7 @@ function useHasFooterPanels(canvas: GraphCanvas | null): boolean {
     [canvas],
   );
   const read = useCallback(
-    () => (canvas ? hasRailControlPanels(canvas.store.view.getState().definition.controlPanels, 'footer') : false),
+    () => (canvas ? hasRegionToolbars(canvas.store.view.getState().definition.toolbars, 'footer') : false),
     [canvas],
   );
   return useSyncExternalStore(subscribe, read, read);
@@ -372,7 +372,7 @@ export function GraphCanvasApp({
   bottom,
   bottomSpan = 'main-right',
   wrap,
-  controlPanels,
+  toolbars,
   children,
 }: GraphCanvasAppProps) {
   return (
@@ -386,7 +386,7 @@ export function GraphCanvasApp({
       telemetry={telemetry}
       preference={preference}
       debug={debug}
-      controlPanels={controlPanels}
+      toolbars={toolbars}
       width={width}
       height={height}
       style={style}

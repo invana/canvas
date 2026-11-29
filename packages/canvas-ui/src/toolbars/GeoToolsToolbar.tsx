@@ -3,8 +3,8 @@ import type { Canvas } from '@invana/canvas';
 import { useResolvedCanvas } from '@invana/canvas-react';
 import { Download, Hexagon, MapPin, Ruler, Spline, SquareDashed } from 'lucide-react';
 
-import { ToolbarItems } from '../components';
-import type { ToolbarIcon, ToolbarItem } from '../components';
+import { ToolbarControls } from '../components';
+import type { ToolbarIcon, ToolbarControl } from '../components';
 
 export interface GeoToolsToolbarProps {
   /** Id of the `DrawGeoFeatureBehaviour`. Default `'draw'`. */
@@ -88,7 +88,7 @@ export function GeoToolsToolbar({
     } as never);
   };
 
-  const toggle = (id: string, tool: string, label: string, icon: ToolbarIcon): ToolbarItem => ({
+  const toggle = (id: string, tool: string, label: string, icon: ToolbarIcon): ToolbarControl => ({
     type: 'toggle',
     key: `${id}-${tool}`,
     icon,
@@ -98,7 +98,7 @@ export function GeoToolsToolbar({
     onToggle: () => pick(id, tool),
   });
 
-  const items: ToolbarItem[] = [
+  const items: ToolbarControl[] = [
     toggle(drawId, 'polygon', 'Draw polygon', Hexagon),
     toggle(drawId, 'line', 'Draw line', Spline),
     toggle(drawId, 'circle', 'Draw circle (centre, then radius)', MapPin),
@@ -127,5 +127,5 @@ export function GeoToolsToolbar({
     });
   }
 
-  return <ToolbarItems items={items} orientation={orientation} className={className} />;
+  return <ToolbarControls items={items} orientation={orientation} className={className} />;
 }

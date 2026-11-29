@@ -25,7 +25,7 @@ export interface CommandState {
 
 /**
  * Live {@link CommandState} for each ref, plus a `run` dispatcher — what a
- * control-panel renderer needs to draw command buttons and toggles.
+ * toolbar renderer needs to draw command buttons and toggles.
  *
  * Re-evaluates on view-store changes and on `commands.subscribe` — command
  * (un)registration and `invalidate()`, which the engine fires for everything

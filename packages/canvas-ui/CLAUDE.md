@@ -19,8 +19,8 @@
 
 ```
 src/
-├─ components/   dumb building blocks — Panel, ToolbarItems, Tooltipped, ControlButton, OptionPicker…
-├─ control-panels/  `<ControlPanels>` — UI projection of `definition.controlPanels` + default icon/widget registries (panels are declared with canvas-react's headless `<ControlPanel>`)
+├─ components/   dumb building blocks — Panel, ToolbarControls, Tooltipped, ControlButton, OptionPicker…
+├─ toolbar/   `<Toolbars>` — UI projection of `definition.toolbars` + default icon/widget registries (panels are declared with canvas-react's headless `<Toolbar>`)
 ├─ toolbars/     assembled *Toolbar (CanvasControlsToolbar, GraphToolbar…)
 ├─ menus/        context menus (GraphNodeContextMenu…)
 ├─ editors/      per-instance schema state-editors — ONE folder per editable engine surface
@@ -37,9 +37,9 @@ src/
 │        └─ index.ts
 ├─ editor-panels/ high-level / non-1:1 editors (NOT one-per-instance): the whole-canvas
 │                 store-connected settings editor (canvas-settings → CanvasSettingsEditorPanel,
-│                 which also hosts the control-panel editor as its last section)
-│                 + the control-panel editor (control-panels → ControlPanelsEditorPanel form +
-│                 ControlPanelsEditor connected wrapper; edits definition.controlPanels)
+│                 which also hosts the toolbar editor as its last section)
+│                 + the toolbar editor (toolbars → ToolbarsEditorPanel form +
+│                 ToolbarsEditor connected wrapper; edits definition.toolbars)
 │                 + graph-domain template editors that edit template JSON, not one engine
 │                 instance (node-style{,/simple,/composite}, node-style-overview,
 │                 node-styling, node-structure, schema, hover-preview-card)
@@ -56,7 +56,7 @@ One barrel (`index.ts`), sectioned. The folder split is internal organisation; c
 
 **Naming standard — `view-panels/` surfaces carry the `*ViewPanel` suffix.** Every presentational / store-connected view in `view-panels/` is a `*ViewPanel` (`SchemaViewPanel`, `LayersViewPanel`, `CanvasFiltersViewPanel`), one folder per surface, with matching `*ViewPanelProps`. It's the counterpart to the `*Toolbar` / `*EditorPanel` suffixes — a stable, greppable name for "a dockable content surface". (`preview-cards.tsx` is the exception: `NodePreviewCard` / `EdgePreviewCard` are render-prop *content*, not dockable panels.)
 
-**Toolbars are content; ControlPanels float.** A `*Toolbar` renders its controls and nothing else — no `position`, no `bare`, no `Panel` wrapper — so it drops into a header / footer slot or a side region. To put controls *over the canvas*, declare a `<ControlPanel>` (canvas-react): `items` for serialisable specs (the `*_CONTROL_ITEMS` presets in `control-panels/presets.ts`, saved with the canvas: camera — `ZOOM` / `ZOOM_LEVEL` / `PAN` / `PAN_PAD` / `INPUT` / `NAVIGATION` / `VIEW`; app modes — `CANVAS` / `EXPLORER` / `MODELLER` / `GRAPH`; building blocks — `HISTORY` / `EDIT` / `SELECT_MODE` / `EDGE_TYPE` / `LAYOUT` / `GRID` / `THEME`) or a toolbar as `children` (drawn, not saved). `<ControlPanels>` draws them; `GraphCanvasApp` mounts it. **One renderer:** a toolbar is control specs + its props — it builds `ControlItemSpec`s (`toolbars/controlSpecs.ts`) and draws them with `useControlItems`, the same spec → `ToolbarItem` mapping `<ControlPanels>` uses, so a toolbar and a panel can't drift. `<ControlItems items={…}>` draws specs in place (header slots, rails) without saving them. A toolbar feature with no serialisable command (factory layouts) builds its `ToolbarItem`s straight from the hook (`useLayout`) — toolbars aren't saved, so they don't need a command (don't register private commands just to reach the spec renderer; `packages/canvas-react/CLAUDE.md` "Hooks vs commands"); everything else goes through public commands. `Panel` stays the internal positioner for docks and banners (`RendererCapabilityBanner`), never for a toolbar. See `docs/rfcs/feat/2026-09-27-two-ways-to-float-a-toolbar.md`.
+**Toolbars are content; Toolbars float.** A `*Toolbar` renders its controls and nothing else — no `position`, no `bare`, no `Panel` wrapper — so it drops into a header / footer slot or a side region. To put controls *over the canvas*, declare a `<Toolbar>` (canvas-react): `items` for serialisable specs (the `*_TOOLBAR_ITEMS` presets in `toolbar/presets.ts`, saved with the canvas: camera — `ZOOM` / `ZOOM_LEVEL` / `PAN` / `PAN_PAD` / `INPUT` / `NAVIGATION` / `VIEW`; app modes — `CANVAS` / `EXPLORER` / `MODELLER` / `GRAPH`; building blocks — `HISTORY` / `EDIT` / `SELECT_MODE` / `EDGE_TYPE` / `LAYOUT` / `GRID` / `THEME`) or a toolbar as `children` (drawn, not saved). `<Toolbars>` draws them; `GraphCanvasApp` mounts it. **One renderer:** a toolbar is control specs + its props — it builds `ToolbarItemSpec`s (`toolbars/controlSpecs.ts`) and draws them with `useToolbarItems`, the same spec → `ToolbarControl` mapping `<Toolbars>` uses, so a toolbar and a panel can't drift. `<ToolbarItems items={…}>` draws specs in place (header slots, rails) without saving them. A toolbar feature with no serialisable command (factory layouts) builds its `ToolbarControl`s straight from the hook (`useLayout`) — toolbars aren't saved, so they don't need a command (don't register private commands just to reach the spec renderer; `packages/canvas-react/CLAUDE.md` "Hooks vs commands"); everything else goes through public commands. `Panel` stays the internal positioner for docks and banners (`RendererCapabilityBanner`), never for a toolbar. See `docs/rfcs/feat/2026-09-27-two-ways-to-float-a-toolbar.md`.
 
 **One element panel.** `sym:ElementViewPanel` (`view-panels/element/`) is the drawn element the user *clicked* (`ClickInspectBehaviour`, never the selection — `SelectionViewPanel` lists that): read-only, and with `editable` its *Edit* (or `editElement`) swaps in `sym:ElementEditorPanel` (`components/`), the generated form, committing through `useEntityEditor`. View and editor share one target and one panel, so a host never wires the switch, the new-element flow or Cancel-removes itself. See `docs/rfcs/feat/2026-10-20-the-board-shows-every-tool-at-once.md` F23.
 
@@ -64,7 +64,7 @@ One barrel (`index.ts`), sectioned. The folder split is internal organisation; c
 
 ## Two component flavours: dumb vs connected
 
-- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarItems`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
+- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarControls`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
 - **Connected components** (`toolbars/`, `menus/`, `apps/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
 
 ## Self-wiring: zero-config via context (and multiple canvases on one page)

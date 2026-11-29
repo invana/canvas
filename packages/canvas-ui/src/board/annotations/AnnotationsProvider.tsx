@@ -13,11 +13,11 @@
  */
 
 import type { Canvas } from '@invana/canvas';
-import { useBoardMode, useGraphCanvas } from '@invana/canvas-react';
+import { useAppMode, useGraphCanvas } from '@invana/canvas-react';
 import { type ClickInspectBehaviour, type GraphLayer, isAnnotationElement } from '@invana/graph';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { BOARD_PANEL_COMMAND } from '../BoardPanels';
+import { APP_PANEL_COMMAND } from '../BoardPanels';
 import { BOARD_IDS } from '../presets';
 import { annotationIdOf } from './AnnotationsProjection';
 import {
@@ -110,7 +110,7 @@ export function AnnotationsProvider({
   children,
 }: AnnotationsProviderProps) {
   const canvas = useGraphCanvas();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
 
   const [ownList, setOwnList] = useState<BoardAnnotation[]>([]);
   const raw = annotationsProp ?? ownList;
@@ -151,7 +151,7 @@ export function AnnotationsProvider({
   const openPanel = useCallback(
     (next: AnnotationsPanelView) => {
       setPanel(next);
-      if (canvas.commands.value(BOARD_PANEL_COMMAND) !== 'annotations') void canvas.commands.run(BOARD_PANEL_COMMAND, { value: 'annotations' });
+      if (canvas.commands.value(APP_PANEL_COMMAND) !== 'annotations') void canvas.commands.run(APP_PANEL_COMMAND, { value: 'annotations' });
     },
     [canvas],
   );

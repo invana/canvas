@@ -38,15 +38,15 @@ import type { Canvas, CanvasConfig, PlaybookSpec } from '@invana/canvas';
 import { deepMerge } from '@invana/canvas';
 import {
   BackgroundLayer,
-  type BoardModeSpec,
-  BoardModes,
+  type AppModeSpec,
+  AppModes,
   BoardToolKeys,
   BrushSelectBehaviour,
   CanvasThemeSync,
   ClickInspectBehaviour,
   ClickSelectBehaviour,
   ClickViewBehaviour,
-  ControlPanel,
+  Toolbar,
   CreateNodeBehaviour,
   D3ForceLayout,
   DragNodeBehaviour,
@@ -67,7 +67,7 @@ import {
   ThemeBehaviour,
   UnsavedChangesBehaviour,
   UnsavedGhostLayer,
-  useBoardMode,
+  useAppMode,
   useCanvasEvent,
   useCommandStates,
   useGraphCanvas,
@@ -91,7 +91,7 @@ import {
   UNKNOWN_TYPE,
 } from '@invana/graph';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type ControlWidget, ControlPanels } from '../control-panels';
+import { type ToolbarWidget, Toolbars } from '../toolbar';
 import { BoardContextMenus } from '../menus/BoardContextMenus';
 import { PlaybookPresenter } from '../view-panels/playbook';
 import { typeColor } from '../view-panels/schema';
@@ -163,7 +163,7 @@ export interface GraphBoardProps {
   /** Hover lights a node's neighbours (`1`) or the node alone (`0`). Default `1`. */
   hoverDegree?: 0 | 1;
   /** The board's modes. Default {@link BOARD_MODES}. */
-  modes?: readonly BoardModeSpec[];
+  modes?: readonly AppModeSpec[];
   /** The host's own right-click entries, per target. */
   menus?: BoardMenuExtras;
   /** Props for the default rail panels. */
@@ -310,7 +310,7 @@ export function GraphBoard({
   const whyNot = annotationActor?.whyNot;
   const boardModes = useMemo(
     () =>
-      (modes as BoardModeSpec[]).map((m) =>
+      (modes as AppModeSpec[]).map((m) =>
         m.id === 'annotate' && !canAnnotate
           ? { ...m, disabled: true, description: whyNot ?? 'You can view annotations — ask an admin to annotate' }
           : m,
@@ -321,7 +321,7 @@ export function GraphBoard({
     const defaults = defaultBoardPanels({ ...panelOptions, styling, onStylingChange: setStyling });
     return panels ? panels(defaults) : defaults;
   }, [panelOptions, styling, setStyling, panels]);
-  const widgets = useMemo<Record<string, ControlWidget>>(
+  const widgets = useMemo<Record<string, ToolbarWidget>>(
     () => ({
       presenter: ({ canvas: c }) => (
         <PlaybookPresenter
@@ -392,7 +392,7 @@ export function GraphBoard({
       <ClickViewBehaviour id="click-view" targetLayerId={BOARD_IDS.graph} />
       <TextResolutionLODBehaviour id="label-lod" targetLayerId={BOARD_IDS.graph} />
 
-      <BoardModes modes={boardModes} escapeTo="explore" />
+      <AppModes modes={boardModes} escapeTo="explore" />
       <BoardToolKeys />
       <ClickInspectBehaviour id={BOARD_IDS.clickInspect} targetLayerId={BOARD_IDS.graph} />
       <EditTools />
@@ -412,7 +412,7 @@ export function GraphBoard({
         margin={{ x: BOARD_EDGE, y: BOARD_EDGE + BOARD_DOCK.barHeight }}
       />
 
-      <ControlPanel
+      <Toolbar
         id="row"
         position="top-left"
         offset={BOARD_EDGE}
@@ -420,7 +420,7 @@ export function GraphBoard({
         modes={[...WORK_MODES]}
         items={[...BOARD_ROW_ITEMS]}
       />
-      <ControlPanel
+      <Toolbar
         id="row-view"
         position="top-left"
         offset={BOARD_EDGE}
@@ -429,7 +429,7 @@ export function GraphBoard({
         fade="idle"
         items={[...BOARD_VIEW_ROW_ITEMS]}
       />
-      <ControlPanel
+      <Toolbar
         id="dock"
         position="bottom-left"
         offset={BOARD_EDGE}
@@ -438,7 +438,7 @@ export function GraphBoard({
         modes={[...WORK_MODES]}
         items={[...BOARD_DOCK_ITEMS]}
       />
-      <ControlPanel
+      <Toolbar
         id="presenter"
         position="bottom"
         offset={BOARD_EDGE}
@@ -467,7 +467,7 @@ export function GraphBoard({
       {onViewTargetChange && <ViewTarget onChange={onViewTargetChange} />}
 
       {children}
-      <ControlPanels widgets={widgets} />
+      <Toolbars widgets={widgets} />
       {/* Last child: publishes the engine once everything registered. */}
       <BoardReady onReady={ready} />
       </AnnotationsProvider>
@@ -527,7 +527,7 @@ function BoardPolicies({
   playbook,
 }: GraphBoardPolicies & Pick<GraphBoardProps, 'onExpand' | 'playbook'>) {
   const canvas = useGraphCanvas();
-  const mode = useBoardMode(canvas);
+  const mode = useAppMode(canvas);
   useUnsavedGuard({ enabled: unsavedGuard }, canvas);
 
   const expandRef = useRef(onExpand);

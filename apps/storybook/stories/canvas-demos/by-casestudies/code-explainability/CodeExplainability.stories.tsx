@@ -64,7 +64,7 @@ import {
   GraphCanvasApp,
   GraphControlsToolbar,
   GraphStatusBar,
-  ToolbarItems,
+  ToolbarControls,
   useSidePanels
 } from '@invana/canvas-ui';
 import { canvasDataflow } from '@invana/graph-datasets';
@@ -668,7 +668,7 @@ export const CodeExplainabilityStory: Story = {
           // through the front door. ELK's own options live in Settings.
           center: <GraphControlsToolbar sections={{ layout: false }} />,
           right: (ctx) => (
-            <ToolbarItems
+            <ToolbarControls
               orientation="horizontal"
               items={[
                 {

@@ -1,7 +1,7 @@
 /**
  * **Board panels — the rail and its one floating panel.** `<BoardPanels>` draws
- * a vertical rail top-right (a saved `<ControlPanel id="board-rail">` of
- * `board.panel` toggles) and floats the open panel just left of it on the kit's
+ * a vertical rail top-right (a saved `<Toolbar id="board-rail">` of
+ * `app.panel` toggles) and floats the open panel just left of it on the kit's
  * `FloatingPanel` — title · count · its own actions · ✕. One panel at a time:
  * opening another replaces it, its icon or ✕ closes it.
  *
@@ -21,15 +21,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { BoardModes, ClickInspectBehaviour, ControlPanel, NodeCentralityBehaviour, type BoardModeSpec } from '@invana/canvas-react';
+import { AppModes, ClickInspectBehaviour, Toolbar, NodeCentralityBehaviour, type AppModeSpec } from '@invana/canvas-react';
 import {
   BoardPanels,
   CommandPalette,
-  ControlItems,
+  ToolbarItems,
   ElementViewPanel,
   ExportViewPanel,
   GraphCanvasApp,
-  HISTORY_CONTROL_ITEMS,
+  HISTORY_TOOLBAR_ITEMS,
   HistoryViewPanel,
   LegendViewPanel,
   StylingViewPanel,
@@ -42,7 +42,7 @@ const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/BoardPanels' };
 export default meta;
 type Story = StoryObj;
 
-const MODES: BoardModeSpec[] = [
+const MODES: AppModeSpec[] = [
   { id: 'explore', label: 'Explore', icon: 'compass', description: 'Look, ask and expand' },
   { id: 'edit', label: 'Edit', icon: 'pencil', description: 'Add, change and delete data' }
 ];
@@ -63,7 +63,7 @@ export const BoardPanelsStory: Story = {
           title: 'Styling',
           icon: 'palette',
           actions: (
-            <ControlItems
+            <ToolbarItems
               items={[{ type: 'toggle', command: 'behaviour.toggle', args: { id: 'size-by-connections' }, icon: 'size-by-connections', label: 'Size by connections' }]}
             />
           ),
@@ -73,7 +73,7 @@ export const BoardPanelsStory: Story = {
           id: 'history',
           title: 'Canvas history',
           icon: 'history',
-          actions: <ControlItems items={HISTORY_CONTROL_ITEMS} />,
+          actions: <ToolbarItems items={HISTORY_TOOLBAR_ITEMS} />,
           render: (c) => <HistoryViewPanel canvas={c} showUndoRedo={false} />
         },
         {
@@ -90,11 +90,11 @@ export const BoardPanelsStory: Story = {
 
     return (
       <GraphCanvasApp data={data} config={CONFIG} header={{ title: 'BoardPanels' }}>
-        <BoardModes modes={MODES} />
+        <AppModes modes={MODES} />
         <NodeCentralityBehaviour id="size-by-connections" enabled={false} />
         {/* What the Element panel reads: the clicked element. */}
         <ClickInspectBehaviour id="click-inspect" targetLayerId="graph" />
-        <ControlPanel id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
+        <Toolbar id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
         <BoardPanels panels={panels} defaultOpen="legend" offset={12} />
         <CommandPalette />
       </GraphCanvasApp>

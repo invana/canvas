@@ -3,7 +3,7 @@ import { useContext, useState } from 'react';
 import type { Canvas } from '@invana/canvas';
 import { CanvasContext, MiniMapLayer, type MiniMapLayerProps } from '@invana/canvas-react';
 
-import { ToolbarItems } from '../components';
+import { ToolbarControls } from '../components';
 
 export interface MiniMapToggleButtonProps extends MiniMapLayerProps {
   /** Start with the minimap shown. Default `true`. */
@@ -40,7 +40,7 @@ export function MiniMapToggleButton({
   const resolved = canvas ?? contextCanvas;
   return (
     <>
-      <ToolbarItems
+      <ToolbarControls
         orientation="horizontal"
         // One button, placed inside whatever row holds it.
         bare

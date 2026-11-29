@@ -12,8 +12,8 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ControlPanel } from '@invana/canvas-react';
-import { CanvasMessageBar, GraphCanvasApp, GraphStatusBar, ZOOM_CONTROL_ITEMS } from '@invana/canvas-ui';
+import { Toolbar } from '@invana/canvas-react';
+import { CanvasMessageBar, GraphCanvasApp, GraphStatusBar, ZOOM_TOOLBAR_ITEMS } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 
 const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/EmbeddedWidget' };
@@ -61,12 +61,12 @@ export const EmbeddedWidgetStory: Story = {
           {/* Floating view controls (React Flow's <Controls>): the zoom preset
               plus fit, pinned bottom-left. Declared as data, so they are saved
               with the canvas; the app draws them. */}
-          <ControlPanel
+          <Toolbar
             id="controls"
             position="bottom-left"
             orientation="vertical"
             items={[
-              ...ZOOM_CONTROL_ITEMS,
+              ...ZOOM_TOOLBAR_ITEMS,
               { type: 'divider' },
               { type: 'command', command: 'camera.fit', icon: 'maximize', label: 'Fit to content' }
             ]}

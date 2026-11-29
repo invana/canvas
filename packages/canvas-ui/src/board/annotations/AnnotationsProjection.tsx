@@ -21,7 +21,7 @@
  */
 
 import { readCssColor } from '@invana/graph';
-import { useBoardMode, useGraphCanvas } from '@invana/canvas-react';
+import { useAppMode, useGraphCanvas } from '@invana/canvas-react';
 import {
   ANNOTATION_CARD_HEIGHT,
   ANNOTATION_CARD_WIDTH,
@@ -113,7 +113,7 @@ function ringStyles(): { node: Record<string, NodeStyle>; edge: Record<string, E
 export function AnnotationsProjection() {
   const canvas = useGraphCanvas();
   const ctx = useAnnotations();
-  const mode = useBoardMode(canvas) ?? 'explore';
+  const mode = useAppMode(canvas) ?? 'explore';
   const [themeStamp, setThemeStamp] = useState(0);
   // Per layer instance: a StrictMode remount, or a board re-created, gets a new layer.
   const installed = useRef(new WeakSet<GraphLayer>());

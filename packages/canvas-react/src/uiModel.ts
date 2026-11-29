@@ -3,14 +3,14 @@
 // `useViewSection`, `useEditorSection`, `useLayoutsSection`,
 // `useStyleEditorSection`) PRODUCE.
 //
-// The `@invana/canvas-ui` renderer (`ToolbarItems`) and building blocks own the
-// **public** copies of these types (`components/ToolbarItem.ts` /
+// The `@invana/canvas-ui` renderer (`ToolbarControls`) and building blocks own the
+// **public** copies of these types (`components/ToolbarControl.ts` /
 // `components/types.ts` / `components/ElementEditorPanel.tsx`). These are pure,
 // structurally-identical mirrors kept here so the headless hooks can type their
 // return values **without importing `@invana/canvas-ui`** (which would create a
 // dependency cycle — the dependency runs canvas-ui → canvas-react, never back).
-// Structural typing bridges the two: a hook's `ToolbarItem[]` is assignable to
-// the canvas-ui renderer's `ToolbarItem[]` because the shapes match. Keep these
+// Structural typing bridges the two: a hook's `ToolbarControl[]` is assignable to
+// the canvas-ui renderer's `ToolbarControl[]` because the shapes match. Keep these
 // in sync with the canvas-ui definitions.
 import type { ComponentType, ReactNode } from 'react';
 
@@ -23,14 +23,14 @@ export type ToolbarIcon = ComponentType<{ size?: number | string; className?: st
 /** Side a tooltip is placed on. Mirror of the canvas-ui `TooltipSide`. */
 export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
-/** Fields shared by every {@link ToolbarItem} variant. */
-interface ToolbarItemBase {
+/** Fields shared by every {@link ToolbarControl} variant. */
+interface ToolbarControlBase {
   /** Stable React key for the rendered control. */
   key?: string;
 }
 
 /** A plain action button. */
-export interface ToolbarButtonItem extends ToolbarItemBase {
+export interface ToolbarButtonControl extends ToolbarControlBase {
   type: 'button';
   icon: ToolbarIcon;
   iconClass?: string;
@@ -42,7 +42,7 @@ export interface ToolbarButtonItem extends ToolbarItemBase {
 }
 
 /** A two-state toggle (lock view, grid, theme, modeller tool, …). */
-export interface ToolbarToggleItem extends ToolbarItemBase {
+export interface ToolbarToggleControl extends ToolbarControlBase {
   type: 'toggle';
   icon: ToolbarIcon;
   activeIcon?: ToolbarIcon;
@@ -56,7 +56,7 @@ export interface ToolbarToggleItem extends ToolbarItemBase {
 }
 
 /** A single-select dropdown (layout / select-mode / edge-type / shape / zoom). */
-export interface ToolbarSelectItem extends ToolbarItemBase {
+export interface ToolbarSelectControl extends ToolbarControlBase {
   type: 'select';
   label: string;
   value: string;
@@ -74,23 +74,23 @@ export interface ToolbarSelectItem extends ToolbarItemBase {
 }
 
 /** A visual group separator. */
-export interface ToolbarDividerItem extends ToolbarItemBase {
+export interface ToolbarDividerControl extends ToolbarControlBase {
   type: 'divider';
 }
 
 /** An escape hatch for arbitrary inline content. */
-export interface ToolbarCustomItem extends ToolbarItemBase {
+export interface ToolbarCustomControl extends ToolbarControlBase {
   type: 'custom';
   render: () => ReactNode;
 }
 
 /** A single declarative toolbar control. */
-export type ToolbarItem =
-  | ToolbarButtonItem
-  | ToolbarToggleItem
-  | ToolbarSelectItem
-  | ToolbarDividerItem
-  | ToolbarCustomItem;
+export type ToolbarControl =
+  | ToolbarButtonControl
+  | ToolbarToggleControl
+  | ToolbarSelectControl
+  | ToolbarDividerControl
+  | ToolbarCustomControl;
 
 /**
  * The values a properties editor edits: a label + a flat string→string data map.

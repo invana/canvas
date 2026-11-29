@@ -1,6 +1,6 @@
 /**
  * The graph commands `GraphCanvas` registers — the pick-one controls a saved
- * control panel binds to. `select.mode` reads and switches the selection
+ * toolbar binds to. `select.mode` reads and switches the selection
  * behaviours; `graph.edgeType` reads and patches the layer's edge defaults.
  *
  * Headless: `Canvas.initWithRenderer` with the shipped `HeadlessRenderer`.

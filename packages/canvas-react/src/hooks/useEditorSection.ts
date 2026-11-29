@@ -1,7 +1,7 @@
 import type { Canvas } from '@invana/canvas';
 import { ClipboardPaste, Copy, Eraser, Scissors } from 'lucide-react';
 
-import type { ToolbarItem } from '../uiModel';
+import type { ToolbarControl } from '../uiModel';
 import { useClipboard } from './useClipboard';
 import { useClearGraph } from './useClearGraph';
 
@@ -24,7 +24,7 @@ export interface UseEditorSectionOptions {
 }
 
 /**
- * **Editor** toolbar section — cut / copy / paste / erase {@link ToolbarItem}s
+ * **Editor** toolbar section — cut / copy / paste / erase {@link ToolbarControl}s
  * built off {@link useClipboard} + {@link useClearGraph}. Cut/copy disable
  * without a selection, paste until something is copied. Erase is selection-aware
  * — it deletes the selection (with a "Selection" label) when something is
@@ -34,12 +34,12 @@ export interface UseEditorSectionOptions {
  * — e.g. `items: ['erase']` for an erase-only bar with no clipboard controls.
  *
  * @deprecated A second way to draw toolbar controls beside the control specs
- * `useControlItems` (in `@invana/canvas-ui`) renders. Use the `clipboard.*` / `graph.erase` / `graph.clear` control specs (`EDIT_CONTROL_ITEMS`), or
+ * `useToolbarItems` (in `@invana/canvas-ui`) renders. Use the `clipboard.*` / `graph.erase` / `graph.clear` control specs (`EDIT_TOOLBAR_ITEMS`), or
  *   {@link useClipboard} / {@link useClearGraph} for bespoke UI.
  * Kept for compatibility; removal waits for the next breaking release
  * (`rfc:feat-2026-09-28-hooks-and-commands-duplicate-the-same-logic` X1).
  */
-export function useEditorSection(options: UseEditorSectionOptions = {}): ToolbarItem[] {
+export function useEditorSection(options: UseEditorSectionOptions = {}): ToolbarControl[] {
   const { clickSelectId, layerId = 'graph', canvas, items } = options;
   const { cut, copy, paste, remove, canPaste, hasSelection } = useClipboard(
     clickSelectId ? { clickSelectId } : {},
@@ -47,7 +47,7 @@ export function useEditorSection(options: UseEditorSectionOptions = {}): Toolbar
   );
   const { clear } = useClearGraph(layerId, canvas);
 
-  const all: Record<EditorItemKey, ToolbarItem> = {
+  const all: Record<EditorItemKey, ToolbarControl> = {
     cut: { type: 'button', key: 'cut', icon: Scissors, label: 'Cut', onClick: cut, disabled: !hasSelection },
     copy: { type: 'button', key: 'copy', icon: Copy, label: 'Copy', onClick: copy, disabled: !hasSelection },
     paste: { type: 'button', key: 'paste', icon: ClipboardPaste, label: 'Paste', onClick: paste, disabled: !canPaste },

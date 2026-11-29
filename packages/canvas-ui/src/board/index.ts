@@ -1,10 +1,10 @@
-export { BoardModePicker } from './BoardModePicker';
-export type { BoardModePickerProps } from './BoardModePicker';
+export { AppModePicker } from './AppModePicker';
+export type { AppModePickerProps } from './AppModePicker';
 export { PointerTools, HAND_TOOL, POINTER_SELECT_OPTIONS } from './PointerTools';
 export type { PointerToolsProps, PointerSelectOption } from './PointerTools';
-export { BoardPanels, BOARD_PANEL_COMMAND } from './BoardPanels';
+export { BoardPanels, APP_PANEL_COMMAND } from './BoardPanels';
 export type { BoardPanelsProps, BoardPanelSpec } from './BoardPanels';
-export { BoardLayoutPopover, BOARD_LAYOUT_COMMAND } from './BoardLayoutPopover';
+export { BoardLayoutPopover, APP_LAYOUT_COMMAND } from './BoardLayoutPopover';
 export { ZoomField } from './ZoomField';
 export type { ZoomFieldProps } from './ZoomField';
 export { GraphBoard } from './GraphBoard';

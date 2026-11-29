@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 
-import { ToolbarItems } from '../components';
+import { ToolbarControls } from '../components';
 import type { GraphCanvasAppControlContext } from '../apps/GraphCanvasAppRoot';
 
 export interface ThemeToggleProps {
@@ -10,7 +10,7 @@ export interface ThemeToggleProps {
 
 /**
  * Light/dark toggle for `<GraphCanvasApp>`, built from its control context — a
- * sun/moon `<ToolbarItems>` button. Drop it in a `header.right` slot:
+ * sun/moon `<ToolbarControls>` button. Drop it in a `header.right` slot:
  *
  * ```tsx
  * header={{ right: (ctx) => <ThemeToggle ctx={ctx} /> }}
@@ -18,7 +18,7 @@ export interface ThemeToggleProps {
  */
 export function ThemeToggle({ ctx }: ThemeToggleProps) {
   return (
-    <ToolbarItems
+    <ToolbarControls
       orientation="horizontal"
       items={[
         {

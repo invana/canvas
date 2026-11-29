@@ -24,7 +24,7 @@ export const GraphBoardLayoutSwitcherFocusStory: Story = {
     const data = useMemo(valjeanScenes, []);
     // The mode command registers with the board's chrome; switch once it has.
     const onReady = useCallback((canvas: GraphCanvas | null) => {
-      if (canvas) setTimeout(() => void canvas.commands.run('board.mode', { value: 'focus' }), 50);
+      if (canvas) setTimeout(() => void canvas.commands.run('app.mode', { value: 'focus' }), 50);
     }, []);
     return (
       <div className="h-screen">

@@ -54,7 +54,7 @@ import { LassoSelectBehaviour } from '@invana/canvas-react';
 import { EntranceBehaviour } from '@invana/canvas-react';
 import { ColorByBehaviour } from '@invana/canvas-react';
 import { ThemeBehaviour } from '@invana/canvas-react';
-import { ControlPanels, type ControlPanelsProps } from '../control-panels';
+import { Toolbars, type ToolbarsProps } from '../toolbar';
 
 // ─── Cross-cutting types ──────────────────────────────────────────────────────
 
@@ -254,7 +254,7 @@ function GraphCanvasAppMain({
   onReady,
   telemetry,
   preference,
-  controlPanels,
+  toolbars,
   children,
 }: {
   data: GraphData;
@@ -266,7 +266,7 @@ function GraphCanvasAppMain({
   onReady: (canvas: GraphCanvas | null) => void;
   telemetry?: CanvasTelemetryConfig;
   preference?: RenderPreference;
-  controlPanels?: Pick<ControlPanelsProps, 'icons' | 'widgets'>;
+  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
   children?: ReactNode;
 }) {
   return (
@@ -335,10 +335,10 @@ function GraphCanvasAppMain({
           in here, like any other layer. */}
       {children}
 
-      {/* Draws every `definition.controlPanels` spec (from <ControlPanel>
+      {/* Draws every `definition.toolbars` spec (from <Toolbar>
           children, config, an import, …) over the canvas host. Nothing
           renders while there are none. */}
-      <ControlPanels {...controlPanels} />
+      <Toolbars {...toolbars} />
 
       {/* Last child: publishes the live engine to the lifted context. */}
       <CanvasReady onReady={onReady} />
@@ -358,7 +358,7 @@ interface SurfaceValue {
   onReady: (canvas: GraphCanvas | null) => void;
   telemetry?: CanvasTelemetryConfig;
   preference?: RenderPreference;
-  controlPanels?: Pick<ControlPanelsProps, 'icons' | 'widgets'>;
+  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
 }
 
 const SurfaceContext = createContext<SurfaceValue | null>(null);
@@ -392,8 +392,8 @@ export interface GraphCanvasAppRootProps {
   preference?: RenderPreference;
   /** `true` = console performance metrics, unless {@link telemetry} is given. */
   debug?: boolean;
-  /** Extra icons / widgets the control panels may name (merged over the defaults). */
-  controlPanels?: Pick<ControlPanelsProps, 'icons' | 'widgets'>;
+  /** Extra icons / widgets the toolbars may name (merged over the defaults). */
+  toolbars?: Pick<ToolbarsProps, 'icons' | 'widgets'>;
   /** Convenience width (number → px). Default: fill the parent. */
   width?: number | string;
   /** Convenience height (number → px). Default: fill the parent. */
@@ -434,7 +434,7 @@ export function GraphCanvasAppRoot({
   telemetry: telemetryProp,
   preference,
   debug,
-  controlPanels,
+  toolbars,
   width,
   height,
   style,
@@ -509,9 +509,9 @@ export function GraphCanvasAppRoot({
       onReady: handleReady,
       telemetry,
       preference,
-      controlPanels,
+      toolbars,
     }),
-    [data, mergedConfig, bundle, followTheme, instanceKey, handleReady, telemetry, preference, controlPanels],
+    [data, mergedConfig, bundle, followTheme, instanceKey, handleReady, telemetry, preference, toolbars],
   );
 
   // The root box is sized to fill its parent by default, so the same engine works
@@ -564,7 +564,7 @@ export interface GraphCanvasAppSurfaceProps {
 
 /**
  * Draws the engine owned by the nearest {@link GraphCanvasAppRoot}: the `<Canvas>`
- * host, the default bundle, the control panels, and the ready-bridge that lifts
+ * host, the default bundle, the toolbars, and the ready-bridge that lifts
  * the live engine to the root. Place exactly one per root; it fills its parent.
  */
 export function GraphCanvasAppSurface({ children }: GraphCanvasAppSurfaceProps) {
@@ -582,7 +582,7 @@ export function GraphCanvasAppSurface({ children }: GraphCanvasAppSurfaceProps) 
       onReady={surface.onReady}
       telemetry={surface.telemetry}
       preference={surface.preference}
-      {...(surface.controlPanels ? { controlPanels: surface.controlPanels } : {})}
+      {...(surface.toolbars ? { toolbars: surface.toolbars } : {})}
     >
       {children}
     </GraphCanvasAppMain>
