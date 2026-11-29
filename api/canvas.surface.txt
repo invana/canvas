@@ -1,7 +1,7 @@
 # @invana/canvas — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (462 exports)
+## . (466 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -75,10 +75,14 @@ ConnectorPaintStyle
 ControlChoiceItemSpec
 ControlChoiceOption
 ControlCommandItemSpec
+ControlDensity
 ControlDividerItemSpec
+ControlItemBase
 ControlItemSpec
+ControlLinkItemSpec
 ControlPanelAnchor
 ControlPanelInsets
+ControlPanelItemSpec
 ControlPanelPlacement
 ControlPanelPosition
 ControlPanelSpec

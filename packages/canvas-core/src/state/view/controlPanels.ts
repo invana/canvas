@@ -43,15 +43,56 @@ export interface ControlPanelInsets {
 /** Where a panel sits: a preset {@link ControlPanelAnchor} or exact {@link ControlPanelInsets}. */
 export type ControlPanelPosition = ControlPanelAnchor | ControlPanelInsets;
 
+/**
+ * How much chrome a canvas on a board shows, from least to most: `quiet` (the
+ * graph and the legend chip), `hover` (a small dock while the pointer is over
+ * the panel), `on` (the condensed controls) and `full` (the app's whole layout,
+ * maximised). An item's {@link ControlItemBase.density} is the lowest density
+ * it shows in.
+ */
+export type ControlDensity = 'quiet' | 'hover' | 'on' | 'full';
+
 /** Fields shared by every {@link ControlItemSpec}. */
-interface ControlItemBase {
-  /** Stable key within the panel; defaults to the item's index. */
+export interface ControlItemBase {
+  /**
+   * Stable key within the panel, and the key items merge by: an override with
+   * the same key changes only the fields it names. Defaults to the item's index.
+   */
   key?: string;
   /**
    * The board modes the item shows in (the `board.mode` command's value). Default:
    * every mode. A board with no modes shows it.
    */
   modes?: string[];
+  /** Not drawn. In an override, removes the item without rewriting the list. Default `false`. */
+  hidden?: boolean;
+  /** A command name: the item is drawn only while that command's `value` is truthy. */
+  when?: string;
+  /** A command name: the item is hidden while that command's `value` is truthy. */
+  hiddenWhen?: string;
+  /**
+   * Muted and not clickable, but still focusable so its tooltip reads
+   * {@link disabledReason}. Default `false`.
+   */
+  disabled?: boolean;
+  /** The tooltip while disabled: why, and what makes it work. */
+  disabledReason?: string;
+  /**
+   * A command name: the item is disabled while that command's `value` is
+   * truthy. A bound command reporting `isEnabled() === false` does the same.
+   */
+  disabledWhen?: string;
+  /**
+   * The keyboard shortcut shown with the item (e.g. `'⇧1'`, `'mod+z'`).
+   * `false` removes the one the catalog gives it.
+   */
+  shortcut?: string | false;
+  /** The lowest board density the item shows in. Default `'on'`. */
+  density?: ControlDensity;
+  /** Place a new or moved item just before the item with this key. Default: the end. */
+  before?: string;
+  /** Place a new or moved item just after the item with this key. Default: the end. */
+  after?: string;
 }
 
 /**
@@ -147,6 +188,49 @@ export interface ControlWidgetItemSpec extends ControlItemBase {
   options?: Record<string, unknown>;
 }
 
+/**
+ * A button that opens a link. A `_blank` target opens a new tab and draws the
+ * external mark.
+ */
+export interface ControlLinkItemSpec extends ControlItemBase {
+  type: 'link';
+  /** The URL. */
+  href: string;
+  /** Where it opens. Default `'_self'`. */
+  target?: '_self' | '_blank';
+  /** Icon name, resolved by the UI kit's icon registry. */
+  icon?: string;
+  /** Tooltip + accessible label. */
+  label: string;
+  /** Optional visible text beside the icon. */
+  text?: string;
+}
+
+/**
+ * A button that toggles a rail panel by id: clicking opens the panel (closing
+ * any other) or closes it, and it draws pressed while its panel is open.
+ */
+export interface ControlPanelItemSpec extends ControlItemBase {
+  type: 'panel';
+  /** The panel's id in the app's panels. */
+  panel: string;
+  /** Icon name, resolved by the UI kit's icon registry. */
+  icon?: string;
+  /** Icon name while the panel is open. Defaults to {@link icon}. */
+  activeIcon?: string;
+  /** Tooltip + accessible label. */
+  label: string;
+  /** Tooltip + label while the panel is open. Defaults to {@link label}. */
+  activeLabel?: string;
+  /** Optional visible text beside the icon. */
+  text?: string;
+  /**
+   * A command whose `value` is drawn as a badge on the icon — a count, such as
+   * the pinned nodes. Nothing is drawn while its value is `null` or `''`.
+   */
+  badge?: string;
+}
+
 /** A group separator. */
 export interface ControlDividerItemSpec extends ControlItemBase {
   type: 'divider';
@@ -175,6 +259,8 @@ export type ControlItemSpec =
   | ControlCommandItemSpec
   | ControlToggleItemSpec
   | ControlChoiceItemSpec
+  | ControlLinkItemSpec
+  | ControlPanelItemSpec
   | ControlWidgetItemSpec
   | ControlDividerItemSpec
   | ControlTextItemSpec
@@ -244,6 +330,20 @@ export interface ControlPanelSpec {
    * Default `true` over the canvas, `false` in a header / footer rail.
    */
   surface?: boolean | 'hairline';
+  /** Where the items sit along the panel's flow. Default `'start'`. */
+  align?: 'start' | 'center' | 'end';
+  /**
+   * How items draw their face: the icon alone, the icon and its text, or the
+   * text alone. An item with no icon always shows its text. Default `'icon'`.
+   */
+  display?: 'icon' | 'icon-text' | 'text';
+  /** Item size: `'sm'` (28px) or `'md'` (32px). Default `'sm'`. */
+  size?: 'sm' | 'md';
+  /**
+   * A panel rail: its `panel` items open their panel beside it, one open at a
+   * time. Default `false`.
+   */
+  rail?: boolean;
   /** Show the panel. Default `true`. */
   visible?: boolean;
   /**

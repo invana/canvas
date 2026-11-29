@@ -1,7 +1,7 @@
 import type { CommandArgSpec } from '@invana/canvas';
 import type { FieldConfig } from '@invana/forms';
 
-import { ARG_DEFAULT, NO_ICON, type ArgFieldValue, type CommandArgDescriptors, type ControlItemFields, type WidgetOptionDescriptors } from './types';
+import { ARG_DEFAULT, NO_ICON, NO_SHORTCUT, type ArgFieldValue, type CommandArgDescriptors, type ControlItemFields, type WidgetOptionDescriptors } from './types';
 
 /** The nine anchors, in reading order. */
 const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'];
@@ -29,6 +29,40 @@ const SURFACE_FIELD: FieldConfig = {
   ],
 };
 
+/** How the panel draws its items: alignment, face, size, and whether it is a panel rail. */
+const PRESENTATION_FIELDS: FieldConfig[] = [
+  {
+    name: 'align',
+    type: 'select',
+    label: 'Align',
+    options: [
+      { label: 'Start', value: 'start' },
+      { label: 'Centre', value: 'center' },
+      { label: 'End', value: 'end' },
+    ],
+  },
+  {
+    name: 'display',
+    type: 'select',
+    label: 'Display',
+    options: [
+      { label: 'Icon', value: 'icon' },
+      { label: 'Icon and text', value: 'icon-text' },
+      { label: 'Text', value: 'text' },
+    ],
+  },
+  {
+    name: 'size',
+    type: 'select',
+    label: 'Size',
+    options: [
+      { label: 'Small (28px)', value: 'sm' },
+      { label: 'Medium (32px)', value: 'md' },
+    ],
+  },
+  { name: 'rail', type: 'boolean', label: 'Panel rail', control: 'checkbox' },
+];
+
 /**
  * Panel-level fields: placement, position (anchor or insets), offset, flow and
  * chrome. A function of the current values so only the fields that apply show
@@ -40,6 +74,7 @@ export function controlPanelFields(positionMode: string, placement = 'canvas'): 
     return [
       placementField,
       SURFACE_FIELD,
+      ...PRESENTATION_FIELDS,
       { name: 'visible', type: 'boolean', label: 'Visible', control: 'checkbox' },
     ];
   }
@@ -80,6 +115,7 @@ export function controlPanelFields(positionMode: string, placement = 'canvas'): 
     },
     { name: 'stretch', type: 'boolean', label: 'Stretch along the edge', control: 'checkbox' },
     SURFACE_FIELD,
+    ...PRESENTATION_FIELDS,
     { name: 'visible', type: 'boolean', label: 'Visible', control: 'checkbox' },
   ];
 }
@@ -89,6 +125,8 @@ export const ITEM_TYPE_OPTIONS: { label: string; value: ControlItemFields['type'
   { label: 'Button', value: 'command' },
   { label: 'Toggle', value: 'toggle' },
   { label: 'Picker', value: 'choice' },
+  { label: 'Panel', value: 'panel' },
+  { label: 'Link', value: 'link' },
   { label: 'Widget', value: 'widget' },
   { label: 'Text', value: 'text' },
   { label: 'Divider', value: 'divider' },
@@ -192,6 +230,35 @@ function describedFields(
   return fields;
 }
 
+/** Show / hide by value, density and placement — every kind has them. */
+const PLACEMENT_FIELDS: FieldConfig[] = [
+  { name: 'hidden', type: 'boolean', label: 'Hidden', control: 'checkbox' },
+  {
+    name: 'density',
+    type: 'select',
+    label: 'Lowest density',
+    options: [
+      { label: '(default: on)', value: ARG_DEFAULT },
+      { label: 'Quiet', value: 'quiet' },
+      { label: 'Hover', value: 'hover' },
+      { label: 'On', value: 'on' },
+      { label: 'Full', value: 'full' },
+    ],
+  },
+  { name: 'when', type: 'text', label: 'Shown while', placeholder: 'command name' },
+  { name: 'hiddenWhen', type: 'text', label: 'Hidden while', placeholder: 'command name' },
+  { name: 'before', type: 'text', label: 'Before key', placeholder: 'optional' },
+  { name: 'after', type: 'text', label: 'After key', placeholder: 'optional' },
+];
+
+/** Disabling and the shortcut — every kind a person clicks. */
+const ACTION_FIELDS: FieldConfig[] = [
+  { name: 'disabled', type: 'boolean', label: 'Disabled', control: 'checkbox' },
+  { name: 'disabledWhen', type: 'text', label: 'Disabled while', placeholder: 'command name' },
+  { name: 'disabledReason', type: 'text', label: 'Why disabled', placeholder: 'the tooltip while disabled', colSpan: 2 },
+  { name: 'shortcut', type: 'text', label: 'Shortcut', placeholder: `the catalog's · ${NO_SHORTCUT} = no shortcut` },
+];
+
 /**
  * The fields one item row shows, by its `type` — with the command / icon /
  * widget selects filled from the live registries. A name that isn't
@@ -235,6 +302,8 @@ export function controlItemFields(row: ControlItemFields, choices: ControlItemCh
         { name: 'activeLabel', type: 'text', label: 'Label while active' },
         { name: 'activeText', type: 'text', label: 'Text while active' },
         ...argsFields,
+        ...ACTION_FIELDS,
+        ...PLACEMENT_FIELDS,
       ];
     case 'toggle':
       return [
@@ -245,7 +314,10 @@ export function controlItemFields(row: ControlItemFields, choices: ControlItemCh
         iconField('icon', 'Icon', choices.icons, row.icon),
         iconField('activeIcon', 'Icon while on', choices.icons, row.activeIcon),
         { name: 'activeLabel', type: 'text', label: 'Label while on' },
+        { name: 'badge', type: 'text', label: 'Badge command', placeholder: 'optional' },
         ...argsFields,
+        ...ACTION_FIELDS,
+        ...PLACEMENT_FIELDS,
       ];
     case 'choice':
       return [
@@ -263,6 +335,8 @@ export function controlItemFields(row: ControlItemFields, choices: ControlItemCh
           ],
         },
         ...argsFields,
+        ...ACTION_FIELDS,
+        ...PLACEMENT_FIELDS,
         // The static options are rows — `ChoiceOptionsField`, below these fields.
       ];
     case 'widget': {
@@ -282,12 +356,47 @@ export function controlItemFields(row: ControlItemFields, choices: ControlItemCh
           colSpan: 2,
           placeholder: '{ }',
         },
+        ...PLACEMENT_FIELDS,
       ];
     }
+    case 'link':
+      return [
+        typeField,
+        keyField,
+        { name: 'href', type: 'text', label: 'URL', placeholder: 'https://…', colSpan: 2 },
+        {
+          name: 'target',
+          type: 'select',
+          label: 'Opens',
+          options: [
+            { label: 'In place', value: '_self' },
+            { label: 'New tab (external)', value: '_blank' },
+          ],
+        },
+        { name: 'label', type: 'text', label: 'Label' },
+        iconField('icon', 'Icon', choices.icons, row.icon),
+        { name: 'text', type: 'text', label: 'Text', placeholder: 'optional' },
+        ...ACTION_FIELDS,
+        ...PLACEMENT_FIELDS,
+      ];
+    case 'panel':
+      return [
+        typeField,
+        keyField,
+        { name: 'panel', type: 'text', label: 'Panel id' },
+        { name: 'label', type: 'text', label: 'Label' },
+        iconField('icon', 'Icon', choices.icons, row.icon),
+        iconField('activeIcon', 'Icon while open', choices.icons, row.activeIcon),
+        { name: 'activeLabel', type: 'text', label: 'Label while open' },
+        { name: 'text', type: 'text', label: 'Text', placeholder: 'optional' },
+        { name: 'badge', type: 'text', label: 'Badge command', placeholder: 'optional' },
+        ...ACTION_FIELDS,
+        ...PLACEMENT_FIELDS,
+      ];
     case 'text':
-      return [typeField, keyField, { name: 'text', type: 'text', label: 'Text' }];
+      return [typeField, keyField, { name: 'text', type: 'text', label: 'Text' }, ...PLACEMENT_FIELDS];
     case 'divider':
-      return [typeField, keyField];
+      return [typeField, keyField, ...PLACEMENT_FIELDS];
     case 'slot':
       // Runtime React content registered by `<ControlPanel>` children: shown, not editable.
       return [keyField];

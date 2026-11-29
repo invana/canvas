@@ -60,6 +60,14 @@ export interface ControlPanelFields {
   stretch: boolean;
   /** `ControlPanelSpec.surface`, as a choice. */
   surface: 'card' | 'hairline' | 'none';
+  /** `ControlPanelSpec.align`. */
+  align: 'start' | 'center' | 'end';
+  /** `ControlPanelSpec.display`. */
+  display: 'icon' | 'icon-text' | 'text';
+  /** `ControlPanelSpec.size`. */
+  size: 'sm' | 'md';
+  /** `ControlPanelSpec.rail`. */
+  rail: boolean;
   visible: boolean;
 }
 
@@ -93,6 +101,34 @@ export interface ControlItemFields {
   widgetOptionsJson: string;
   /** A slot's name — read-only (its content is runtime React, owned by `<ControlPanel>`). */
   slot: string;
+  /** A link's URL. */
+  href: string;
+  /** A link's target — `'_self'` or `'_blank'`. */
+  target: string;
+  /** A panel item's panel id. */
+  panel: string;
+  /** A badge command name (toggle, panel); empty = none. */
+  badge: string;
+  /** Not drawn. */
+  hidden: boolean;
+  /** Drawn while this command's value is truthy; empty = always. */
+  when: string;
+  /** Hidden while this command's value is truthy; empty = never. */
+  hiddenWhen: string;
+  /** Muted and not clickable. */
+  disabled: boolean;
+  /** The tooltip while disabled. */
+  disabledReason: string;
+  /** Disabled while this command's value is truthy; empty = never. */
+  disabledWhen: string;
+  /** The shortcut; empty = the catalog's, {@link NO_SHORTCUT} = none. */
+  shortcut: string;
+  /** Lowest board density, or {@link ARG_DEFAULT} for the default (`on`). */
+  density: string;
+  /** Key of the item to sit before; empty = none. */
+  before: string;
+  /** Key of the item to sit after; empty = none. */
+  after: string;
 }
 
 /** react-hook-form state for one panel. */
@@ -103,6 +139,9 @@ export interface ControlPanelFormState {
 
 /** Sentinel for "no icon" / "not set" in a select. */
 export const NO_ICON = '__none__';
+
+/** Sentinel for "no shortcut" (`shortcut: false`) in the shortcut field. */
+export const NO_SHORTCUT = 'none';
 
 /** Sentinel for "not set — the command's default" in an argument select. */
 export const ARG_DEFAULT = '__default__';

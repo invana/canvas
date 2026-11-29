@@ -1,6 +1,8 @@
 import type {
   CommandArgSpec,
   ControlChoiceOption,
+  ControlDensity,
+  ControlItemBase,
   ControlItemSpec,
   ControlPanelAnchor,
   ControlPanelInsets,
@@ -10,6 +12,7 @@ import type {
 import {
   ARG_DEFAULT,
   NO_ICON,
+  NO_SHORTCUT,
   type ArgFieldValue,
   type ChoiceOptionFields,
   type CommandArgDescriptors,
@@ -40,6 +43,36 @@ export function emptyItemFields(type: ControlItemFields['type'] = 'command'): Co
     widgetOptions: {},
     widgetOptionsJson: '',
     slot: '',
+    href: '',
+    target: '_self',
+    panel: '',
+    badge: '',
+    hidden: false,
+    when: '',
+    hiddenWhen: '',
+    disabled: false,
+    disabledReason: '',
+    disabledWhen: '',
+    shortcut: '',
+    density: ARG_DEFAULT,
+    before: '',
+    after: '',
+  };
+}
+
+/** The fields every item kind shares (visibility, disabling, shortcut, density, placement) → their form values. */
+function commonToForm(item: ControlItemSpec): Partial<ControlItemFields> {
+  return {
+    hidden: item.hidden ?? false,
+    when: item.when ?? '',
+    hiddenWhen: item.hiddenWhen ?? '',
+    disabled: item.disabled ?? false,
+    disabledReason: item.disabledReason ?? '',
+    disabledWhen: item.disabledWhen ?? '',
+    shortcut: item.shortcut === false ? NO_SHORTCUT : (item.shortcut ?? ''),
+    density: item.density ?? ARG_DEFAULT,
+    before: item.before ?? '',
+    after: item.after ?? '',
   };
 }
 
@@ -109,7 +142,7 @@ export function itemToForm(
   descriptors?: CommandArgDescriptors,
   widgetDescriptors?: WidgetOptionDescriptors,
 ): ControlItemFields {
-  const row = { ...emptyItemFields(item.type), key: item.key ?? '' };
+  const row = { ...emptyItemFields(item.type), key: item.key ?? '', ...commonToForm(item) };
   switch (item.type) {
     case 'command':
       return {
@@ -132,6 +165,27 @@ export function itemToForm(
         icon: item.icon ?? NO_ICON,
         activeIcon: item.activeIcon ?? NO_ICON,
         activeLabel: item.activeLabel ?? '',
+        badge: item.badge ?? '',
+      };
+    case 'link':
+      return {
+        ...row,
+        href: item.href,
+        target: item.target ?? '_self',
+        label: item.label,
+        icon: item.icon ?? NO_ICON,
+        text: item.text ?? '',
+      };
+    case 'panel':
+      return {
+        ...row,
+        panel: item.panel,
+        label: item.label,
+        icon: item.icon ?? NO_ICON,
+        activeIcon: item.activeIcon ?? NO_ICON,
+        activeLabel: item.activeLabel ?? '',
+        text: item.text ?? '',
+        badge: item.badge ?? '',
       };
     case 'choice':
       return {
@@ -180,6 +234,10 @@ export function panelToForm(
     // The card surface is on by default over the canvas, off in the header.
     surface:
       spec.surface === 'hairline' ? 'hairline' : (spec.surface ?? placement === 'canvas') ? 'card' : 'none',
+    align: spec.align ?? 'start',
+    display: spec.display ?? 'icon',
+    size: spec.size ?? 'sm',
+    rail: spec.rail ?? false,
     visible: spec.visible ?? true,
   };
   return { panel, items: spec.items.map((item) => itemToForm(item, descriptors, widgetDescriptors)) };
@@ -272,6 +330,24 @@ function choiceOptionsFromForm(rows: readonly ChoiceOptionFields[] | undefined):
 const icon = (v: string): string | undefined => (v && v !== NO_ICON ? v : undefined);
 const opt = (v: string): string | undefined => (v.trim() === '' ? undefined : v);
 
+/** The shared fields back to their spec values; defaults are left out. */
+function commonFromForm(row: ControlItemFields): Omit<ControlItemBase, 'key' | 'modes'> {
+  const density = row.density && row.density !== ARG_DEFAULT ? row.density : undefined;
+  const shortcut = row.shortcut === NO_SHORTCUT ? false : opt(row.shortcut ?? '');
+  return {
+    ...(row.hidden ? { hidden: true } : {}),
+    ...(opt(row.when ?? '') ? { when: row.when } : {}),
+    ...(opt(row.hiddenWhen ?? '') ? { hiddenWhen: row.hiddenWhen } : {}),
+    ...(row.disabled ? { disabled: true } : {}),
+    ...(opt(row.disabledReason ?? '') ? { disabledReason: row.disabledReason } : {}),
+    ...(opt(row.disabledWhen ?? '') ? { disabledWhen: row.disabledWhen } : {}),
+    ...(shortcut !== undefined ? { shortcut } : {}),
+    ...(density ? { density: density as ControlDensity } : {}),
+    ...(opt(row.before ?? '') ? { before: row.before } : {}),
+    ...(opt(row.after ?? '') ? { after: row.after } : {}),
+  };
+}
+
 /**
  * Map one form row back to an item spec. A slot's name has no field but rides
  * along in the row (react-hook-form keeps unregistered values), so a
@@ -285,7 +361,7 @@ export function formToItem(
   widgetDescriptors?: WidgetOptionDescriptors,
 ): ControlItemSpec {
   const key = opt(row.key);
-  const base = key ? { key } : {};
+  const base = { ...(key ? { key } : {}), ...commonFromForm(row) };
   const args = () =>
     describedFromForm(row.args, row.argsJson, descriptors?.[row.command], { prefix: 'args', jsonField: 'argsJson' }, index, errors);
   switch (row.type) {
@@ -315,8 +391,31 @@ export function formToItem(
         ...(icon(row.icon) ? { icon: row.icon } : {}),
         ...(icon(row.activeIcon) ? { activeIcon: row.activeIcon } : {}),
         ...(opt(row.activeLabel) ? { activeLabel: row.activeLabel } : {}),
+        ...(opt(row.badge) ? { badge: row.badge } : {}),
       };
     }
+    case 'link':
+      return {
+        type: 'link',
+        ...base,
+        href: row.href,
+        ...(row.target === '_blank' ? { target: '_blank' as const } : {}),
+        label: row.label,
+        ...(icon(row.icon) ? { icon: row.icon } : {}),
+        ...(opt(row.text) ? { text: row.text } : {}),
+      };
+    case 'panel':
+      return {
+        type: 'panel',
+        ...base,
+        panel: row.panel,
+        label: row.label,
+        ...(icon(row.icon) ? { icon: row.icon } : {}),
+        ...(icon(row.activeIcon) ? { activeIcon: row.activeIcon } : {}),
+        ...(opt(row.activeLabel) ? { activeLabel: row.activeLabel } : {}),
+        ...(opt(row.text) ? { text: row.text } : {}),
+        ...(opt(row.badge) ? { badge: row.badge } : {}),
+      };
     case 'choice': {
       const a = args();
       const options = choiceOptionsFromForm(row.choiceOptions);
@@ -356,6 +455,16 @@ export function formToItem(
   }
 }
 
+/** A panel's align / display / size / rail back to spec fields; defaults are left out. */
+function presentationFromForm(p: ControlPanelFields): Partial<ControlPanelSpec> {
+  return {
+    ...(p.align && p.align !== 'start' ? { align: p.align } : {}),
+    ...(p.display && p.display !== 'icon' ? { display: p.display } : {}),
+    ...(p.size === 'md' ? { size: 'md' as const } : {}),
+    ...(p.rail ? { rail: true } : {}),
+  };
+}
+
 /**
  * Map form state back to a panel spec, collecting JSON errors instead of
  * throwing. The caller submits only when `errors` stays empty.
@@ -385,6 +494,7 @@ export function formToPanel(
         kind: 'control-panel',
         placement: p.placement,
         ...(p.surface === 'card' ? { surface: true } : p.surface === 'hairline' ? { surface: 'hairline' as const } : {}),
+        ...presentationFromForm(p),
         ...(p.visible ? {} : { visible: false }),
         items,
       },
@@ -398,6 +508,7 @@ export function formToPanel(
     ...(p.orientation !== 'auto' ? { orientation: p.orientation } : {}),
     ...(p.stretch ? { stretch: true } : {}),
     ...(p.surface === 'card' ? {} : { surface: p.surface === 'hairline' ? ('hairline' as const) : false }),
+    ...presentationFromForm(p),
     ...(p.visible ? {} : { visible: false }),
     items,
   };
