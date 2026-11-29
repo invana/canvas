@@ -3,7 +3,7 @@ import type { Canvas, ToolbarPlacement, ToolbarSpec } from '@invana/canvas';
 import { cn } from '@invana/ui';
 import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
-import { ToolbarControls, type ToolbarIcon } from '../components';
+import { ToolbarControls, ToolbarSizeContext, type ToolbarIcon } from '../components';
 import { useToolbarItems } from './ToolbarItems';
 import { itemsInMode } from './Toolbars';
 import type { ToolbarWidget } from './widgets';
@@ -62,11 +62,24 @@ function RailPanelView({
 }) {
   const mode = useAppMode(canvas);
   const shown = useMemo(() => itemsInMode(spec.items, mode), [spec.items, mode]);
-  const items = useToolbarItems(shown, { canvas, ...(icons ? { icons } : {}), ...(widgets ? { widgets } : {}) });
+  const items = useToolbarItems(shown, {
+    canvas,
+    ...(icons ? { icons } : {}),
+    ...(widgets ? { widgets } : {}),
+    ...(spec.display ? { display: spec.display } : {}),
+  });
+  const orientation = spec.orientation ?? 'horizontal';
+  const controls = (
+    // Tooltips open away from the window edge the rail sits on; a column's open beside it.
+    <ToolbarControls
+      items={items}
+      orientation={orientation}
+      tooltipSide={orientation === 'vertical' ? 'right' : rail === 'header' ? 'bottom' : 'top'}
+    />
+  );
   return (
     <div className={cn('flex shrink-0', spec.surface === true ? 'rounded-md border border-border bg-background p-0.5' : surfaceClass(spec.surface ?? false))}>
-      {/* Tooltips open away from the window edge the rail sits on. */}
-      <ToolbarControls items={items} orientation="horizontal" tooltipSide={rail === 'header' ? 'bottom' : 'top'} />
+      {spec.size ? <ToolbarSizeContext.Provider value={spec.size}>{controls}</ToolbarSizeContext.Provider> : controls}
     </div>
   );
 }

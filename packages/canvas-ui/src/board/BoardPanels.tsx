@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Canvas, CommandOption, ToolbarItemSpec } from '@invana/canvas';
 import { Toolbar, inAppMode, useAppMode, useCanvas, useCommandStates } from '@invana/canvas-react';
 import { FloatingPanel } from '@invana/ui';
+import { APP_PANEL_COMMAND } from '../toolbar/commands';
 
-/** The command that opens a board panel: `run({ value: id })` toggles it, `value` is the open one. */
-export const APP_PANEL_COMMAND = 'app.panel';
+export { APP_PANEL_COMMAND };
 
 /** One panel the rail opens — Legend, Styling, History, Export, Properties… */
 export interface BoardPanelSpec {

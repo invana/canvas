@@ -1,9 +1,11 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
-import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
+import type { Canvas, ToolbarItemSpec, ToolbarSpec } from '@invana/canvas';
 import { useCommandStates, useToolbarSlot, useResolvedCanvas, type CommandRef } from '@invana/canvas-react';
 
 import { ToolbarControls, type ToolbarIcon, type ToolbarControl, type TooltipSide } from '../components';
+import { APP_PANEL_COMMAND } from './commands';
 import { DEFAULT_TOOLBAR_ICONS } from './icons';
+import { tidyDividers } from './tidyDividers';
 import { DEFAULT_TOOLBAR_WIDGETS, type ToolbarWidget } from './widgets';
 
 export interface UseToolbarItemsOptions {
@@ -13,7 +15,12 @@ export interface UseToolbarItemsOptions {
   widgets?: Record<string, ToolbarWidget>;
   /** Explicit canvas; defaults to the context canvas. */
   canvas?: Canvas | null;
+  /** The toolbar's face for every button: icon only, icon and text, or text only. Default: as each item sets. */
+  display?: ToolbarDisplay;
 }
+
+/** A toolbar's `display` (`ToolbarSpec.display`). */
+type ToolbarDisplay = NonNullable<ToolbarSpec['display']>;
 
 /** Stand-in glyph for an item whose icon name isn't registered — the button shows its text instead. */
 const NoIcon: ToolbarIcon = () => null;
@@ -77,6 +84,33 @@ function SlotContent({ name, canvas }: { name: string; canvas: Canvas }) {
   return <>{useToolbarSlot(name, canvas)}</>;
 }
 
+/** Whether a command's value counts as on: anything but `null`, `undefined`, `false`, `''` and `0`. */
+function truthy(value: unknown): boolean {
+  return value !== null && value !== undefined && value !== false && value !== '' && value !== 0;
+}
+
+/** The command a command-bound item reads and runs; a `panel` item reads `app.panel`. */
+function boundRef(it: ToolbarItemSpec): CommandRef | null {
+  if (it.type === 'command' || it.type === 'toggle' || it.type === 'choice') return { command: it.command, args: it.args };
+  if (it.type === 'panel') return { command: APP_PANEL_COMMAND, args: { value: it.panel } };
+  return null;
+}
+
+/** The face a toolbar's `display` asks for: icon only, icon and text, or text only. */
+function face(
+  display: ToolbarDisplay | undefined,
+  icon: ToolbarIcon | undefined,
+  label: string,
+  text: string | undefined,
+): { icon: ToolbarIcon; text?: string } {
+  if (display === 'text') return { icon: NoIcon, text: text ?? label };
+  if (display === 'icon-text') return { icon: icon ?? NoIcon, text: text ?? label };
+  if (display === 'icon' && icon) return { icon };
+  // No icon to draw: the button shows its text instead.
+  const shown = text ?? (icon ? undefined : label);
+  return { icon: icon ?? NoIcon, ...(shown !== undefined ? { text: shown } : {}) };
+}
+
 /**
  * Resolve toolbar-item **specs** into live {@link ToolbarControl}s — the one
  * spec → pixels mapping behind both `<Toolbars>` (floating, saved) and the
@@ -85,10 +119,18 @@ function SlotContent({ name, canvas }: { name: string; canvas: Canvas }) {
  * and widgets against the registries, and slots against `<Toolbar>`
  * children.
  *
- * A `command` / `toggle` item whose command isn't registered draws disabled
- * with " (unavailable)" on its label (tooltip + `aria-label`); dev builds also
- * warn once, naming the provider that usually registers it. A `choice` over an
- * unregistered command has no options, so it draws nothing (and warns too).
+ * - `hidden` items are left out, and so is an item whose `when` command's value
+ *   is falsy or whose `hiddenWhen` command's value is truthy; dividers left
+ *   leading, trailing or doubled go with them.
+ * - An item is disabled when `disabled` is set, its `disabledWhen` command's
+ *   value is truthy, or its own command reports `isEnabled() === false`; its
+ *   tooltip then reads `disabledReason`. A `shortcut` shows beside the tooltip.
+ * - A `link` opens its `href`; a `panel` toggles that panel through `app.panel`
+ *   and draws pressed while it is open, with its `badge` command's value.
+ * - A `command` / `toggle` / `panel` whose command isn't registered draws
+ *   disabled with " (unavailable)" on its label; dev builds also warn once,
+ *   naming the provider that usually registers it. A `choice` over an
+ *   unregistered command has no options, so it draws nothing (and warns too).
  *
  * Returns plain `ToolbarControl`s, so a caller can still apply icon overrides,
  * append its own items, or filter before handing them to `<ToolbarControls>`.
@@ -96,19 +138,24 @@ function SlotContent({ name, canvas }: { name: string; canvas: Canvas }) {
  */
 export function useToolbarItems(
   items: readonly ToolbarItemSpec[],
-  { icons, widgets, canvas }: UseToolbarItemsOptions = {},
+  { icons, widgets, canvas, display }: UseToolbarItemsOptions = {},
 ): ToolbarControl[] {
   const resolved = useResolvedCanvas(canvas);
   const iconMap = useMemo(() => ({ ...DEFAULT_TOOLBAR_ICONS, ...icons }), [icons]);
   const widgetMap = useMemo(() => ({ ...DEFAULT_TOOLBAR_WIDGETS, ...widgets }), [widgets]);
 
-  // One ref per command-bound item (command / toggle / choice), in item order.
-  const refs: CommandRef[] = items.flatMap((it) =>
-    it.type === 'command' || it.type === 'toggle' || it.type === 'choice' ? [{ command: it.command, args: it.args }] : [],
-  );
+  // The commands whose values gate items: shown `when`, hidden `hiddenWhen`, disabled `disabledWhen`.
+  const gateNames = [...new Set(items.flatMap((it) => [it.when, it.hiddenWhen, it.disabledWhen].filter((n): n is string => !!n)))];
+  const { states: gateStates } = useCommandStates(gateNames.map((command) => ({ command })), resolved);
+  const on = (name: string | undefined): boolean => name !== undefined && truthy(gateStates[gateNames.indexOf(name)]?.value);
+
+  const visible = tidyDividers(items.filter((it) => !it.hidden && (it.when === undefined || on(it.when)) && !on(it.hiddenWhen)));
+
+  // One ref per command-bound item (command / toggle / choice / panel), in item order.
+  const refs: CommandRef[] = visible.flatMap((it) => boundRef(it) ?? []);
   const { states, run } = useCommandStates(refs, resolved);
-  // A toggle's badge reads its own command's value, one ref per badged toggle.
-  const badgeRefs: CommandRef[] = items.flatMap((it) => (it.type === 'toggle' && it.badge ? [{ command: it.badge }] : []));
+  // A toggle's or panel's badge reads its own command's value, one ref per badged item.
+  const badgeRefs: CommandRef[] = visible.flatMap((it) => ((it.type === 'toggle' || it.type === 'panel') && it.badge ? [{ command: it.badge }] : []));
   const { states: badgeStates } = useCommandStates(badgeRefs, resolved);
   useWarnUnavailable(
     resolved,
@@ -117,48 +164,63 @@ export function useToolbarItems(
 
   let c = 0;
   let b = 0;
-  return items.flatMap((it: ToolbarItemSpec, i): ToolbarControl[] => {
+  return visible.flatMap((it: ToolbarItemSpec, i): ToolbarControl[] => {
     const key = it.key ?? `${it.type}-${i}`;
+    const st = boundRef(it) ? states[c++] : undefined;
+    const unavailable = st?.available === false;
+    const suffix = unavailable ? UNAVAILABLE : '';
+    const disabled = it.disabled === true || on(it.disabledWhen) || (st !== undefined && !st.enabled);
+    const extras = {
+      ...(disabled ? { disabled: true } : {}),
+      ...(disabled && it.disabledReason ? { disabledReason: it.disabledReason } : {}),
+      ...(typeof it.shortcut === 'string' ? { shortcut: it.shortcut } : {}),
+    };
     switch (it.type) {
       case 'command': {
-        const st = states[c++];
         const active = st?.active ?? false;
         const iconName = (active ? it.activeIcon : undefined) ?? it.icon;
-        const icon = iconName ? iconMap[iconName] : undefined;
         // An unregistered command still draws (disabled), but says why.
-        const label = `${(active ? it.activeLabel : undefined) ?? it.label}${st?.available === false ? UNAVAILABLE : ''}`;
-        const text = (active ? it.activeText : undefined) ?? it.text ?? (icon ? undefined : label);
+        const label = `${(active ? it.activeLabel : undefined) ?? it.label}${suffix}`;
+        const text = (active ? it.activeText : undefined) ?? it.text;
         return [{
           type: 'button',
           key,
-          icon: icon ?? NoIcon,
+          ...face(display, iconName ? iconMap[iconName] : undefined, label, text),
           label,
-          ...(text !== undefined ? { text } : {}),
-          disabled: !st?.enabled,
+          ...extras,
           onClick: () => void run(it.command, it.args),
         }];
       }
-      case 'toggle': {
-        const st = states[c++];
-        const icon = (it.icon ? iconMap[it.icon] : undefined) ?? NoIcon;
+      case 'toggle':
+      case 'panel': {
         const activeIcon = it.activeIcon ? iconMap[it.activeIcon] : undefined;
-        const suffix = st?.available === false ? UNAVAILABLE : '';
         const badge = it.badge ? badgeStates[b++]?.value : null;
+        const label = `${it.label}${suffix}`;
+        const ref = boundRef(it)!;
         return [{
           type: 'toggle',
           key,
-          icon,
-          ...(badge ? { badge } : {}),
+          ...face(display, it.icon ? iconMap[it.icon] : undefined, label, 'text' in it ? it.text : undefined),
+          ...(truthy(badge) ? { badge: String(badge) } : {}),
           ...(activeIcon ? { activeIcon } : {}),
-          label: `${it.label}${suffix}`,
+          label,
           ...(it.activeLabel !== undefined ? { activeLabel: `${it.activeLabel}${suffix}` } : {}),
           active: st?.active ?? false,
-          disabled: !st?.enabled,
-          onToggle: () => void run(it.command, it.args),
+          ...extras,
+          onToggle: () => void run(ref.command, ref.args),
         }];
       }
+      case 'link':
+        return [{
+          type: 'link',
+          key,
+          href: it.href,
+          ...(it.target ? { target: it.target } : {}),
+          ...face(display, it.icon ? iconMap[it.icon] : undefined, it.label, it.text),
+          label: it.label,
+          ...extras,
+        }];
       case 'choice': {
-        const st = states[c++];
         const options = it.options ?? st?.options ?? [];
         if (options.length === 0) return [];
         const optionIcons: Record<string, ToolbarIcon> = {};
@@ -170,11 +232,11 @@ export function useToolbarItems(
           type: 'select',
           key,
           label: it.label,
-          value: st?.value ?? options[0]!.value,
+          value: (st?.value as string | undefined) ?? options[0]!.value,
           options: Object.fromEntries(options.map((o) => [o.value, o.label])),
           ...(Object.keys(optionIcons).length > 0 ? { icons: optionIcons, triggerLabelOnly: true } : {}),
           ...(it.display ? { display: it.display } : {}),
-          disabled: !st?.enabled,
+          ...extras,
           onChange: (value: string) => void run(it.command, { ...(it.args as object | undefined), value }),
         }];
       }

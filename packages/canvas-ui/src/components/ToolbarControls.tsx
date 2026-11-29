@@ -1,10 +1,11 @@
 import { Fragment, type ReactNode } from 'react';
-import { Button, NavHorizontal, NavVertical, RichSelect, Separator, ToggleGroup, ToggleGroupItem, cn, type RichSelectOption } from '@invana/ui';
+import { ArrowUpRight } from 'lucide-react';
+import { Button, Kbd, NavHorizontal, NavVertical, RichSelect, Separator, ToggleGroup, ToggleGroupItem, cn, type RichSelectOption } from '@invana/ui';
 
 import { Tooltipped } from './Tooltipped';
 import { ACTIVE_CLASS, ACTIVE_MENU_ITEM_CLASS, ACTIVE_SEGMENT_STYLE } from './styles';
 import type { ToolbarIcon, TooltipSide } from './types';
-import type { ToolbarButtonControl, ToolbarControl, ToolbarSelectControl, ToolbarToggleControl } from './ToolbarControl';
+import type { ToolbarButtonControl, ToolbarControl, ToolbarLinkControl, ToolbarSelectControl, ToolbarToggleControl } from './ToolbarControl';
 import { iconButtonSize, useToolbarSize, type ToolbarSize } from './toolbarSize';
 
 export interface ToolbarControlsProps {
@@ -31,6 +32,30 @@ export interface ToolbarControlsProps {
   size?: ToolbarSize;
 }
 
+/**
+ * A disabled control is muted, not clickable, and still focusable — native
+ * `disabled` would drop it from the tab order and silence its tooltip, which
+ * is where it says why.
+ */
+const MUTED_CLASS = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent';
+
+/** Tooltip content: the reason while disabled, else the label; the shortcut beside it. */
+function tip(label: string, disabled: boolean, reason?: string, shortcut?: string): ReactNode {
+  const text = disabled && reason ? reason : label;
+  if (!shortcut) return text;
+  return (
+    <span className="flex items-center gap-2">
+      {text}
+      <Kbd>{shortcut}</Kbd>
+    </span>
+  );
+}
+
+/** The accessible name: the label, then why it is disabled. */
+function nameOf(label: string, disabled: boolean, reason?: string): string {
+  return disabled && reason ? `${label} (${reason})` : label;
+}
+
 /** Render an icon-button / labelled-button (shared by `button` + `toggle`). */
 function renderButton(
   key: string,
@@ -40,23 +65,29 @@ function renderButton(
     label: string;
     text?: string;
     active?: boolean;
+    /** A toggle: announces `aria-pressed`. */
+    pressable?: boolean;
     disabled?: boolean;
+    disabledReason?: string;
+    shortcut?: string;
     badge?: string;
     onClick: () => void;
     tooltipSide: TooltipSide;
     size: ToolbarSize;
   },
 ): ReactNode {
-  const { icon: Icon, iconClass, label, text, active = false, disabled = false, badge, onClick, tooltipSide, size } = opts;
+  const { icon: Icon, iconClass, label, text, active = false, pressable = false, disabled = false, disabledReason, shortcut, badge, onClick, tooltipSide, size } = opts;
+  const name = nameOf(label, disabled, disabledReason);
   return (
-    <Tooltipped key={key} label={label} side={tooltipSide}>
+    <Tooltipped key={key} label={tip(label, disabled, disabledReason, shortcut)} side={tooltipSide}>
       <Button
         variant="ghost"
         size={text ? 'sm' : iconButtonSize(size)}
-        aria-label={badge ? `${label} (${badge})` : label}
-        disabled={disabled}
-        onClick={onClick}
-        className={cn(active && ACTIVE_CLASS, badge && 'relative overflow-visible')}
+        aria-label={badge ? `${name} (${badge})` : name}
+        aria-disabled={disabled || undefined}
+        {...(pressable ? { 'aria-pressed': active } : {})}
+        onClick={disabled ? undefined : onClick}
+        className={cn(MUTED_CLASS, active && ACTIVE_CLASS, badge && 'relative overflow-visible')}
       >
         <Icon className={iconClass} />
         {text ?? null}
@@ -68,6 +99,31 @@ function renderButton(
             {badge}
           </span>
         ) : null}
+      </Button>
+    </Tooltipped>
+  );
+}
+
+/**
+ * Render a `link` item: the kit's ghost `Button` as an anchor. An external one
+ * (`target: '_blank'`) carries a small arrow and says so in its name; a
+ * disabled one keeps no `href`.
+ */
+function renderLink(key: string, item: ToolbarLinkControl, tooltipSide: TooltipSide, size: ToolbarSize): ReactNode {
+  const { icon: Icon, label, text, href, target, disabled = false, disabledReason, shortcut } = item;
+  const external = target === '_blank';
+  const name = `${nameOf(label, disabled, disabledReason)}${external ? ' (opens in a new tab)' : ''}`;
+  return (
+    <Tooltipped key={key} label={tip(label, disabled, disabledReason, shortcut)} side={item.tooltipSide ?? tooltipSide}>
+      <Button asChild variant="ghost" size={text ? 'sm' : iconButtonSize(size)} className={cn(MUTED_CLASS, external && 'relative')}>
+        <a
+          aria-label={name}
+          {...(disabled ? { 'aria-disabled': true, role: 'link', tabIndex: 0 } : { href, ...(external ? { target, rel: 'noopener noreferrer' } : {}) })}
+        >
+          <Icon />
+          {text ?? null}
+          {external ? <ArrowUpRight aria-hidden="true" className="text-muted-foreground absolute top-0.5 right-0.5 size-2.5" /> : null}
+        </a>
       </Button>
     </Tooltipped>
   );
@@ -89,7 +145,7 @@ function renderSelect(key: string, item: ToolbarSelectControl, tipSide: TooltipS
       onChange={(v) => onChange(v as string)}
       label={label}
       align={align}
-      tooltip={tooltip ?? label}
+      tooltip={(disabled && item.disabledReason) || tooltip || label}
       tooltipSide={item.tooltipSide ?? tipSide}
       disabled={disabled}
       {...(inline ? { appearance: 'inline' as const } : {})}
@@ -169,7 +225,10 @@ function renderSegmented(key: string, item: ToolbarSelectControl, tipSide: Toolt
  * {@link Tooltipped}) inside a `NavHorizontal` / `NavVertical` shell:
  *
  * - `button` → a ghost `Button` (icon-only, or icon + `text`), with `disabled`.
- * - `toggle` → a ghost `Button` with the nav-item `active` treatment; icon/label flip.
+ * - `toggle` → a ghost `Button` with the nav-item `active` treatment (`aria-pressed`); icon/label flip.
+ * - `link` → the ghost `Button` as an anchor; an external one carries an arrow.
+ * - A disabled `button` / `toggle` / `link` is muted (`aria-disabled`) and stays
+ *   focusable, its tooltip reading `disabledReason`; a `shortcut` shows beside the tooltip.
  * - `select` → a `RichSelect` dropdown, or a segmented `ToggleGroup` when
  *   `display: 'segmented'` (optionally with a custom `renderTrigger`).
  * - `divider` → a cross-axis `Separator`.
@@ -202,6 +261,8 @@ export function ToolbarControls({
           label: it.label,
           ...(it.text !== undefined ? { text: it.text } : {}),
           ...(it.disabled !== undefined ? { disabled: it.disabled } : {}),
+          ...(it.disabledReason !== undefined ? { disabledReason: it.disabledReason } : {}),
+          ...(it.shortcut !== undefined ? { shortcut: it.shortcut } : {}),
           onClick: it.onClick,
           tooltipSide: it.tooltipSide ?? tipSide,
           size,
@@ -215,14 +276,20 @@ export function ToolbarControls({
           icon: Icon,
           ...(it.iconClass !== undefined ? { iconClass: it.iconClass } : {}),
           label,
+          ...(it.text !== undefined ? { text: it.text } : {}),
           active: it.active,
+          pressable: true,
           ...(it.badge ? { badge: it.badge } : {}),
           ...(it.disabled !== undefined ? { disabled: it.disabled } : {}),
+          ...(it.disabledReason !== undefined ? { disabledReason: it.disabledReason } : {}),
+          ...(it.shortcut !== undefined ? { shortcut: it.shortcut } : {}),
           onClick: it.onToggle,
           tooltipSide: it.tooltipSide ?? tipSide,
           size,
         });
       }
+      case 'link':
+        return renderLink(key, item, tipSide, size);
       case 'select':
         return item.display === 'segmented'
           ? renderSegmented(key, item, tipSide)

@@ -21,8 +21,8 @@ relations:
 | **Motivation** | Each tool (`sym:GraphBoard`, `sym:SchemaBoard`, `sym:LayeredDagBoard`, the `canvas-demos/tools/*` stories) builds its own chrome; a host cannot hide, disable, add or move one control without copying a whole list or a function |
 | **Design** | `doc:docs/graph-canvas-apps-plan.md` — one shell (`sym:GraphCanvasApp`: `framed` · `floating` · `custom`), standard `*App` components that are only JSON defaults, one item shape for toolbars, rails and menus merged by `key`, a catalog every app picks from |
 | **Breaking** | Yes, on purpose: `GraphBoard`, `SchemaBoard`, `LayeredDagBoard`, `BoardMenuExtras`, `BoardPanelSpec.render`, `GraphNode.pinned` are replaced, not aliased; control panels are renamed toolbars (F19) |
-| **Row status** | proposed 0 · accepted 15 · implemented 4 · landed 0 · deferred 0 · rejected 0 |
-| **Open decisions** | none — D2–D18 accepted with the recommendations |
+| **Row status** | proposed 0 · accepted 14 · implemented 5 · landed 0 · deferred 0 · rejected 0 |
+| **Open decisions** | none — D2–D22 accepted with the recommendations |
 
 ## 1. Motivation
 
@@ -75,15 +75,15 @@ relations:
 |---|---|---|---|---|---|---|---|
 | F1 | defect | implemented | `file:packages/canvas-core/src/state/view/controlPanels.ts` · `file:api/canvas-core.surface.txt` | Item fields of step 1; `link` and `panel` item types; region `align` · `display` · `size` · `rail` | Items can be hidden, disabled with a reason, linked, gated by a value | Medium: public type surface, saved view state | — |
 | F2 | defect | implemented | `pkg:@invana/canvas-core` (new `mergeItems`) · `sym:deepMerge` callers for toolbars (new `mergeConfig`, D18) · `file:packages/canvas-ui/src/toolbars/controlSpecs.ts` | Merge by `key` with `before`/`after`; `hidden` removes; one item catalog keyed by name, presets become lists of keys (D9, D16, D17) | One item changes without copying a list | Medium: changes how saved `controlPanels` combine with defaults | F1 |
-| F3 | defect | accepted | `file:packages/canvas-ui/src/control-panels/` | Draw disabled (muted, tooltip, `aria-disabled`), link (external mark), panel (pressed while open), any region vertical, `align` / `display` / `size` | The states are visible | Medium: every toolbar's look | F1 |
-| F4 | defect | accepted | `file:packages/canvas-ui/src/apps/GraphCanvasApp.tsx` · `sym:useSidePanels` · `sym:BoardPanels` | `layout` (`framed` · `floating` · `custom`), `regions` JSON, `left-section`, the rail with one open panel, props `overrides` · `commands` · `panels` · `icons`; one `region` field replaces `placement` + `position`; `app.panel` is the one panel controller for both layouts; the header / footer ReactNode slots are removed, the `slot` item stays (D11, D13) | One shell for every tool | High: the shell's whole surface | F1–F3, F5 |
+| F3 | defect | implemented | `file:packages/canvas-ui/src/toolbar/` | Draw disabled (muted, tooltip, `aria-disabled`), link (external mark), panel (pressed while open), any region vertical, `align` / `display` / `size` | The states are visible | Medium: every toolbar's look | F1 |
+| F4 | defect | accepted | `file:packages/canvas-ui/src/apps/GraphCanvasApp.tsx` · `sym:useSidePanels` · `sym:BoardPanels` | `layout` (`framed` · `floating` · `custom`), `regions` JSON, `left-section`, the rail with one open panel, props `overrides` · `commands` · `panels` · `icons`; one `region` field replaces `placement` + `position`; `app.panel` is the one panel controller for both layouts; the header / footer ReactNode slots stay until F15, the `slot` item stays (D11, D13, D20) | One shell for every tool | High: the shell's whole surface | F1–F3, F5 |
 | F5 | defect | accepted | `pkg:@invana/canvas-ui` (registries) · `file:packages/canvas-ui/src/board/BoardPanels.tsx` | Panel, command and icon registries; `BoardPanelSpec` → `PanelSpec` with `component` + `options` in place of `render`; `defaultBoardPanels` → the panel catalog | Panels are JSON | Medium | F1 |
 | F6 | defect | accepted | `file:packages/canvas-ui/src/board/boardMenus.ts` · `file:packages/canvas-ui/src/menus/BoardContextMenus.tsx` | Menus become item lists merged by key in `menus/`; `BoardMenuExtras`, `boardMenus.ts` and `BoardContextMenus` removed | Hide, reorder, add menu items | Medium | F2, F5 |
 | F7 | defect | accepted | `pkg:@invana/canvas-ui` (`defineCanvasApp`) | Defaults + `<GraphCanvasApp>`; `extends` one level | Apps are JSON | Low | F4 |
-| F8 | defect | accepted | `file:packages/canvas-ui/src/board/GraphBoard.tsx` → `ExplorerApp` | `GraphBoard`'s behaviour moves into the shell and catalog, one behaviour per commit; `ExplorerApp` is defaults; `GraphBoard` export removed | One code path for Explore | **High**: Studio Explore, 32 story files | F4–F7 |
+| F8 | defect | accepted | `file:packages/canvas-ui/src/board/GraphBoard.tsx` → `ExplorerApp` | `GraphBoard`'s behaviour moves into the shell and catalog, one behaviour per commit; `ExplorerApp` is defaults; `GraphBoard` export removed in F15 (D20) | One code path for Explore | **High**: Studio Explore, 32 story files | F4–F7 |
 | F9 | defect | accepted | `file:packages/canvas-ui/src/boards/panels/CanvasPanel.tsx` · `sym:CanvasPanelOptions` | `app` option; densities `quiet` · `hover` · `on` · `full` (Maximise); narrow panels stay quiet | Board canvases show the graph first | Medium: every Studio board | F8 |
 | F10 | defect | accepted | `file:packages/graph/src/store/types.ts#L64` and the 37 files that read it · new pinned set in the view · Pinned panel · `camera.fitPinned` (⇧2) | `GraphNode.pinned` → `locked`; a pinned set with a pin state, panel and *Show all pinned* | Pinned nodes are a first-class set | **High**: serialised data, `D3ForceLayout`, the log types | F5 |
-| F11 | defect | accepted | `file:packages/canvas-ui/src/board/schema/` → `ModellerApp` · `file:packages/canvas-ui/src/board/dag/` → `VisualiserApp` (Flow) | `SchemaBoard` and `LayeredDagBoard` exports removed | One code path for Model | High: Studio's three Model pages, 12 + 11 story files | F7, F8 |
+| F11 | defect | accepted | `file:packages/canvas-ui/src/board/schema/` → `ModellerApp` · `file:packages/canvas-ui/src/board/dag/` → `VisualiserApp` (Flow) | `ModellerApp` and `VisualiserApp` are defaults; `SchemaBoard` and `LayeredDagBoard` exports removed in F15 (D20) | One code path for Model | High: Studio's three Model pages, 12 + 11 story files | F7, F8 |
 | F12 | defect | accepted | `VisualiserApp` · `DesignerApp` (`pkg:@invana/canvas-designer`) | The two remaining standard apps of the first release | Visualiser and template designer as imports | Low | F7 |
 | F13 | defect | accepted | `pkg:@invana/graph` | Element states: proposed · staged · added · pinned · hidden · masked · drift · refused | One state vocabulary | Medium: how nodes look | — |
 | F14 | defect | accepted | `file:packages/canvas-ui/src/view-panels/` · `editor-panels/` | Element card (3 sizes), taking in `NodeDetailView` · `EdgeDetailView` from `toolbars/`; Styling; Template editor; Legend; Filter; Changes (with session undo) | Each ability once | High: many panels and their stories | F5 |
@@ -139,7 +139,7 @@ relations:
 | V1 | pass | `pnpm check-types` | repo | Green | all |
 | V2 | pass | `pnpm lint` (incl. `check-api-surface`, `check-boundaries`) | repo | Green, snapshots regenerated in the same change | F1, F2, F5 |
 | V3 | pass | Unit tests for `mergeItems` | `pkg:@invana/canvas-core` | Override, hide, add with `before`/`after`, unknown key, string entry, keyless divider | F2 |
-| V4 | pending | Stories per state | `story:canvas-ui/controls/*` | normal · active · disabled (tooltip) · badge · link · hidden; horizontal and vertical | F1, F3 |
+| V4 | pass | Stories per state | `story:canvas-ui/apps/GraphCanvasApp/ToolbarStates/*` (D22) | normal · active · disabled (tooltip) · badge · link · hidden; horizontal and vertical | F1, F3 |
 | V5 | pending | Stories per layout | `story:canvas-ui/shell/GraphCanvasApp/*` | Framed, Floating, Floating + footer, host footer, custom regions | F4 |
 | V6 | pending | Stories per app | `story:canvas-ui/apps/*` | Default, Framed, Floating, Customised, On a board (each density) | F7–F12 |
 | V7 | pass | `pnpm --filter @canvas/storybook build` | storybook | Builds | F15 |
@@ -163,7 +163,7 @@ relations:
 | D8 | `key` required on every item | required · optional | Optional: a keyless item matches the keyless item of the same type at the same index among them; unmatched, it is added at `before`/`after`, else the end | accepted |
 | D9 | The `*Toolbar` components (boolean props + `extraItems`) and `controlSpecs.ts` | keep · presets | Presets of catalog keys; the components are deleted with `toolbars/` in F15, the catalog lands in F2 | accepted |
 | D10 | The closure item form (`ToolbarItem`) | public · internal | Internal: renamed `ToolbarControl` in F19, unexported in F15; hosts register code by name | accepted |
-| D11 | `GraphCanvasApp`'s header / footer ReactNode slots | keep · remove | Remove in F4; the `slot` item carries non-JSON content | accepted |
+| D11 | `GraphCanvasApp`'s header / footer ReactNode slots | keep · remove | Remove in F15 (D20); the `slot` item carries non-JSON content | accepted |
 | D12 | Names for control panels | keep · toolbar · region | Toolbar, by §4.1: "panel" then means only a side card | accepted |
 | D13 | `board.*` commands and hooks | keep · `app.*` | `app.*`: "board" is the design kit's dashboard; `app.panel` keeps `board.panel`'s contract (`run({ value })` toggles, `value` is the open id) and becomes the one panel controller in F4 | accepted |
 | D14 | The saved discriminator | keep · `kind: 'toolbar'` | `'toolbar'`; no migration | accepted |
@@ -171,6 +171,10 @@ relations:
 | D16 | How a string entry becomes an item | `resolve(key)` passed to `mergeItems` · canvas-core imports a catalog | `resolve`: canvas-core imports nothing; the catalog (`TOOLBAR_ITEM_CATALOG`, `resolveToolbarItem`) lives in canvas-ui | accepted |
 | D17 | The `controlSpecs.ts` factories with arguments | keep factories · catalog item + override by key | Catalog item + override by key (`{ key: 'fit', args: { layerId } }`); an entry with no `type` takes its key's catalog item as base; `controlSpecs.ts` deleted | accepted |
 | D18 | Where items merge by key | inside `canvas.update` · where defaults meet overrides | Where defaults meet overrides: `mergeConfig(base, override, resolve)` at the app's config; `canvas.update` keeps replacing a toolbar whole, so the editor, history and playbook stay exact | accepted |
+| D19 | Order of the remaining rows | RFC row order · three phases with a review | Three phases. **1** toolbars come from config only: F3, F5, F4, plus the catalog items the `*Toolbar` components still lack, and canvas-ui's own code-built toolbars become items. **2** the standard apps: F6, F7, F8, F11, then the apps are reviewed against the *Canvas tools* page. **3** migrate: F15, F9, F10, F14 and Studio | accepted |
+| D20 | When the old surfaces go | with the row that replaces them · in F15 | In F15: the header / footer ReactNode slots, `GraphBoard`, `SchemaBoard` and `LayeredDagBoard` stay exported until the migration, so stories and Studio keep working through the review; all are gone before the release | accepted |
+| D21 | The apps in the first review | F12's pair · the three that replace boards | `ExplorerApp`, `ModellerApp`, `VisualiserApp`; `DesignerApp` (F12) and F16's apps after the review | accepted |
+| D22 | Where the per-state stories live | `canvas-ui/controls/*` · under `apps/` | `canvas-ui/apps/GraphCanvasApp/ToolbarStates/*`: the storybook keeps its three canvas-ui buckets | accepted |
 
 ## 8. History
 
@@ -182,3 +186,5 @@ relations:
 | 2026-11-29 | F19 and D9–D15 added | accepted | One noun per thing (§4.1); the cleanups land at F2, F4, F5, F6, F14, F15 |
 | 2026-11-29 | F19 implemented | accepted | 178 files, no behaviour change; `DEFAULT_CONTROL_PRESETS` → `DEFAULT_TOOLBAR_PRESETS` added to §4.1's set; V1, V2, V7 pass; no old name left; Studio uses none |
 | 2026-11-29 | F2 implemented; D16–D18 added | accepted | `mergeItems` (canvas-core) · `mergeConfig` (canvas) at `GraphCanvasAppRoot` and `GraphBoard` · one item catalog; the 18 presets are key lists and resolve to the same items as before; story `canvas-ui/apps/GraphCanvasApp/ToolbarMergeByKey`; V1, V2, V3, V7 pass |
+| 2026-11-29 | D19–D22 added | accepted | Three phases with a review of the apps before the migration; old surfaces leave in F15; F3's stories under `apps/GraphCanvasApp/ToolbarStates` |
+| 2026-11-29 | F3 implemented | accepted | Items honour `hidden` · `when` · `hiddenWhen` · `disabledWhen` · `shortcut`; disabled is `aria-disabled`, focusable, tooltip = `disabledReason`; `link` and `panel` items draw (external arrow; pressed via `app.panel`); toolbar `size` · `display` · `align`, vertical in a rail; 12 stories under `apps/GraphCanvasApp/ToolbarStates`, screenshot-checked; `density` waits for F9 and region `align` for F4; V1, V2, V4, V7 pass |

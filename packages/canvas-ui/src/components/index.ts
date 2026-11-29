@@ -24,6 +24,7 @@ export type {
   ToolbarButtonControl,
   ToolbarToggleControl,
   ToolbarSelectControl,
+  ToolbarLinkControl,
   ToolbarDividerControl,
   ToolbarCustomControl,
 } from './ToolbarControl';

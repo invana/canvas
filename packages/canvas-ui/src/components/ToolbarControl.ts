@@ -19,6 +19,13 @@ interface ToolbarControlBase {
    * falls back to `` `${type}-${index}` `` when omitted.
    */
   key?: string;
+  /**
+   * The tooltip while disabled: why, and what makes it work. A disabled button,
+   * toggle or link stays focusable so this can be read.
+   */
+  disabledReason?: string;
+  /** The keyboard shortcut shown in the tooltip (e.g. `'⇧1'`). */
+  shortcut?: string;
 }
 
 /** A plain action button. Rendered as a design-kit ghost `Button`. */
@@ -37,7 +44,7 @@ export interface ToolbarButtonControl extends ToolbarControlBase {
    */
   text?: string;
   onClick: () => void;
-  /** Greys the button and blocks the click. Default `false`. */
+  /** Mutes the button and blocks the click; it stays focusable. Default `false`. */
   disabled?: boolean;
   /** Tooltip-side override; otherwise the renderer's `tooltipSide` applies. */
   tooltipSide?: TooltipSide;
@@ -62,9 +69,11 @@ export interface ToolbarToggleControl extends ToolbarControlBase {
   label: string;
   /** Tooltip + label in the active state. Defaults to `label`. */
   activeLabel?: string;
+  /** Optional visible text beside the icon; the toolbar's `display` may set it. */
+  text?: string;
   active: boolean;
   onToggle: () => void;
-  /** Greys the button and blocks the toggle. Default `false`. */
+  /** Mutes the button and blocks the toggle; it stays focusable. Default `false`. */
   disabled?: boolean;
   tooltipSide?: TooltipSide;
 }
@@ -122,6 +131,26 @@ export interface ToolbarSelectControl extends ToolbarControlBase {
   renderTrigger?: () => ReactNode;
 }
 
+/**
+ * A link drawn as a toolbar button. `target: '_blank'` marks it external: a
+ * small arrow beside its face, and "opens in a new tab" in its name.
+ */
+export interface ToolbarLinkControl extends ToolbarControlBase {
+  type: 'link';
+  /** The URL it opens. */
+  href: string;
+  /** Where it opens. Default `'_self'`. */
+  target?: '_self' | '_blank';
+  icon: ToolbarIcon;
+  /** Tooltip + accessible label. */
+  label: string;
+  /** Optional visible text beside the icon. */
+  text?: string;
+  /** Mutes the link and drops its `href`; it stays focusable. Default `false`. */
+  disabled?: boolean;
+  tooltipSide?: TooltipSide;
+}
+
 /** A visual group separator. Compiles to a design-kit `Separator` on the cross axis. */
 export interface ToolbarDividerControl extends ToolbarControlBase {
   type: 'divider';
@@ -147,6 +176,7 @@ export type ToolbarControl =
   | ToolbarButtonControl
   | ToolbarToggleControl
   | ToolbarSelectControl
+  | ToolbarLinkControl
   | ToolbarDividerControl
   | ToolbarCustomControl;
 
@@ -166,7 +196,7 @@ export function applyIconOverrides(
 ): ToolbarControl[] {
   if (!icons) return items;
   return items.map((item) =>
-    (item.type === 'button' || item.type === 'toggle') && item.key && icons[item.key]
+    (item.type === 'button' || item.type === 'toggle' || item.type === 'link') && item.key && icons[item.key]
       ? { ...item, icon: icons[item.key]! }
       : item,
   );

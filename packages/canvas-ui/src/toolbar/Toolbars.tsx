@@ -8,6 +8,7 @@ import { ToolbarSizeContext, ToolbarControls, type ToolbarIcon, type ToolbarCont
 import { useToolbarItems } from './ToolbarItems';
 import type { ToolbarWidget } from './widgets';
 import { surfaceClass } from './surface';
+import { tidyDividers } from './tidyDividers';
 
 export interface ToolbarsProps {
   /** Extra / overriding icons by name, merged over {@link DEFAULT_TOOLBAR_ICONS}. */
@@ -88,15 +89,15 @@ function placement(spec: ToolbarSpec): CSSProperties {
  * separator with it.
  */
 export function itemsInMode(items: readonly ToolbarItemSpec[], mode: string | null): ToolbarItemSpec[] {
-  const out: ToolbarItemSpec[] = [];
-  for (const item of items) {
-    if (!inAppMode(item.modes, mode)) continue;
-    if (item.type === 'divider' && (out.length === 0 || out[out.length - 1]!.type === 'divider')) continue;
-    out.push(item);
-  }
-  while (out.length > 0 && out[out.length - 1]!.type === 'divider') out.pop();
-  return out;
+  return tidyDividers(items.filter((item) => inAppMode(item.modes, mode)));
 }
+
+/** Where a toolbar's `align` puts its items along a stretched or fixed-width toolbar. */
+export const JUSTIFY: Record<NonNullable<ToolbarSpec['align']>, string> = {
+  start: 'justify-start',
+  center: 'justify-center',
+  end: 'justify-end',
+};
 
 /** How long the pointer rests before an `fade: 'idle'` panel fades. */
 const IDLE_MS = 2000;
@@ -157,7 +158,12 @@ function ToolbarView({
     return fold && folded ? items.filter((it) => it.key !== undefined && fold.keep.includes(it.key)) : items;
   }, [spec.items, fold, folded, mode]);
   const idle = usePointerIdle(spec.fade === 'idle');
-  const controls = useToolbarItems(shown, { canvas, ...(icons ? { icons } : {}), ...(widgets ? { widgets } : {}) });
+  const controls = useToolbarItems(shown, {
+    canvas,
+    ...(icons ? { icons } : {}),
+    ...(widgets ? { widgets } : {}),
+    ...(spec.display ? { display: spec.display } : {}),
+  });
   const items: ToolbarControl[] = fold
     ? [
         ...controls,
@@ -195,16 +201,18 @@ function ToolbarView({
         {/* The panel lays its items out itself — a tight row or column, 4 px
             apart — rather than in the kit's nav shell, which is full-width as a
             row and a 45 px rail as a column. Canvas chrome is the kit's small
-            control size (GC21), every control in a row alike. A fixed width
-            spreads the items across it. */}
+            control size (GC21) unless `size` says otherwise, every control in a
+            row alike. A fixed width spreads the items across it; `align` packs
+            them to its start, centre or end instead. */}
         <div
           className={cn(
             'flex items-center gap-0.5',
             orientation === 'vertical' && 'flex-col',
-            width !== undefined && 'w-full justify-between',
+            (width !== undefined || fill) && (orientation === 'vertical' ? 'h-full' : 'w-full'),
+            spec.align ? JUSTIFY[spec.align] : width !== undefined && 'justify-between',
           )}
         >
-          <ToolbarSizeContext.Provider value="sm">
+          <ToolbarSizeContext.Provider value={spec.size ?? 'sm'}>
             <ToolbarControls items={items} orientation={orientation} tooltipSide={tooltipSideFor(spec.position)} bare />
           </ToolbarSizeContext.Provider>
         </div>

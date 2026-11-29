@@ -1472,6 +1472,7 @@ export type {
   ToolbarButtonControl,
   ToolbarToggleControl,
   ToolbarSelectControl,
+  ToolbarLinkControl,
   ToolbarDividerControl,
   ToolbarCustomControl,
   TooltippedProps,
