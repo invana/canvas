@@ -79,8 +79,7 @@ import { useEffect, useMemo, useRef, useState, type ElementType } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import type { CanvasConfig } from '@invana/canvas';
-import type { BoardSpec } from '@invana/boards';
-import { CanvasBoard, type CanvasPanelKinds } from '@invana/canvas-ui/boards';
+import { Board, type BoardSpec } from '@invana/boards';
 import { CanvasContext, ClickInspectBehaviour, GraphCanvasContext, MiniMapLayer } from '@invana/canvas-react';
 import type {
   ClickInspectBehaviour as ClickInspectBehaviourClass,
@@ -672,11 +671,11 @@ export const AppLayoutV2Story: Story = {
     }));
 
     // ── A dashboard page beside the canvases ─────────────────────────────────
-    // A board of design-kit panels only (`@invana/canvas-ui/boards`' `CanvasBoard`,
+    // A board of design-kit panels only (the kit's `Board`,
     // no `canvas` panel), summarising the canvas boards. Its spec is JSON. The
     // shell's canvas-specific parts (rail selection, inspector, snapshots) keep
     // showing the first board while it is open.
-    const overviewSpec: BoardSpec<CanvasPanelKinds> = {
+    const overviewSpec: BoardSpec = {
       rows: [
         {
           panels: [
@@ -727,7 +726,7 @@ export const AppLayoutV2Story: Story = {
       id: 'overview',
       title: 'Overview',
       icon: LayoutDashboard,
-      content: <CanvasBoard resolveData={() => undefined} spec={overviewSpec} className="h-full overflow-auto p-3" />,
+      content: <Board spec={overviewSpec} className="h-full overflow-auto p-3" />,
     });
 
     // The active tab's caret dropdown, in the main region's strip.

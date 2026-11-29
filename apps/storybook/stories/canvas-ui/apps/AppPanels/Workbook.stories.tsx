@@ -1,13 +1,11 @@
 /**
- * **Canvas Boards** — a workbook of **boards**: each tab is a design-kit board
+ * **Apps on boards** — a workbook of kit **boards**: each tab is a design-kit board
  * (`@invana/boards`, drawn from a JSON spec), and a board can hold a live canvas,
- * dashboard panels, or both. The canvas panels come from `@invana/canvas-ui/boards`:
+ * dashboard panels, or both. The canvas panels come from `@invana/canvas-ui/app-panels`:
  *
- * - **Team** — a `canvas` (the whole `ExplorerApp`) and a `canvas-inspector` in
- *   the board's inspector column. Click a node and the column shows it. Who
- *   mentors whom is styled `dashed`.
- * - **Build pipeline** — a `canvas` over a `canvas-table`: the table lists the
- *   live graph's nodes (kit `table` block), and clicking a row selects that node.
+ * - **Team** — a `canvas` (the whole `ExplorerApp`); its rail holds the
+ *   element panel. Who mentors whom is styled `dashed`.
+ * - **Build pipeline** — a `canvas` of the pipeline's steps.
  * - **Overview** — a dashboard and no canvas: metric tiles, a ranked list and a
  *   table, all kit panels.
  *
@@ -16,9 +14,9 @@
  * Every board stays mounted (`keepMounted`), so a canvas keeps its camera across
  * a switch; removing a board unmounts it and tears its engine down.
  *
- * The boards are **data**: each is a `BoardSpec<CanvasPanelKinds>` (a mistyped
+ * The boards are **data**: each is a `BoardSpec<AppPanelKinds>` (a mistyped
  * panel option is a compile error), and a canvas names its graph by `dataRef`,
- * resolved by `CanvasBoard`'s `resolveData`. That is also why every canvas here
+ * resolved by `AppPanelsProvider`'s `resolveData`. That is also why every canvas here
  * uses the bundle's force layout: a board spec has no place for a layout *class*,
  * only for config. See rfc:feat-2026-10-05-a-board-cannot-hold-a-canvas.
  */
@@ -26,18 +24,18 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import type { BoardSpec } from '@invana/boards';
-import { CanvasBoard, type CanvasPanelKinds } from '@invana/canvas-ui/boards';
+import { Board, type BoardSpec } from '@invana/boards';
+import { APP_PANELS, AppPanelsProvider, type AppPanelKinds } from '@invana/canvas-ui/app-panels';
 import type { GraphData } from '@invana/graph';
 import { Workbook, type WorkbookAction, type WorkbookPage, type WorkbookPageMenuItem } from '@invana/ui';
 import { Copy, Info, Pencil, Settings, Trash2 } from 'lucide-react';
 
-const meta: Meta = { title: 'canvas-ui/apps/GraphCanvasApp/CanvasBoards' };
+const meta: Meta = { title: 'canvas-ui/apps/AppPanels/Workbook' };
 export default meta;
 type Story = StoryObj;
 
-export const CanvasBoardsStory: Story = {
-  name: 'CanvasBoards',
+export const WorkbookStory: Story = {
+  name: 'Workbook',
   render: () => {
     // ── The graphs a canvas panel can name by `dataRef` ──────────────────────
     const graphs = useMemo<Record<string, GraphData>>(
@@ -80,7 +78,7 @@ export const CanvasBoardsStory: Story = {
     const resolveData = useCallback((ref: string) => graphs[ref], [graphs]);
 
     // ── Board templates: plain JSON specs ────────────────────────────────────
-    const templates = useMemo<{ title: string; spec: BoardSpec<CanvasPanelKinds> }[]>(() => {
+    const templates = useMemo<{ title: string; spec: BoardSpec<AppPanelKinds> }[]>(() => {
       const degree = new Map<string, number>();
       for (const e of graphs.team!.edges) {
         degree.set(e.source, (degree.get(e.source) ?? 0) + 1);
@@ -122,10 +120,6 @@ export const CanvasBoardsStory: Story = {
                 ],
               },
             ],
-            inspector: {
-              width: 320,
-              spec: { rows: [{ panels: [{ id: 'team-inspector', kind: 'canvas-inspector', options: {} }] }] },
-            },
           },
         },
         {
@@ -160,22 +154,6 @@ export const CanvasBoardsStory: Story = {
                           },
                         },
                       },
-                    },
-                  },
-                ],
-              },
-              {
-                panels: [
-                  {
-                    id: 'pipeline-table',
-                    kind: 'canvas-table',
-                    title: 'Steps',
-                    options: {
-                      noun: 'steps',
-                      columns: [
-                        { key: 'id', label: 'Step', mono: true },
-                        { key: 'degree', label: 'Links', align: 'right' },
-                      ],
                     },
                   },
                 ],
@@ -246,12 +224,14 @@ export const CanvasBoardsStory: Story = {
       id: String(b.id),
       title: titleOf(b),
       content: (
-        <CanvasBoard
-          resolveData={resolveData}
-          spec={templates[b.template]!.spec}
-          className="h-full overflow-auto p-3"
-          onAction={(action, ctx) => console.info('board action', action, ctx)}
-        />
+        <AppPanelsProvider resolveData={resolveData}>
+          <Board<AppPanelKinds>
+            registry={APP_PANELS}
+            spec={templates[b.template]!.spec}
+            className="h-full overflow-auto p-3"
+            onAction={(action, ctx) => console.info('board action', action, ctx)}
+          />
+        </AppPanelsProvider>
       ),
     }));
 

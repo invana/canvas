@@ -221,7 +221,7 @@ Every app also renders in `framed` (`<ExplorerApp layout="framed" />`). On a boa
 | `sym:ExplorerApp` | `GraphBoard` | Its internals move onto the shell and catalog |
 | `sym:ModellerApp` | `SchemaBoard` | — |
 | `sym:VisualiserApp` | `LayeredDagBoard` | The Flow layout; its `connect` goes to `ModellerApp` |
-| `sym:CanvasPanel` (renders `ExplorerApp`) | — | Renders the named app at `quiet` density |
+| `sym:AppCanvasPanel` (renders `ExplorerApp`) | — | Renders the named app at `quiet` density |
 
 ---
 

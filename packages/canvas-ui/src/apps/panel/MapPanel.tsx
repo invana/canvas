@@ -17,10 +17,10 @@ import {
 import type { GraphCanvas, GraphData } from '@invana/graph';
 import { projectLngLat } from '@invana/graph-layer-maplibre';
 
-import { EXPLORER_IDS } from '../../apps/explorer/presets';
+import { EXPLORER_IDS } from '../explorer/presets';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
-import { useCanvasBoardContext } from '../provider';
-import { DEFAULT_CANVAS_ID, type MapGeo, type MapPanelOptions } from '../types';
+import { useAppPanelsContext } from './provider';
+import { DEFAULT_CANVAS_ID, type MapGeo, type MapPanelOptions } from './types';
 
 /** A placed node's degrees, kept beside its projected position. */
 interface Placed {
@@ -81,7 +81,7 @@ function MapReady({ onReady }: { onReady: (canvas: GraphCanvas | null) => void }
  * so the canvas's own pan and wheel behaviours are not mounted.
  */
 export function MapPanel({ options }: PanelRendererProps<MapPanelOptions>) {
-  const board = useCanvasBoardContext('map');
+  const board = useAppPanelsContext('map');
   const canvasId = options.canvasId ?? DEFAULT_CANVAS_ID;
   const { resolveData, register } = board;
   const data = useMemo(() => resolveData(options.dataRef), [resolveData, options.dataRef]);

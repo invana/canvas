@@ -1,7 +1,7 @@
 /**
  * **Board story** — a board walked step by step, with no engine behind it.
  *
- * `BoardStory` is the kit's `Presenter` over a board's bottom edge. Each step names a panel
+ * `AppStory` is the kit's `Presenter` over a board's bottom edge. Each step names a panel
  * (the subject: the host passes `focus` on it, and the others step back), what is said, and what
  * the canvas lights (`canvas: { canvasId, ids, camera }`). The host also calls out a record inside
  * a panel with the kind's own `highlight` — here a table row. Closing clears the focus and puts the
@@ -18,13 +18,13 @@ import { useCallback, useMemo, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { BoardSpec } from "@invana/boards";
 import {
-  BoardStory,
-  type BoardStoryStep,
-  type CanvasPanelKinds,
-} from "@invana/canvas-ui/boards";
-import { CanvasBoardProvider } from "@invana/canvas-ui/boards";
+  AppStory,
+  type AppStoryStep,
+  type AppPanelKinds,
+} from "@invana/canvas-ui/app-panels";
+import { AppPanelsProvider } from "@invana/canvas-ui/app-panels";
 import { Board } from "@invana/boards";
-import { CANVAS_PANELS } from "@invana/canvas-ui/boards";
+import { APP_PANELS } from "@invana/canvas-ui/app-panels";
 import type { GraphData } from "@invana/graph";
 
 const CITIES = ["IST", "FRA", "CDG", "AMS", "MAD", "LHR"];
@@ -39,13 +39,13 @@ const GRAPH = {
 } as unknown as GraphData;
 
 const meta: Meta = {
-  title: "canvas-ui/boards/BoardStory",
+  title: "canvas-ui/apps/AppPanels/Story",
   parameters: { layout: "fullscreen" },
 };
 export default meta;
 type Story = StoryObj;
 
-const STEPS: BoardStoryStep[] = [
+const STEPS: AppStoryStep[] = [
   {
     id: "table",
     title: "Airports",
@@ -70,8 +70,8 @@ const STEPS: BoardStoryStep[] = [
 
 function Walk() {
   const [playing, setPlaying] = useState(true);
-  const [on, setOn] = useState<BoardStoryStep | null>(null);
-  const spec = useMemo<BoardSpec<CanvasPanelKinds>>(
+  const [on, setOn] = useState<AppStoryStep | null>(null);
+  const spec = useMemo<BoardSpec<AppPanelKinds>>(
     () => ({
       title: "Airports",
       rows: [
@@ -108,18 +108,18 @@ function Walk() {
       ],
     }),
     [on],
-  ) as BoardSpec<CanvasPanelKinds>;
+  ) as BoardSpec<AppPanelKinds>;
   const resolveData = useCallback(() => GRAPH, []);
-  const onStep = useCallback((s: BoardStoryStep | null) => setOn(s), []);
+  const onStep = useCallback((s: AppStoryStep | null) => setOn(s), []);
   const close = useCallback(() => setPlaying(false), []);
 
   return (
     <div className="bg-background text-foreground h-dvh w-dvw">
-      <CanvasBoardProvider resolveData={resolveData}>
+      <AppPanelsProvider resolveData={resolveData}>
         <div className="relative h-full">
-          <Board<CanvasPanelKinds> spec={spec} registry={CANVAS_PANELS} />
+          <Board<AppPanelKinds> spec={spec} registry={APP_PANELS} />
           {playing ? (
-            <BoardStory
+            <AppStory
               steps={STEPS}
               label="Airports story"
               onStep={onStep}
@@ -135,9 +135,9 @@ function Walk() {
             </button>
           )}
         </div>
-      </CanvasBoardProvider>
+      </AppPanelsProvider>
     </div>
   );
 }
 
-export const Default: Story = { name: "BoardStory", render: () => <Walk /> };
+export const Default: Story = { name: "Story", render: () => <Walk /> };

@@ -9,17 +9,17 @@ import { DEFAULT_CANVAS_ID } from './types';
  */
 export type ResolveCanvasData = (dataRef: string) => GraphData | undefined;
 
-interface CanvasBoardValue {
+interface AppPanelsValue {
   resolveData: ResolveCanvasData;
   /** Live engine per `canvasId` — `null` while one is mounting or after it unmounts. */
   engines: Readonly<Record<string, GraphCanvas | null>>;
   register: (canvasId: string, canvas: GraphCanvas | null) => void;
 }
 
-const CanvasBoardContext = createContext<CanvasBoardValue | null>(null);
+const AppPanelsContext = createContext<AppPanelsValue | null>(null);
 
-/** Props of {@link CanvasBoardProvider}. */
-export interface CanvasBoardProviderProps {
+/** Props of {@link AppPanelsProvider}. */
+export interface AppPanelsProviderProps {
   /** Resolves each `canvas` panel's `dataRef`. Keep the reference stable. */
   resolveData: ResolveCanvasData;
   /** One `Board`, a `BoardPages`, or anything that renders this package's panels. */
@@ -27,32 +27,31 @@ export interface CanvasBoardProviderProps {
 }
 
 /**
- * The shared state a board's canvas panels need: how to resolve a `dataRef`,
+ * The shared state a board's app panels need: how to resolve a `dataRef`,
  * and which live engine answers to which `canvasId`. A `canvas` panel registers
- * its engine here once ready; `canvas-inspector` / `canvas-layers` /
- * `canvas-table` look it up.
+ * its engine here once ready; host code reads it with `usePanelApp(canvasId)`.
  *
- * Board panels only receive their own JSON options, and the canvas is a
- * *sibling* of the panels that read it, so the engine has to travel through
- * something both share. This is that, scoped to the subtree — no module state,
- * so any number of boards can sit on one page. `canvasId`s must be unique within
+ * Board panels only receive their own JSON options, so the engine travels
+ * through something the panel and the host share. This is that, scoped to the
+ * subtree — no module state, so any number of boards can sit on one page.
+ * `canvasId`s must be unique within
  * one provider (wrap `BoardPages` in one, and give each page's canvas its own id).
  */
-export function CanvasBoardProvider({ resolveData, children }: CanvasBoardProviderProps) {
+export function AppPanelsProvider({ resolveData, children }: AppPanelsProviderProps) {
   const [engines, setEngines] = useState<Record<string, GraphCanvas | null>>({});
   const register = useCallback((canvasId: string, canvas: GraphCanvas | null) => {
     setEngines((prev) => (prev[canvasId] === canvas ? prev : { ...prev, [canvasId]: canvas }));
   }, []);
   const value = useMemo(() => ({ resolveData, engines, register }), [resolveData, engines, register]);
-  return <CanvasBoardContext.Provider value={value}>{children}</CanvasBoardContext.Provider>;
+  return <AppPanelsContext.Provider value={value}>{children}</AppPanelsContext.Provider>;
 }
 
 /** The nearest provider, or a named error when a panel is rendered without one. */
-export function useCanvasBoardContext(kind: string): CanvasBoardValue {
-  const value = useContext(CanvasBoardContext);
+export function useAppPanelsContext(kind: string): AppPanelsValue {
+  const value = useContext(AppPanelsContext);
   if (!value) {
     throw new Error(
-      `A "${kind}" panel must be rendered inside a <CanvasBoardProvider> (or use <CanvasBoard>, which includes one).`,
+      `A "${kind}" panel must be rendered inside a <AppPanelsProvider>.`,
     );
   }
   return value;
@@ -62,6 +61,6 @@ export function useCanvasBoardContext(kind: string): CanvasBoardValue {
  * The live engine of the board canvas named `canvasId` (default `"canvas"`), or
  * `null` until that canvas has mounted and registered.
  */
-export function useBoardCanvas(canvasId: string = DEFAULT_CANVAS_ID): GraphCanvas | null {
-  return useCanvasBoardContext('canvas-*').engines[canvasId] ?? null;
+export function usePanelApp(canvasId: string = DEFAULT_CANVAS_ID): GraphCanvas | null {
+  return useAppPanelsContext('canvas-*').engines[canvasId] ?? null;
 }

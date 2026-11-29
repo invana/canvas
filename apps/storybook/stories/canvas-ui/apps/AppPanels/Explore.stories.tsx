@@ -29,8 +29,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { BoardSpec, PanelSpec } from "@invana/boards";
-import { CanvasBoard, type CanvasPanelKinds } from "@invana/canvas-ui/boards";
+import { Board, type BoardSpec, type PanelSpec } from "@invana/boards";
+import { APP_PANELS, AppPanelsProvider, type AppPanelKinds } from "@invana/canvas-ui/app-panels";
 import type { GraphData } from "@invana/graph";
 import { BookOpen, MoreHorizontal, RefreshCw, Share2 } from "lucide-react";
 
@@ -488,7 +488,7 @@ function resolveRef(ref: string, reads: Map<string, PanelRead>): Ref {
   };
 }
 
-type Kinds = CanvasPanelKinds;
+type Kinds = AppPanelKinds;
 
 /** The model's hue and the type's key, as the engine would answer them for `AirRoutes.airport`. */
 const AIRPORT_STYLING = {
@@ -695,7 +695,7 @@ interface Args {
 }
 
 const meta: Meta<Args> = {
-  title: "canvas-ui/boards/ExploreBoard",
+  title: "canvas-ui/apps/AppPanels/Explore",
   args: { minutesLater: 0 },
   argTypes: {
     minutesLater: { control: { type: "range", min: 0, max: 30, step: 1 } },
@@ -738,19 +738,21 @@ function ExploreBoard({ minutesLater }: Args) {
 
   return (
     <div className="bg-background text-foreground h-dvh w-dvw">
-      <CanvasBoard
-        spec={spec}
-        resolveData={resolveData}
-        icons={ICONS}
-        onAction={(id) => {
-          if (id === "refresh") refresh();
-        }}
-      />
+      <AppPanelsProvider resolveData={resolveData}>
+        <Board<AppPanelKinds>
+          registry={APP_PANELS}
+          spec={spec}
+          icons={ICONS}
+          onAction={(id) => {
+            if (id === "refresh") refresh();
+          }}
+        />
+      </AppPanelsProvider>
     </div>
   );
 }
 
 export const Default: Story = {
-  name: "ExploreBoard",
+  name: "Explore",
   render: (args) => <ExploreBoard {...args} />,
 };

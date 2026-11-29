@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Presenter, useStepper, type PresenterStep } from '@invana/ui';
 import type { GraphCanvas } from '@invana/graph';
 
-import { useCanvasBoardContext } from './provider';
+import { useAppPanelsContext } from './provider';
 
 /** Where a canvas looks on a step: all of it, or the records lit. */
 export type StoryCamera = 'fit' | 'focus';
@@ -17,8 +17,8 @@ export interface CanvasLit {
   camera?: StoryCamera;
 }
 
-/** One step of a {@link BoardStory}: what is said, over which panel, and what is lit on a canvas. */
-export interface BoardStoryStep {
+/** One step of a {@link AppStory}: what is said, over which panel, and what is lit on a canvas. */
+export interface AppStoryStep {
   id: string;
   /** The step's heading. */
   title: ReactNode;
@@ -43,11 +43,11 @@ const INTENT = { fit: 'all', focus: 'focus' } as const;
  * camera to where it was before the script first touched it. Focus is a runtime state, so nothing
  * the viewer did (expanded or hidden nodes) is changed.
  *
- * Needs a {@link CanvasBoardProvider} above it and a `FocusBehaviour` on the canvas
+ * Needs a {@link AppPanelsProvider} above it and a `FocusBehaviour` on the canvas
  * (`ExplorerApp` has one).
  */
 export function useCanvasScript() {
-  const { engines } = useCanvasBoardContext('canvas script');
+  const { engines } = useAppPanelsContext('canvas script');
   const live = useRef(engines);
   live.current = engines;
   const seen = useRef(new Map<string, { x: number; y: number; zoom: number }>());
@@ -80,11 +80,11 @@ export function useCanvasScript() {
   return useMemo(() => ({ show, release }), [show, release]);
 }
 
-/** Props of {@link BoardStory}. */
-export interface BoardStoryProps {
-  steps: readonly BoardStoryStep[];
+/** Props of {@link AppStory}. */
+export interface AppStoryProps {
+  steps: readonly AppStoryStep[];
   /** The step on show, or `null` once the story is closed. Draw the panel focus from it. */
-  onStep: (step: BoardStoryStep | null) => void;
+  onStep: (step: AppStoryStep | null) => void;
   /** The ✕. Unmount the story in it. */
   onClose: () => void;
   /** The presenter's accessible name. */
@@ -100,9 +100,9 @@ export interface BoardStoryProps {
  * It knows nothing of where a step comes from. A step is applied again whenever `steps` changes
  * while it shows — a re-read hands it new steps — so keep `steps` memoised: a new array every
  * render re-lights the canvas every render. Mount it inside the board's
- * {@link CanvasBoardProvider}, in a `relative` container.
+ * {@link AppPanelsProvider}, in a `relative` container.
  */
-export function BoardStory({ steps, onStep, onClose, label, playEvery = 5000 }: BoardStoryProps) {
+export function AppStory({ steps, onStep, onClose, label, playEvery = 5000 }: AppStoryProps) {
   const stepper = useStepper({ count: steps.length, initial: 0, playEvery });
   const script = useCanvasScript();
   const step = steps[Math.max(stepper.index, 0)];

@@ -10,7 +10,7 @@
   "typedocOptions": {
     "entryPoints": [
       "src/index.ts",
-      "src/boards/index.ts"
+      "src/apps/panel/index.ts"
     ]
   },
   "scripts": {
@@ -98,10 +98,10 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./boards": {
-      "types": "./dist/boards.d.ts",
-      "import": "./dist/boards.js",
-      "default": "./dist/boards.js"
+    "./app-panels": {
+      "types": "./dist/app-panels.d.ts",
+      "import": "./dist/app-panels.js",
+      "default": "./dist/app-panels.js"
     }
   },
   "files": [

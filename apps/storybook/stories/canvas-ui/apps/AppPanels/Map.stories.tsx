@@ -18,8 +18,8 @@ import 'maplibre-gl/dist/maplibre-gl.css?inline';
 
 import { useCallback } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CanvasBoard, type CanvasPanelKinds } from '@invana/canvas-ui/boards';
-import type { BoardSpec } from '@invana/boards';
+import { APP_PANELS, AppPanelsProvider, type AppPanelKinds } from '@invana/canvas-ui/app-panels';
+import { Board, type BoardSpec } from '@invana/boards';
 import { airports } from '@invana/graph-datasets';
 import type { GraphData } from '@invana/graph';
 
@@ -37,7 +37,7 @@ interface Args {
 }
 
 const meta: Meta<Args> = {
-  title: 'canvas-ui/boards/BoardMap',
+  title: 'canvas-ui/apps/AppPanels/Map',
   args: { basemap: 'themed' },
   argTypes: { basemap: { control: 'inline-radio', options: ['themed', 'none'], description: 'The theme\'s basemap, or none' } },
   parameters: { layout: 'fullscreen' },
@@ -45,9 +45,9 @@ const meta: Meta<Args> = {
 export default meta;
 type Story = StoryObj<Args>;
 
-function BoardMap({ basemap }: Args) {
+function MapBoard({ basemap }: Args) {
   const resolveData = useCallback(() => GRAPH, []);
-  const spec: BoardSpec<CanvasPanelKinds> = {
+  const spec: BoardSpec<AppPanelKinds> = {
     title: 'Airports in Asia',
     rows: [
       {
@@ -73,9 +73,11 @@ function BoardMap({ basemap }: Args) {
   };
   return (
     <div className="bg-background text-foreground h-dvh w-dvw">
-      <CanvasBoard spec={spec} resolveData={resolveData} />
+      <AppPanelsProvider resolveData={resolveData}>
+        <Board<AppPanelKinds> registry={APP_PANELS} spec={spec} />
+      </AppPanelsProvider>
     </div>
   );
 }
 
-export const Default: Story = { name: 'BoardMap', render: (args) => <BoardMap {...args} /> };
+export const Default: Story = { name: 'Map', render: (args) => <MapBoard {...args} /> };
