@@ -16,6 +16,7 @@
 
 import type { CanvasConfig, ToolbarItemSpec } from '@invana/canvas';
 import type { AppModeSpec } from '@invana/canvas-react';
+import { catalogItems } from '../toolbar/catalog';
 import {
   DEFAULT_LAYOUT_PRESETS,
   type GraphEdge,
@@ -86,44 +87,36 @@ export const ANNOTATE_TOOLS: readonly ToolbarItemSpec[] = (
 }));
 
 /** The row while working: the picker, then the mode's tools. */
-export const BOARD_ROW_ITEMS: readonly ToolbarItemSpec[] = [
-  { type: 'widget', widget: 'board-mode' },
+export const BOARD_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
+  'board-mode',
   { type: 'divider' },
-  { type: 'widget', widget: 'pointer-tools' },
+  'pointer-tools',
   // Layout ▾ — the preset cards over `layout.preset`, the same binding as right-click *Layout…*.
   { type: 'divider' },
-  { type: 'widget', widget: 'layout-presets' },
+  'layout-presets',
   { type: 'divider', modes: ['edit', 'annotate'] },
   { type: 'toggle', key: 'add', command: 'tool.active', args: { value: 'add' }, icon: 'node-add', label: 'Add node (N)', modes: ['edit'] },
   { type: 'toggle', key: 'connect', command: 'tool.active', args: { value: 'connect' }, icon: 'connect', label: 'Connect (C)', modes: ['edit'] },
   ...ANNOTATE_TOOLS,
   { type: 'divider', modes: ['edit', 'annotate'] },
-  { type: 'command', key: 'undo', command: 'history.undo', icon: 'undo', label: 'Undo (⌘Z)', modes: ['edit', 'annotate'] },
-  { type: 'command', key: 'redo', command: 'history.redo', icon: 'redo', label: 'Redo (⇧⌘Z)', modes: ['edit', 'annotate'] },
-  { type: 'command', key: 'redraw', command: 'graph.redraw', icon: 'refresh', label: 'Redraw', modes: ['edit', 'annotate'] },
-];
+  { key: 'undo', label: 'Undo (⌘Z)', modes: ['edit', 'annotate'] },
+  { key: 'redo', label: 'Redo (⇧⌘Z)', modes: ['edit', 'annotate'] },
+  { key: 'redraw', modes: ['edit', 'annotate'] },
+]);
 
 /** The row while viewing: the picker alone (Focus), or with the stepper (Present). */
-export const BOARD_VIEW_ROW_ITEMS: readonly ToolbarItemSpec[] = [
-  { type: 'widget', widget: 'board-mode' },
+export const BOARD_VIEW_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
+  'board-mode',
   { type: 'divider', modes: ['present'] },
-  { type: 'widget', widget: 'playbook-stepper', modes: ['present'] },
-];
+  { key: 'playbook-stepper', modes: ['present'] },
+]);
 
 /** The view dock's bar, under the minimap. */
-export const BOARD_DOCK_ITEMS: readonly ToolbarItemSpec[] = [
-  { type: 'widget', widget: 'zoom-field' },
-  { type: 'command', key: 'fit', command: 'camera.fit', icon: 'fit', label: 'Fit to screen (⇧1)' },
-  {
-    type: 'toggle',
-    key: 'lock',
-    command: 'view.lock',
-    icon: 'lock-open',
-    activeIcon: 'lock',
-    label: 'Lock the view',
-    activeLabel: 'Unlock the view',
-  },
-];
+export const BOARD_DOCK_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
+  'zoom-field',
+  { key: 'fit', icon: 'fit', label: 'Fit to screen (⇧1)' },
+  { key: 'lock', label: 'Lock the view', activeLabel: 'Unlock the view' },
+]);
 
 /** Network · Tree · Flow · Radial — Network on the board's own force layout. */
 export const BOARD_LAYOUT_PRESETS = remapLayoutPresets(DEFAULT_LAYOUT_PRESETS, {

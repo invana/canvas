@@ -35,7 +35,7 @@ export function HistoryToolbar({
   const specs: ToolbarItemSpec[] = [
     ...catalogItems(['undo', 'redo']),
     ...(showRedraw
-      ? [{ type: 'command', key: 'redraw', command: 'graph.redraw', ...(layerId ? { args: { layerId } } : {}), icon: 'refresh', label: 'Redraw' } as ToolbarItemSpec]
+      ? catalogItems([layerId ? { key: 'redraw', args: { layerId } } : 'redraw'])
       : []),
   ];
   const items = useToolbarItems(specs, { canvas });

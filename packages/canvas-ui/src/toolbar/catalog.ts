@@ -102,9 +102,23 @@ const ITEMS = defineToolbarItems([
     label: 'Run layout',
     activeLabel: 'Stop layout',
   },
+  { type: 'command', key: 'redraw', command: 'graph.redraw', icon: 'refresh', label: 'Redraw' },
   // Modeller
   { type: 'choice', key: 'tool', command: 'tool.active', label: 'Tool', display: 'segmented' },
   { type: 'choice', key: 'node-kind', command: 'tool.nodeKind', label: 'Shape' },
+  // Widgets — each draws itself; `options` override by key (`{ key: 'export-image', options: { filename } }`).
+  { type: 'widget', key: 'export-image', widget: 'export-image' },
+  { type: 'widget', key: 'export-state', widget: 'export-state' },
+  { type: 'widget', key: 'minimap-toggle', widget: 'minimap-toggle' },
+  { type: 'widget', key: 'devinfo-toggle', widget: 'devinfo-toggle' },
+  { type: 'widget', key: 'layout-presets', widget: 'layout-presets' },
+  { type: 'widget', key: 'playbook-stepper', widget: 'playbook-stepper' },
+  { type: 'widget', key: 'view-readout', widget: 'view-readout' },
+  { type: 'widget', key: 'fullscreen', widget: 'fullscreen' },
+  { type: 'widget', key: 'graph-legend', widget: 'graph-legend' },
+  { type: 'widget', key: 'board-mode', widget: 'board-mode' },
+  { type: 'widget', key: 'pointer-tools', widget: 'pointer-tools' },
+  { type: 'widget', key: 'zoom-field', widget: 'zoom-field' },
 ]);
 
 /** Every built-in toolbar item, keyed by name (its `key`). */
