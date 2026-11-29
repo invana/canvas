@@ -36,7 +36,7 @@ export const Panel: Story = {
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={register}>
       <Toolbar
         id="states"
-        position="right"
+        region="right"
         items={[
           { type: 'panel', key: 'legend', panel: 'legend', icon: 'legend', label: 'Legend' },
           { type: 'panel', key: 'styling', panel: 'styling', icon: 'palette', label: 'Styling' },

@@ -17,7 +17,7 @@ const ITEMS = catalogItems(['zoom-in', 'zoom-out', 'fit', { type: 'divider', key
 export const Normal: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
-      <Toolbar id="states" position="top" items={ITEMS} />
+      <Toolbar id="states" region="top" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

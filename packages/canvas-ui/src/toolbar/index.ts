@@ -1,7 +1,8 @@
 export { Toolbars } from './Toolbars';
 export type { ToolbarsProps } from './Toolbars';
 export { HeaderToolbars, RegionToolbars, hasRegionToolbars } from './HeaderToolbars';
-export type { ToolbarRow, HeaderToolbarsProps, HeaderRegion, RegionToolbarsProps } from './HeaderToolbars';
+export type { HeaderToolbarsProps, HeaderRegion, RegionToolbarsProps } from './HeaderToolbars';
+export type { ToolbarRow } from './regions';
 export { ToolbarItems, useToolbarItems } from './ToolbarItems';
 export type { ToolbarItemsProps, UseToolbarItemsOptions } from './ToolbarItems';
 export { DEFAULT_TOOLBAR_ICONS } from './icons';

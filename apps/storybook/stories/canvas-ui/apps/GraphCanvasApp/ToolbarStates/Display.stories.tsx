@@ -18,9 +18,9 @@ const ITEMS = catalogItems(['zoom-in', 'zoom-out', 'fit', 'lock']);
 export const Display: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
-      <Toolbar id="icon" position="top-left" display="icon" items={ITEMS} />
-      <Toolbar id="icon-text" position="top-right" display="icon-text" items={ITEMS} />
-      <Toolbar id="text" position="bottom" display="text" items={ITEMS} />
+      <Toolbar id="icon" region="top-left" display="icon" items={ITEMS} />
+      <Toolbar id="icon-text" region="top-right" display="icon-text" items={ITEMS} />
+      <Toolbar id="text" region="bottom" display="text" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

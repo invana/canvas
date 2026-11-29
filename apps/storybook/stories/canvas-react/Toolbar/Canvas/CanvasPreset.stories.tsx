@@ -61,8 +61,8 @@ export const CanvasPreset: Story = {
         <WheelZoomBehaviour id="zoom" />
         <CanvasThemeSync />
 
-        <Toolbar id="canvas" position="bottom" items={CANVAS_TOOLBAR_ITEMS} />
-        <Toolbar id="theme" position="top-right" items={THEME_TOOLBAR_ITEMS} />
+        <Toolbar id="canvas" region="bottom" items={CANVAS_TOOLBAR_ITEMS} />
+        <Toolbar id="theme" region="top-right" items={THEME_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </Canvas>

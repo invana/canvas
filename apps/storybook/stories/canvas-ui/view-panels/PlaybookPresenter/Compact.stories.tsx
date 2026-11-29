@@ -106,7 +106,7 @@ function Presenting() {
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} widgets={widgets}>
       <Toolbar
         id="tools"
-        position="top-left"
+        region="top-left"
         offset={12}
         items={
           presenting
@@ -116,7 +116,7 @@ function Presenting() {
       />
       <Toolbar
         id="presenter"
-        position="bottom"
+        region="bottom"
         offset={12}
         surface={false}
         visible={presenting}

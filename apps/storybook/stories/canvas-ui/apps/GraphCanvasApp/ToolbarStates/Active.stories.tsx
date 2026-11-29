@@ -23,7 +23,7 @@ const lockOnLoad = (canvas: Canvas | null): void => {
 export const Active: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={lockOnLoad}>
-      <Toolbar id="states" position="top" items={ITEMS} />
+      <Toolbar id="states" region="top" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

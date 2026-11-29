@@ -18,9 +18,9 @@ const ITEMS = catalogItems(['zoom-in', 'zoom-out', 'fit']);
 export const Align: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
-      <Toolbar id="start" position="top" stretch align="start" items={ITEMS} />
-      <Toolbar id="center" position="bottom" stretch align="center" items={ITEMS} />
-      <Toolbar id="end" position="right" stretch align="end" items={ITEMS} />
+      <Toolbar id="start" region="top" stretch align="start" items={ITEMS} />
+      <Toolbar id="center" region="bottom" stretch align="center" items={ITEMS} />
+      <Toolbar id="end" region="right" stretch align="end" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

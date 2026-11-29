@@ -128,7 +128,7 @@ export function BoardPanels({ panels, defaultOpen = null, onOpenChange, offset =
     <>
       <Toolbar
         id="board-rail"
-        position="top-right"
+        region="top-right"
         offset={offset}
         orientation="vertical"
         surface="hairline"

@@ -1,7 +1,7 @@
 # @invana/canvas-store — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (343 exports)
+## . (342 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -236,8 +236,7 @@ ToolbarItemResolver
 ToolbarItemSpec
 ToolbarLinkItemSpec
 ToolbarPanelItemSpec
-ToolbarPlacement
-ToolbarPosition
+ToolbarRegion
 ToolbarSlotItemSpec
 ToolbarSpec
 ToolbarTextItemSpec

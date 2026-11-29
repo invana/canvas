@@ -57,8 +57,8 @@ export const Zoom: Story = {
         <DragPanBehaviour id="pan" />
         <WheelZoomBehaviour id="zoom" />
 
-        <Toolbar id="zoom-levels" position="top" items={ZOOM_LEVEL_TOOLBAR_ITEMS} />
-        <Toolbar id="zoom" position="bottom-right" orientation="vertical" items={ZOOM_TOOLBAR_ITEMS} />
+        <Toolbar id="zoom-levels" region="top" items={ZOOM_LEVEL_TOOLBAR_ITEMS} />
+        <Toolbar id="zoom" region="bottom-right" orientation="vertical" items={ZOOM_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </Canvas>

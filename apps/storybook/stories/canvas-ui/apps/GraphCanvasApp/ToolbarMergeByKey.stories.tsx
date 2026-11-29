@@ -36,7 +36,7 @@ export const ToolbarMergeByKey: Story = {
   name: 'Toolbar merge by key',
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
-      <Toolbar id="explore" position="top" items={ITEMS} />
+      <Toolbar id="explore" region="top" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

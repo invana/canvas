@@ -37,7 +37,7 @@ export const Badge: Story = {
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={register}>
       <Toolbar
         id="states"
-        position="top"
+        region="top"
         items={[
           { type: 'panel', key: 'changes', panel: 'changes', icon: 'changes', label: 'Changes', badge: 'story.changes' },
           { type: 'panel', key: 'pinned', panel: 'pinned', icon: 'locate', label: 'Pinned', badge: 'story.pinned' },

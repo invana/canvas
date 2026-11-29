@@ -18,7 +18,7 @@ type Story = StoryObj;
 const PANELS: Record<string, ToolbarSpec> = {
   tools: {
     kind: 'toolbar',
-    position: 'top-left',
+    region: 'top-left',
     items: [
       { type: 'command', key: 'fit', command: 'camera.fit', icon: 'maximize', label: 'Fit', shortcut: '⇧1', density: 'hover' },
       {

@@ -68,7 +68,7 @@ export function buildHeaderNav(
   const live = ctx.canvas != null;
 
   // Each region: its code slot first, then the toolbars saved into it
-  // (`placement: 'header-<region>'`) — so the Studio can add to an app's header
+  // (`region: 'header-<region>'`) — so the Studio can add to an app's header
   // without the app giving up its own content.
   const saved = (region: HeaderRegion) => (live ? <HeaderToolbars region={region} canvas={ctx.canvas} /> : null);
   const leftNode = (

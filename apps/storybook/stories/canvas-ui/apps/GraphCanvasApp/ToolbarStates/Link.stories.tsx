@@ -18,7 +18,7 @@ export const Link: Story = {
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
       <Toolbar
         id="states"
-        position="top"
+        region="top"
         items={[
           { type: 'link', key: 'here', href: '#', icon: 'info', label: 'About this graph' },
           { type: 'link', key: 'docs', href: 'https://example.com/docs', target: '_blank', icon: 'info', label: 'Docs', text: 'Docs' },

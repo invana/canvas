@@ -7,8 +7,9 @@ import { ARG_DEFAULT, NO_ICON, NO_SHORTCUT, type ArgFieldValue, type CommandArgD
 const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'];
 
 /** Where a panel can be drawn. */
-const PLACEMENTS = [
-  { label: 'Over the canvas', value: 'canvas' },
+/** Every region: the nine anchors over the canvas, then the header and footer. */
+const REGIONS = [
+  ...ANCHORS.map((a) => ({ label: `Canvas · ${a}`, value: a })),
   { label: 'Header · left', value: 'header-left' },
   { label: 'Header · centre', value: 'header-center' },
   { label: 'Header · right', value: 'header-right' },
@@ -64,15 +65,16 @@ const PRESENTATION_FIELDS: FieldConfig[] = [
 ];
 
 /**
- * Panel-level fields: placement, position (anchor or insets), offset, flow and
- * chrome. A function of the current values so only the fields that apply show
- * — a header- or footer-placed panel has no position, offset, flow or stretch.
+ * Toolbar-level fields: region, position (the region's anchor or insets),
+ * offset, flow and chrome. A function of the current values so only the fields
+ * that apply show — a toolbar in the header or footer has no position, offset,
+ * flow or stretch.
  */
-export function toolbarFields(positionMode: string, placement = 'canvas'): FieldConfig[] {
-  const placementField: FieldConfig = { name: 'placement', type: 'select', label: 'Placement', options: PLACEMENTS };
-  if (placement !== 'canvas') {
+export function toolbarFields(positionMode: string, region = 'top-left'): FieldConfig[] {
+  const regionField: FieldConfig = { name: 'region', type: 'select', label: 'Region', options: REGIONS };
+  if (region.startsWith('header-') || region.startsWith('footer-')) {
     return [
-      placementField,
+      regionField,
       SURFACE_FIELD,
       ...PRESENTATION_FIELDS,
       { name: 'visible', type: 'boolean', label: 'Visible', control: 'checkbox' },
@@ -87,18 +89,17 @@ export function toolbarFields(positionMode: string, placement = 'canvas'): Field
           { name: 'insetLeft', type: 'text', label: 'Left' },
         ]
       : [
-          { name: 'anchor', type: 'select', label: 'Anchor', options: ANCHORS.map((a) => ({ label: a, value: a })) },
           { name: 'offsetX', type: 'number', label: 'Offset X', min: 0, step: 1 },
           { name: 'offsetY', type: 'number', label: 'Offset Y', min: 0, step: 1 },
         ];
   return [
-    placementField,
+    regionField,
     {
       name: 'positionMode',
       type: 'select',
       label: 'Position',
       options: [
-        { label: 'Anchor', value: 'anchor' },
+        { label: 'At the region', value: 'anchor' },
         { label: 'Insets', value: 'insets' },
       ],
     },

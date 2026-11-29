@@ -48,7 +48,7 @@ const ITEMS = catalogItems([
 export const Hidden: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={register}>
-      <Toolbar id="states" position="top" items={ITEMS} />
+      <Toolbar id="states" region="top" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

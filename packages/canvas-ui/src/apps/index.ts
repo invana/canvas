@@ -5,7 +5,7 @@
 // orchestrator's runtime wiring stays private.
 export { GraphCanvasApp } from './GraphCanvasApp';
 // The bundle's opinionated default `CanvasConfig` — reuse it as shared defaults
-// across `<GraphCanvasApp>` instances (`deepMerge(graphCanvasAppBaseConfig, {…})`).
+// across `<GraphCanvasApp>` instances (`mergeConfig(graphCanvasAppBaseConfig, {…}, resolveToolbarItem)`).
 export { BASE_CONFIG as graphCanvasAppBaseConfig, LAYOUT_PRESETS as graphCanvasAppLayoutPresets } from './GraphCanvasAppRoot';
 // Reusable host-theme → engine-`ThemeBehaviour` bridge; drop inside any canvas
 // (incl. nested) whose rendered theme should follow the app's light/dark toggle.
@@ -17,7 +17,10 @@ export type {
 } from './GraphCanvasApp';
 // The engine half on its own — for hosts that lay the canvas out themselves (a
 // board, a split view). `GraphCanvasApp` is these two plus `AppLayoutV2`.
-export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp } from './GraphCanvasAppRoot';
+export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec } from './GraphCanvasAppRoot';
+// The app as JSON — layout, region toolbars, panels — and the merge of a host's overrides.
+export { mergeAppSpec } from './appSpec';
+export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './appSpec';
 export type {
   GraphCanvasAppRootProps,
   GraphCanvasAppSurfaceProps,

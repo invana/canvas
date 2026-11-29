@@ -28,7 +28,7 @@ function TooLarge() {
   return (
     <GraphCanvasApp data={lesMiserables} showHeader={false} config={CONFIG} onReady={onReady}>
       <ElkLayout id="elk" targetLayerId="graph" />
-      <Toolbar id="layout" position="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
+      <Toolbar id="layout" region="top-left" offset={12} items={[{ type: 'widget', widget: 'layout-presets' }]} />
     </GraphCanvasApp>
   );
 }

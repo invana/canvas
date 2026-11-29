@@ -118,10 +118,10 @@ export const BoardContextMenusStory: Story = {
         {/* Tree, Flow and Radial are ELK presets — without it the Layout card offers Network alone. */}
         <ElkLayout id="elk" targetLayerId="graph" />
         <MiniMapLayer backgroundLayerId="background" position="bottom-left" />
-        <Toolbar id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
+        <Toolbar id="row" region="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
         <Toolbar
           id="hint"
-          placement="footer-left"
+          region="footer-left"
           items={[{ type: 'text', text: 'Right-click the board, a node or a relationship · Shift-drag to select several' }]}
         />
         <BoardContextMenus board={BOARD} node={NODE} edge={EDGE} selection={SELECTION} />

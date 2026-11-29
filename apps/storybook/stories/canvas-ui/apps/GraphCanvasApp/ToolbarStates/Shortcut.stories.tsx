@@ -24,7 +24,7 @@ const ITEMS = catalogItems([
 export const Shortcut: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false}>
-      <Toolbar id="states" position="top" items={ITEMS} />
+      <Toolbar id="states" region="top" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

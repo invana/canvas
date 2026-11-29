@@ -43,10 +43,10 @@ export const ToolbarsStory: Story = {
       <ElkLayout id="layered" targetLayerId="graph" fitPadding={null} />
 
       <GraphClipboardProvider>
-        <Toolbar id="graph-controls" position="top" items={GRAPH_TOOLBAR_ITEMS} />
+        <Toolbar id="graph-controls" region="top" items={GRAPH_TOOLBAR_ITEMS} />
         <Toolbar
           id="edit"
-          position="left"
+          region="left"
           items={[
             ...EDIT_TOOLBAR_ITEMS,
             { type: 'divider' },
@@ -56,7 +56,7 @@ export const ToolbarsStory: Story = {
         />
         <Toolbar
           id="view"
-          position="bottom-right"
+          region="bottom-right"
           items={[...ZOOM_TOOLBAR_ITEMS, { type: 'divider' }, { type: 'widget', widget: 'minimap-toggle', options: { defaultOn: false } }]}
         />
       </GraphClipboardProvider>

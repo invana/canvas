@@ -100,14 +100,14 @@ export const DeckStory: Story = {
       <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={onReady} widgets={widgets}>
         <Toolbar
           id="tools"
-          position="top-left"
+          region="top-left"
           offset={12}
           visible={!presenting}
           items={[{ type: 'widget', widget: 'present' }]}
         />
         <Toolbar
           id="deck"
-          position="bottom"
+          region="bottom"
           offset={12}
           surface={false}
           visible={presenting}

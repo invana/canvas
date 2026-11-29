@@ -57,6 +57,7 @@ import { EntranceBehaviour } from '@invana/canvas-react';
 import { ColorByBehaviour } from '@invana/canvas-react';
 import { ThemeBehaviour } from '@invana/canvas-react';
 import { Toolbars } from '../toolbar';
+import { appToolbars, mergeAppSpec, type AppSpec } from './appSpec';
 import { AppRegistryProvider, useRegisterCommands, type AppCommand, type AppRegistryProviderProps } from '../registry/AppRegistry';
 
 // ─── Cross-cutting types ──────────────────────────────────────────────────────
@@ -362,6 +363,13 @@ interface SurfaceValue {
 }
 
 const SurfaceContext = createContext<SurfaceValue | null>(null);
+/** The app's merged JSON, for the layout half. */
+const AppSpecContext = createContext<AppSpec>({});
+
+/** The nearest root's app JSON — its layout, regions and panels, overrides merged in. */
+export function useAppSpec(): AppSpec {
+  return useContext(AppSpecContext);
+}
 const AppContext = createContext<GraphCanvasAppControlContext | null>(null);
 
 /** Props of {@link GraphCanvasAppRoot}: the engine, and the box it scopes. */
@@ -393,6 +401,13 @@ export interface GraphCanvasAppRootProps {
   preference?: RenderPreference;
   /** `true` = console performance metrics, unless {@link telemetry} is given. */
   debug?: boolean;
+  /**
+   * The app's JSON — its layout, the toolbars in its regions and its panels
+   * (a standard app's defaults). Keep the reference stable.
+   */
+  app?: AppSpec;
+  /** A host's changes to {@link app}, merged by name: regions, panels by `id`, items by `key`. */
+  overrides?: AppSpec;
   /** Panel components the app's panels may name, merged over the panel catalog. */
   panels?: AppRegistryProviderProps['panels'];
   /**
@@ -445,6 +460,8 @@ export function GraphCanvasAppRoot({
   telemetry: telemetryProp,
   preference,
   debug,
+  app,
+  overrides,
   panels,
   commands,
   icons,
@@ -497,12 +514,16 @@ export function GraphCanvasAppRoot({
     [canvas, themeKind, toggleMode],
   );
 
+  // The app's JSON, the host's overrides merged over it.
+  const appSpec = useMemo(() => mergeAppSpec(app ?? {}, overrides), [app, overrides]);
+
   // Bundle on → merge over the defaults; off → the arrangement owns the whole
-  // config. Either way toolbar items merge by key and resolve from the catalog.
-  const mergedConfig = useMemo(
-    () => (config ? mergeConfig(bundle ? BASE_CONFIG : {}, config, resolveToolbarItem) : bundle ? BASE_CONFIG : {}),
-    [bundle, config],
-  );
+  // config. The app's region toolbars sit between the two, so `config` still
+  // has the last word. Toolbar items merge by key and resolve from the catalog.
+  const mergedConfig = useMemo(() => {
+    const base = mergeConfig(bundle ? BASE_CONFIG : {}, appToolbars(appSpec, resolveToolbarItem), resolveToolbarItem);
+    return config ? mergeConfig(base, config, resolveToolbarItem) : base;
+  }, [bundle, config, appSpec]);
 
   // The bundle always carried the theme; off, it is opt-in.
   const followTheme = themeProp ?? bundle;
@@ -541,6 +562,7 @@ export function GraphCanvasAppRoot({
       {...(widgets ? { widgets } : {})}
     >
     <AppContext.Provider value={ctx}>
+      <AppSpecContext.Provider value={appSpec}>
       <SurfaceContext.Provider value={surface}>
         <CanvasContext.Provider value={canvas}>
           <GraphCanvasContext.Provider value={canvas}>
@@ -562,6 +584,7 @@ export function GraphCanvasAppRoot({
           </GraphCanvasContext.Provider>
         </CanvasContext.Provider>
       </SurfaceContext.Provider>
+      </AppSpecContext.Provider>
     </AppContext.Provider>
     </AppRegistryProvider>
   );

@@ -18,7 +18,7 @@ type Story = StoryObj;
 const PANELS: Record<string, ToolbarSpec> = {
   rail: {
     kind: 'toolbar',
-    position: 'top-right',
+    region: 'top-right',
     orientation: 'vertical',
     align: 'start',
     display: 'icon-text',

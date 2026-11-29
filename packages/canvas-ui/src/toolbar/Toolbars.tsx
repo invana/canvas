@@ -7,6 +7,7 @@ import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/c
 import { ToolbarSizeContext, ToolbarControls, type ToolbarControl, type TooltipSide } from '../components';
 import { useToolbarItems } from './ToolbarItems';
 import { surfaceClass } from './surface';
+import { anchorOf, rowOf } from './regions';
 import { tidyDividers } from './tidyDividers';
 
 export interface ToolbarsProps {
@@ -17,37 +18,36 @@ export interface ToolbarsProps {
 }
 
 /** Default flow for an anchor: stacked on the side edges, a row everywhere else. */
-function defaultOrientation(position: ToolbarSpec['position']): 'horizontal' | 'vertical' {
-  return position === 'left' || position === 'right' ? 'vertical' : 'horizontal';
+function defaultOrientation(anchor: ToolbarAnchor): 'horizontal' | 'vertical' {
+  return anchor === 'left' || anchor === 'right' ? 'vertical' : 'horizontal';
 }
 
-/** Tooltips open away from the edge the panel hugs. */
-function tooltipSideFor(position: ToolbarSpec['position']): TooltipSide {
-  if (position === 'right') return 'left';
-  if (position === 'left') return 'right';
-  if (typeof position === 'string' && position.startsWith('bottom')) return 'top';
+/** Tooltips open away from the edge the toolbar hugs. */
+function tooltipSideFor(anchor: ToolbarAnchor): TooltipSide {
+  if (anchor === 'right') return 'left';
+  if (anchor === 'left') return 'right';
+  if (anchor.startsWith('bottom')) return 'top';
   return 'bottom';
 }
 
-/** `stretch` applies only to the four edge-centre anchors. */
+/** `stretch` applies only to the four edge-centre anchors, never with insets. */
 function stretches(spec: ToolbarSpec): boolean {
-  const p = spec.position;
-  return spec.stretch === true && (p === 'top' || p === 'bottom' || p === 'left' || p === 'right');
+  const a = anchorOf(spec);
+  return spec.stretch === true && !spec.insets && (a === 'top' || a === 'bottom' || a === 'left' || a === 'right');
 }
 
 /**
- * Absolute placement for a panel inside the positioned canvas host. A preset
- * anchor pins to its edge(s) at `offset` and centres on the free axis;
- * `stretch` spans the anchored edge instead of centring; insets pass through.
+ * Absolute placement for a toolbar inside the positioned canvas host. Its
+ * region's anchor pins to its edge(s) at `offset` and centres on the free axis;
+ * `stretch` spans the anchored edge instead of centring; `insets` pass through.
  */
 function placement(spec: ToolbarSpec): CSSProperties {
-  const position = spec.position ?? 'top-left';
-  if (typeof position !== 'string') return { position: 'absolute', ...position };
+  if (spec.insets) return { position: 'absolute', ...spec.insets };
+  const anchor = anchorOf(spec);
 
   const off = spec.offset ?? 8;
   const ox = typeof off === 'number' ? off : off.x;
   const oy = typeof off === 'number' ? off : off.y;
-  const anchor: ToolbarAnchor = position;
   const vertical = anchor.startsWith('top') ? 'top' : anchor.startsWith('bottom') ? 'bottom' : 'middle';
   const horizontal = anchor.endsWith('left') ? 'left' : anchor.endsWith('right') ? 'right' : 'middle';
   const stretch = stretches(spec);
@@ -167,7 +167,7 @@ function ToolbarView({
       ]
     : controls;
 
-  const orientation = spec.orientation ?? defaultOrientation(spec.position);
+  const orientation = spec.orientation ?? defaultOrientation(anchorOf(spec));
   const surface = spec.surface ?? true;
   const fill = stretches(spec);
   const width = spec.width;
@@ -199,7 +199,7 @@ function ToolbarView({
           )}
         >
           <ToolbarSizeContext.Provider value={spec.size ?? 'sm'}>
-            <ToolbarControls items={items} orientation={orientation} tooltipSide={tooltipSideFor(spec.position)} bare />
+            <ToolbarControls items={items} orientation={orientation} tooltipSide={tooltipSideFor(anchorOf(spec))} bare />
           </ToolbarSizeContext.Provider>
         </div>
       </div>
@@ -209,11 +209,11 @@ function ToolbarView({
 
 /**
  * Draws every **canvas-placed toolbar** in the canvas's
- * `definition.toolbars` — the UI projection of the panel specs, however
+ * `definition.toolbars` — the UI projection of the toolbar specs, however
  * they got there (`<Toolbar>` children, `canvas.update({ toolbars })`,
- * an imported state, the Studio). Panels with a `header-*` placement are left to
- * {@link HeaderToolbars}; a custom shell that doesn't mount it won't show
- * them.
+ * an imported state, the Studio). Toolbars in a `header-*` / `footer-*` region
+ * are left to {@link RegionToolbars}; a custom shell that doesn't mount it won't
+ * show them.
  *
  * Mount it once **inside** the `<Canvas>` / `<GraphCanvas>` (whose host is the
  * positioned ancestor the panels pin to). `GraphCanvasApp` mounts it for you.
@@ -237,7 +237,7 @@ export function Toolbars({ zIndex = 5, canvas }: ToolbarsProps): ReactNode {
   return (
     <>
       {Object.entries(panels).map(([id, spec]) =>
-        spec.visible === false || hidden.has(id) || !inAppMode(spec.modes, mode) || (spec.placement ?? 'canvas') !== 'canvas' ? null : (
+        spec.visible === false || hidden.has(id) || !inAppMode(spec.modes, mode) || rowOf(spec.region) !== null ? null : (
           <ToolbarView
             key={id}
             spec={spec}

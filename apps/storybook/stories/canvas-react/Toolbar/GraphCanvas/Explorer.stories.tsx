@@ -95,8 +95,8 @@ export const Explorer: Story = {
         <BrushSelectBehaviour targetLayerId="graph" enabled={false} />
         <LassoSelectBehaviour targetLayerId="graph" enabled={false} />
 
-        <Toolbar id="explorer" position="top" items={EXPLORER_TOOLBAR_ITEMS} />
-        <Toolbar id="zoom" position="bottom-right" items={ZOOM_TOOLBAR_ITEMS} />
+        <Toolbar id="explorer" region="top" items={EXPLORER_TOOLBAR_ITEMS} />
+        <Toolbar id="zoom" region="bottom-right" items={ZOOM_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </GraphCanvas>

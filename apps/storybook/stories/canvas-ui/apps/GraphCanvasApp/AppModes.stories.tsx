@@ -71,7 +71,7 @@ export const AppModesStory: Story = {
 
         <Toolbar
           id="row"
-          position="top-left"
+          region="top-left"
           offset={12}
           surface="hairline"
           modes={['explore', 'edit', 'annotate']}
@@ -102,7 +102,7 @@ export const AppModesStory: Story = {
         />
         <Toolbar
           id="row-view"
-          position="top-left"
+          region="top-left"
           offset={12}
           surface="hairline"
           modes={['focus', 'present']}
@@ -125,7 +125,7 @@ function ModeReadout() {
   return (
     <Toolbar
       id="mode-readout"
-      placement="footer-right"
+      region="footer-right"
       items={[{ type: 'text', text: `app.mode = ${mode ?? '—'} · Esc returns to Explore · ⌘\\ toggles Focus` }]}
     />
   );

@@ -10,7 +10,7 @@
  * slots: drop `<GraphStatusBar/>` on the left, `<CanvasMessageBar/>` on the right,
  * live stats wherever. A slot may be a node or a render-fn handed the live
  * {@link GraphCanvasAppControlContext}. After each slot come the toolbars
- * saved into that region (`placement: 'footer-<region>'`), as in the header.
+ * saved into that region (`region: 'footer-<region>'`), as in the header.
  * Shared types are imported **type-only**
  * from `./GraphCanvasApp` (erased at runtime → no cycle).
  */

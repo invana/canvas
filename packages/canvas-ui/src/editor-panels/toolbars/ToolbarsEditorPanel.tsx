@@ -55,15 +55,16 @@ function ToolbarForm({
   const form = useForm<ToolbarFormState>({ defaultValues: panelToForm(spec, descriptors, widgetDescriptors) });
   const { control, getValues, setValue, setError, clearErrors } = form;
   const positionMode = useWatch({ control, name: 'panel.positionMode' });
-  const placement = useWatch({ control, name: 'panel.placement' });
-  // Moving a panel between the canvas and the header takes that surface's
-  // card default (on over the canvas, off in the header).
-  const lastPlacement = useRef(placement);
+  const region = useWatch({ control, name: 'panel.region' });
+  // Moving a toolbar between the canvas and the header / footer takes that
+  // surface's card default (on over the canvas, off in a row).
+  const onCanvas = (r: string | undefined) => !r?.startsWith('header-') && !r?.startsWith('footer-');
+  const lastRegion = useRef(region);
   useEffect(() => {
-    const from = lastPlacement.current;
-    lastPlacement.current = placement;
-    if ((from === 'canvas') !== (placement === 'canvas')) setValue('panel.surface', placement === 'canvas' ? 'card' : 'none');
-  }, [placement, setValue]);
+    const from = lastRegion.current;
+    lastRegion.current = region;
+    if (onCanvas(from) !== onCanvas(region)) setValue('panel.surface', onCanvas(region) ? 'card' : 'none');
+  }, [region, setValue]);
   const [errors, setErrors] = useState<ToolbarFormError[]>([]);
 
   // The preset picker is its own tiny form: its value isn't part of the panel.
@@ -108,7 +109,7 @@ function ToolbarForm({
   return (
     <FormProvider {...form}>
       <div className="flex flex-col gap-4">
-        <FormField.ObjectField control={c} columns={2} labelPosition="top" name="panel" fields={toolbarFields(positionMode, placement)} />
+        <FormField.ObjectField control={c} columns={2} labelPosition="top" name="panel" fields={toolbarFields(positionMode, region)} />
 
         <ToolbarItemsField control={control} choices={choices} />
 

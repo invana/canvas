@@ -32,7 +32,7 @@ const ITEMS = catalogItems([
 export const Vertical: Story = {
   render: () => (
     <GraphCanvasApp data={lesMiserables} showHeader={false} onReady={register}>
-      <Toolbar id="states" position="left" orientation="vertical" items={ITEMS} />
+      <Toolbar id="states" region="left" orientation="vertical" items={ITEMS} />
     </GraphCanvasApp>
   ),
 };

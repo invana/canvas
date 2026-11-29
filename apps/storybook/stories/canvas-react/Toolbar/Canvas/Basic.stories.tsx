@@ -68,7 +68,7 @@ export const Basic: Story = {
         {/* Preset anchor: view controls, stacked in a column. */}
         <Toolbar
           id="view"
-          position="bottom-right"
+          region="bottom-right"
           orientation="vertical"
           items={[
             { type: 'command', command: 'camera.zoomIn', icon: 'zoom-in', label: 'Zoom in' },
@@ -81,14 +81,14 @@ export const Basic: Story = {
         />
 
         {/* Exact insets, with React children (a runtime slot, not persisted). */}
-        <Toolbar id="brand" position={{ top: 16, left: 16 }}>
+        <Toolbar id="brand" insets={{ top: 16, left: 16 }}>
           <span className="px-2 text-base font-semibold">Base canvas</span>
         </Toolbar>
 
         {/* Edge-centre anchor, bare (no card surface). The only item is static text. */}
         <Toolbar
           id="hint"
-          position="bottom"
+          region="bottom"
           surface={false}
           items={[{ type: 'text', text: 'Drag to pan · scroll to zoom · lock freezes panning' }]}
         />

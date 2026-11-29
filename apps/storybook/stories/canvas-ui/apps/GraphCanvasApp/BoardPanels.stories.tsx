@@ -94,7 +94,7 @@ export const BoardPanelsStory: Story = {
         <NodeCentralityBehaviour id="size-by-connections" enabled={false} />
         {/* What the Element panel reads: the clicked element. */}
         <ClickInspectBehaviour id="click-inspect" targetLayerId="graph" />
-        <Toolbar id="row" position="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
+        <Toolbar id="row" region="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'board-mode' }]} />
         <BoardPanels panels={panels} defaultOpen="legend" offset={12} />
         <CommandPalette />
       </GraphCanvasApp>

@@ -63,7 +63,7 @@ export const EmbeddedWidgetStory: Story = {
               with the canvas; the app draws them. */}
           <Toolbar
             id="controls"
-            position="bottom-left"
+            region="bottom-left"
             orientation="vertical"
             items={[
               ...ZOOM_TOOLBAR_ITEMS,

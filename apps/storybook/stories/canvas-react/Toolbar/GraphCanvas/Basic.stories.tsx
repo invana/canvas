@@ -77,7 +77,7 @@ const CONFIG: CanvasConfig = {
   toolbars: {
     layout: {
       kind: 'toolbar',
-      position: 'left',
+      region: 'left',
       items: [
         { type: 'command', command: 'layout.run', icon: 'play', label: 'Re-run layout' },
         { type: 'command', command: 'layout.stop', icon: 'stop', label: 'Stop layout' },
@@ -101,7 +101,7 @@ export const Basic: Story = {
         {/* A panel declared as a child. */}
         <Toolbar
           id="view"
-          position="bottom-right"
+          region="bottom-right"
           offset={{ x: 16, y: 16 }}
           items={[
             { type: 'command', command: 'camera.zoomOut', icon: 'zoom-out', label: 'Zoom out' },

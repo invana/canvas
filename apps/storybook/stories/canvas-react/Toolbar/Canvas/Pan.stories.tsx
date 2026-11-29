@@ -60,8 +60,8 @@ export const Pan: Story = {
         <DragPanBehaviour id="pan" />
         <WheelZoomBehaviour id="zoom" />
 
-        <Toolbar id="pan" position="top" items={PAN_TOOLBAR_ITEMS} />
-        <Toolbar id="pan-pad" position="bottom-right" items={PAN_PAD_TOOLBAR_ITEMS} />
+        <Toolbar id="pan" region="top" items={PAN_TOOLBAR_ITEMS} />
+        <Toolbar id="pan-pad" region="bottom-right" items={PAN_PAD_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </Canvas>

@@ -42,7 +42,7 @@ export interface CanvasControlsToolbarProps {
  * // in a header slot
  * header={{ right: <CanvasControlsToolbar orientation="horizontal" /> }}
  * // floating over the canvas
- * <Toolbar id="controls" position="bottom-left"><CanvasControlsToolbar /></Toolbar>
+ * <Toolbar id="controls" region="bottom-left"><CanvasControlsToolbar /></Toolbar>
  */
 export function CanvasControlsToolbar({
   icons,

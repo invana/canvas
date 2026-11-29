@@ -233,7 +233,7 @@ export function SchemaViewPanel({
         {/* The schema toolbar carries view-local callbacks, so it floats as a
             Toolbar slot (drawn, not persisted). */}
         {showToolbar ? (
-          <Toolbar id="schema-toolbar" position="top-left" surface={false}>
+          <Toolbar id="schema-toolbar" region="top-left" surface={false}>
             <SchemaToolbar
               nodeMode={nodeMode}
               onNodeModeChange={setNodeMode}
@@ -251,7 +251,7 @@ export function SchemaViewPanel({
         {/* Standard zoom controls (fit lives in the SchemaToolbar). */}
         <Toolbar
           id="schema-zoom"
-          position="bottom-left"
+          region="bottom-left"
           orientation="vertical"
           surface={false}
           items={[

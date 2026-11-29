@@ -39,7 +39,7 @@ export const ZoomFieldStory: Story = {
         <MiniMapLayer backgroundLayerId="background" position="bottom-left" width={184} height={116} margin={{ x: EDGE, y: EDGE + 32 }} />
         <Toolbar
           id="dock"
-          position="bottom-left"
+          region="bottom-left"
           offset={EDGE}
           surface="hairline"
           items={[
@@ -48,7 +48,7 @@ export const ZoomFieldStory: Story = {
             { type: 'toggle', key: 'lock', command: 'view.lock', icon: 'lock-open', activeIcon: 'lock', label: 'Lock the view', activeLabel: 'Unlock the view' }
           ]}
         />
-        <Toolbar id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout', options: { show: 'pan' } }]} />
+        <Toolbar id="readout" region="footer-right" items={[{ type: 'widget', widget: 'view-readout', options: { show: 'pan' } }]} />
       </GraphCanvasApp>
     );
   }

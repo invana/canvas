@@ -40,8 +40,6 @@ export interface ToolbarInsets {
   left?: number | string;
 }
 
-/** Where a panel sits: a preset {@link ToolbarAnchor} or exact {@link ToolbarInsets}. */
-export type ToolbarPosition = ToolbarAnchor | ToolbarInsets;
 
 /**
  * How much chrome a canvas on a board shows, from least to most: `quiet` (the
@@ -267,16 +265,14 @@ export type ToolbarItemSpec =
   | ToolbarSlotItemSpec;
 
 /**
- * Which surface draws a panel. `'canvas'` floats it over the canvas (the
- * `position` / `offset` / `stretch` fields place it there). The `header-*` and
- * `footer-*` placements put it in a region of the app shell's header or footer
- * rail instead — `GraphCanvasApp`'s left / centre / right — where it flows
- * inline after that region's own content: `position`, `offset` and `stretch`
- * are ignored, it is always a row, and `surface` defaults to `false`. A shell
- * that doesn't draw a rail ignores panels placed in it.
+ * Where a toolbar sits in the app shell. The nine anchors float it over the
+ * canvas; `header-*` and `footer-*` put it in a region of the shell's header or
+ * footer row, where it flows inline after that region's own content — always a
+ * row, no `offset` or `stretch`, and no card unless `surface` asks for one. A
+ * shell that doesn't draw a row ignores toolbars placed in it.
  */
-export type ToolbarPlacement =
-  | 'canvas'
+export type ToolbarRegion =
+  | ToolbarAnchor
   | 'header-left'
   | 'header-center'
   | 'header-right'
@@ -286,25 +282,27 @@ export type ToolbarPlacement =
 
 /**
  * A toolbar — pure JSON, stored in `CanvasView.definition.toolbars`
- * keyed by panel id. Floats over the canvas by default; {@link placement} can
- * put it in the app header or footer instead.
+ * keyed by id. Floats over the canvas by default; its {@link region} can put it
+ * in the app's header or footer instead.
  */
 export interface ToolbarSpec {
   /** Stable discriminator for tooling (the Studio's editor lookup). */
   kind: 'toolbar';
   /**
-   * The surface that draws the panel. Default `'canvas'`. A header / footer
-   * placement is drawn by a host that renders those rail regions
-   * (`GraphCanvasApp`, or `<RegionToolbars>` in a custom shell);
-   * `<Toolbars>` skips it.
+   * Where it sits. Default `'top-left'`. A `header-*` / `footer-*` region is
+   * drawn by a shell that renders those rows (`GraphCanvasApp`, or
+   * `<RegionToolbars>` in a custom shell); `<Toolbars>` draws the rest.
    */
-  placement?: ToolbarPlacement;
-  /** Where the panel sits over the canvas. Default `'top-left'`. Ignored for a header / footer placement. */
-  position?: ToolbarPosition;
+  region?: ToolbarRegion;
   /**
-   * Distance from the anchored edges for a preset {@link position}, in px —
-   * one number for both axes or `{ x, y }`. Ignored for insets and header / footer
-   * placements. Default `8`.
+   * Exact insets from the canvas edges, in place of the region's anchor — for a
+   * custom layout. Only for a region over the canvas.
+   */
+  insets?: ToolbarInsets;
+  /**
+   * Distance from the anchored edges for a region over the canvas, in px — one
+   * number for both axes or `{ x, y }`. Ignored with {@link insets} and in the
+   * header / footer. Default `8`.
    */
   offset?: number | { x: number; y: number };
   /**
@@ -327,7 +325,7 @@ export interface ToolbarSpec {
    * The panel's surface. `true` draws the card (background, border, shadow);
    * `'hairline'` a border hairline on a translucent background, no shadow — the
    * light toolbar row that lets the drawing show through; `false` nothing.
-   * Default `true` over the canvas, `false` in a header / footer rail.
+   * Default `true` over the canvas, `false` in the header / footer.
    */
   surface?: boolean | 'hairline';
   /** Where the items sit along the panel's flow. Default `'start'`. */

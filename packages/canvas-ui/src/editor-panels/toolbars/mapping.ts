@@ -4,7 +4,6 @@ import type {
   CanvasDensity,
   ToolbarItemBase,
   ToolbarItemSpec,
-  ToolbarAnchor,
   ToolbarInsets,
   ToolbarSpec,
 } from '@invana/canvas';
@@ -215,14 +214,13 @@ export function panelToForm(
   descriptors?: CommandArgDescriptors,
   widgetDescriptors?: WidgetOptionDescriptors,
 ): ToolbarFormState {
-  const position = spec.position ?? 'top-left';
-  const insets: ToolbarInsets = typeof position === 'string' ? {} : position;
+  const insets: ToolbarInsets = spec.insets ?? {};
   const offset = spec.offset ?? 8;
-  const placement = spec.placement ?? 'canvas';
+  const region = spec.region ?? 'top-left';
+  const onCanvas = !region.startsWith('header-') && !region.startsWith('footer-');
   const panel: ToolbarFields = {
-    placement,
-    positionMode: typeof position === 'string' ? 'anchor' : 'insets',
-    anchor: typeof position === 'string' ? position : 'top-left',
+    region,
+    positionMode: spec.insets ? 'insets' : 'anchor',
     insetTop: insetText(insets.top),
     insetRight: insetText(insets.right),
     insetBottom: insetText(insets.bottom),
@@ -233,7 +231,7 @@ export function panelToForm(
     stretch: spec.stretch ?? false,
     // The card surface is on by default over the canvas, off in the header.
     surface:
-      spec.surface === 'hairline' ? 'hairline' : (spec.surface ?? placement === 'canvas') ? 'card' : 'none',
+      spec.surface === 'hairline' ? 'hairline' : (spec.surface ?? onCanvas) ? 'card' : 'none',
     align: spec.align ?? 'start',
     display: spec.display ?? 'icon',
     size: spec.size ?? 'sm',
@@ -476,23 +474,24 @@ export function formToPanel(
 ): { spec: ToolbarSpec; errors: ToolbarFormError[] } {
   const errors: ToolbarFormError[] = [];
   const p = state.panel;
-  const position =
+  const insets: ToolbarInsets | undefined =
     p.positionMode === 'insets'
       ? Object.fromEntries(
           (['top', 'right', 'bottom', 'left'] as const)
             .map((side) => [side, insetValue(p[`inset${side[0]!.toUpperCase()}${side.slice(1)}` as keyof ToolbarFields] as string)])
             .filter(([, v]) => v !== undefined),
         )
-      : (p.anchor as ToolbarAnchor);
+      : undefined;
+  const region = p.region ?? 'top-left';
   const ox = p.offsetX ?? 8;
   const oy = p.offsetY ?? 8;
   const items = state.items.map((row, i) => formToItem(row, i, errors, descriptors, widgetDescriptors));
-  if (p.placement && p.placement !== 'canvas') {
-    // A header / footer panel: no position, offset, flow or stretch — they don't apply there.
+  if (region.startsWith('header-') || region.startsWith('footer-')) {
+    // A header / footer toolbar: no position, offset, flow or stretch — they don't apply there.
     return {
       spec: {
         kind: 'toolbar',
-        placement: p.placement,
+        region,
         ...(p.surface === 'card' ? { surface: true } : p.surface === 'hairline' ? { surface: 'hairline' as const } : {}),
         ...presentationFromForm(p),
         ...(p.visible ? {} : { visible: false }),
@@ -503,7 +502,8 @@ export function formToPanel(
   }
   const spec: ToolbarSpec = {
     kind: 'toolbar',
-    position,
+    ...(region !== 'top-left' ? { region } : {}),
+    ...(insets ? { insets } : {}),
     ...(p.positionMode === 'anchor' && !(ox === 8 && oy === 8) ? { offset: ox === oy ? ox : { x: ox, y: oy } } : {}),
     ...(p.orientation !== 'auto' ? { orientation: p.orientation } : {}),
     ...(p.stretch ? { stretch: true } : {}),
@@ -517,5 +517,5 @@ export function formToPanel(
 
 /** A fresh, empty panel — top-left, visible, no items. */
 export function newPanelSpec(): ToolbarSpec {
-  return { kind: 'toolbar', position: 'top-left', items: [] };
+  return { kind: 'toolbar', items: [] };
 }

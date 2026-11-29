@@ -417,7 +417,7 @@ export function GraphBoard({
 
       <Toolbar
         id="row"
-        position="top-left"
+        region="top-left"
         offset={BOARD_EDGE}
         surface="hairline"
         modes={[...WORK_MODES]}
@@ -425,7 +425,7 @@ export function GraphBoard({
       />
       <Toolbar
         id="row-view"
-        position="top-left"
+        region="top-left"
         offset={BOARD_EDGE}
         surface="hairline"
         modes={[...VIEW_MODES]}
@@ -434,7 +434,7 @@ export function GraphBoard({
       />
       <Toolbar
         id="dock"
-        position="bottom-left"
+        region="bottom-left"
         offset={BOARD_EDGE}
         width={BOARD_DOCK.width}
         surface="hairline"
@@ -443,7 +443,7 @@ export function GraphBoard({
       />
       <Toolbar
         id="presenter"
-        position="bottom"
+        region="bottom"
         offset={BOARD_EDGE}
         surface={false}
         modes={['present']}

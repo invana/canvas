@@ -1,23 +1,22 @@
 import { useMemo, type ReactNode } from 'react';
-import type { Canvas, ToolbarPlacement, ToolbarSpec } from '@invana/canvas';
+import type { Canvas, ToolbarRegion, ToolbarSpec } from '@invana/canvas';
 import { cn } from '@invana/ui';
 import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
 import { ToolbarControls, ToolbarSizeContext } from '../components';
 import { useToolbarItems } from './ToolbarItems';
 import { itemsInMode } from './Toolbars';
+import { rowOf, type ToolbarRow } from './regions';
 import { surfaceClass } from './surface';
 
 /** A rail region a panel can be placed in — left, centre or right. */
 export type HeaderRegion = 'left' | 'center' | 'right';
 
-/** An app-shell rail that draws placed panels. */
-export type ToolbarRow = 'header' | 'footer';
 
 export interface RegionToolbarsProps {
   /** The rail to draw for. */
   rail: ToolbarRow;
-  /** The region to draw — panels whose `placement` is `<rail>-<region>`. */
+  /** The region to draw — toolbars whose `region` is `<rail>-<region>`.  */
   region: HeaderRegion;
   /** Explicit canvas; defaults to the context canvas. */
   canvas?: Canvas | null;
@@ -25,10 +24,6 @@ export interface RegionToolbarsProps {
 
 export type HeaderToolbarsProps = Omit<RegionToolbarsProps, 'rail'>;
 
-/** Does `placement` put a panel in `rail`? */
-function inRail(placement: ToolbarPlacement | undefined, rail: ToolbarRow): boolean {
-  return placement?.startsWith(`${rail}-`) ?? false;
-}
 
 /**
  * Whether any **visible** panel in `panels` is placed in `rail` — what a shell
@@ -38,7 +33,7 @@ export function hasRegionToolbars(
   panels: Readonly<Record<string, ToolbarSpec>>,
   rail: ToolbarRow,
 ): boolean {
-  return Object.values(panels).some((p) => p.visible !== false && inRail(p.placement, rail));
+  return Object.values(panels).some((p) => p.visible !== false && rowOf(p.region) === rail);
 }
 
 /** One rail-placed panel: a row of its items, no card unless `surface` asks for one. */
@@ -84,13 +79,13 @@ function RailPanelView({
 export function RegionToolbars({ rail, region, canvas }: RegionToolbarsProps): ReactNode {
   const resolved = useResolvedCanvas(canvas);
   const panels = useToolbars(resolved);
-  const placement: ToolbarPlacement = `${rail}-${region}`;
+  const placement: ToolbarRegion = `${rail}-${region}`;
   const mode = useAppMode(resolved);
 
   return (
     <>
       {Object.entries(panels).map(([id, spec]) =>
-        spec.visible === false || spec.placement !== placement || !inAppMode(spec.modes, mode) ? null : (
+        spec.visible === false || spec.region !== placement || !inAppMode(spec.modes, mode) ? null : (
           <RailPanelView key={id} spec={spec} canvas={resolved} rail={rail} />
         ),
       )}

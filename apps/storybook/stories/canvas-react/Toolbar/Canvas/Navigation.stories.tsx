@@ -54,7 +54,7 @@ export const Navigation: Story = {
         <DragPanBehaviour id="pan" />
         <WheelZoomBehaviour id="zoom" />
 
-        <Toolbar id="navigation" position="right" items={NAVIGATION_TOOLBAR_ITEMS} />
+        <Toolbar id="navigation" region="right" items={NAVIGATION_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </Canvas>

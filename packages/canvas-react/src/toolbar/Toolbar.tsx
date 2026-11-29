@@ -34,7 +34,7 @@ export interface ToolbarProps extends Omit<ToolbarSpec, 'kind' | 'items'> {
  * but not under any provider placed between `<Canvas>` and this component.
  *
  * @example
- * <Toolbar id="view" position="bottom-right" orientation="vertical" items={[
+ * <Toolbar id="view" region="bottom-right" orientation="vertical" items={[
  *   { type: 'command', command: 'camera.zoomIn', icon: 'zoom-in', label: 'Zoom in' },
  *   { type: 'command', command: 'camera.fit', icon: 'maximize', label: 'Fit' },
  * ]} />

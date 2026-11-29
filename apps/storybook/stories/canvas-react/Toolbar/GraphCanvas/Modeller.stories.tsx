@@ -114,7 +114,7 @@ export const Modeller: Story = {
 
           <GraphClipboardProvider>
             <DrawingTools />
-            <Toolbar id="modeller" position="top" items={ITEMS} />
+            <Toolbar id="modeller" region="top" items={ITEMS} />
           </GraphClipboardProvider>
 
           <Toolbars />

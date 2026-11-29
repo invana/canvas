@@ -4,10 +4,11 @@
  * The engine lives in {@link GraphCanvasAppRoot} (owner + scope + lifted
  * context) and draws through {@link GraphCanvasAppSurface}; this component lays
  * them out in the `@invana/themes` **`AppLayoutV2`** shell: a **header** rail, a **main** canvas region, an
- * optional **footer** rail, and two optional resizable/collapsible side regions —
- * a **`right`** section (settings / detail / editors) and a **`bottom`** section
- * (data tables). There is deliberately **no left rail** — a single-canvas graph
- * app doesn't need nav/file-tree chrome.
+ * optional **footer** rail, and optional resizable/collapsible sections — a
+ * **`left`** section (a template list), a **`right`** section (settings /
+ * detail / editors, or a framed app's panels) and a **`bottom`** section (data
+ * tables). Its **`app`** JSON picks the layout (`framed` · `floating` ·
+ * `custom`), the toolbars in each region and the panels it can open.
  *
  * ```tsx
  * <GraphCanvasApp data={graph} />                                 // lean explorer
@@ -48,10 +49,14 @@ import type { RenderPreference } from '@invana/canvas-react';
 
 import { buildHeaderNav, type GraphCanvasAppHeaderOptions } from './GraphCanvasAppHeader';
 import { buildFooterNav, type GraphCanvasAppFooterOptions } from './GraphCanvasAppFooter';
+import type { PanelSpec } from '@invana/canvas';
 import { hasRegionToolbars } from '../toolbar';
+import { FloatingAppPanel, FramedAppPanels, useAppPanel, useShownPanel } from './AppPanels';
+import { headerShown, railRegion } from './appSpec';
 import {
   GraphCanvasAppRoot,
   GraphCanvasAppSurface,
+  useAppSpec,
   useGraphCanvasApp,
   type GraphCanvasAppControlContext,
   type GraphCanvasAppRootProps,
@@ -205,8 +210,23 @@ export interface GraphCanvasAppProps {
    */
   debug?: boolean;
 
+  // ── The app's JSON ─────────────────────────────────────────────────────────
+  /**
+   * The app's JSON — its `layout` (`framed` · `floating` · `custom`), the
+   * toolbars in its `regions`, and its `panels` (a standard app's defaults).
+   * The app registers `app.panel` when it has panels: one is open at a time,
+   * beside the rail when it has one, else as a tab in the right section. Keep
+   * the reference stable.
+   */
+  app?: GraphCanvasAppRootProps['app'];
+  /** A host's changes to {@link app}, merged by name: regions, panels by `id`, items by `key`. */
+  overrides?: GraphCanvasAppRootProps['overrides'];
+
   // ── Layout / sizing / theme ────────────────────────────────────────────────
-  /** Show the header rail (a brand shows even with no other slots). Default `true`. */
+  /**
+   * Show the header rail (a brand shows even with no other slots). Default: on
+   * when framed, off when floating, as the regions say when custom.
+   */
   showHeader?: boolean;
   /**
    * Force the footer rail on/off. The footer has no default content, so it shows
@@ -232,9 +252,14 @@ export interface GraphCanvasAppProps {
 
   // ── Side regions (resizable / collapsible `AppLayoutV2` sections) ───────────
   /**
-   * The **right** region — a resizable/collapsible panel beside the canvas, the
+   * The **left** section — a resizable/collapsible panel before the canvas, such
+   * as a designer's template list. Omit to hide it.
+   */
+  left?: GraphCanvasAppSectionOptions;
+  /**
+   * The **right** section — a resizable/collapsible panel beside the canvas, the
    * natural home for settings / node-edge detail / editors. Omit to hide it (the
-   * canvas takes the width). There is no left region by design.
+   * canvas takes the width). A framed app's open panel takes it while open.
    */
   right?: GraphCanvasAppSectionOptions;
   /**
@@ -302,20 +327,32 @@ function useHasFooterPanels(canvas: GraphCanvas | null): boolean {
  * inside the root, so it reads the live engine + theme from {@link useGraphCanvasApp}.
  */
 function GraphCanvasAppLayout({
-  showHeader,
+  showHeader: showHeaderProp,
   showFooter,
   header,
   footer,
+  left,
   right,
   bottom,
   bottomSpan,
   children,
 }: Pick<
   GraphCanvasAppProps,
-  'showHeader' | 'showFooter' | 'header' | 'footer' | 'right' | 'bottom' | 'bottomSpan' | 'children'
+  'showHeader' | 'showFooter' | 'header' | 'footer' | 'left' | 'right' | 'bottom' | 'bottomSpan' | 'children'
 >) {
   const ctx = useGraphCanvasApp();
   const hasFooterPanels = useHasFooterPanels(ctx.canvas);
+  const spec = useAppSpec();
+  const showHeader = showHeaderProp ?? headerShown(spec);
+
+  // The open panel: beside the rail when the app has one, else a tab in the right section.
+  const panels = (spec.panels ?? []) as PanelSpec[];
+  const [open] = useAppPanel(ctx.canvas, panels, spec.defaultPanel);
+  const shown = useShownPanel(ctx.canvas, panels, open);
+  const rail = railRegion(spec);
+  const floatingPanel = shown && rail && ctx.canvas ? <FloatingAppPanel canvas={ctx.canvas} panel={shown} rail={rail} /> : null;
+  const framedPanels =
+    shown && !rail && ctx.canvas ? <FramedAppPanels canvas={ctx.canvas} panels={panels} open={shown.id} /> : null;
 
   // `AppLayoutV2.header` is required — when hidden, hand it a display-`hidden`
   // bar rather than omitting it. When shown, the header builder folds the slot
@@ -332,7 +369,8 @@ function GraphCanvasAppLayout({
     : { className: 'hidden' };
 
   // Map the side-region bags → `AppLayoutV2` sections (undefined ⇒ region hidden).
-  const rightSection = toSection(right, ctx);
+  const leftSection = toSection(left, ctx);
+  const rightSection = framedPanels ? toSection({ content: framedPanels, defaultSize: 28 }, ctx) : toSection(right, ctx);
   const bottomSection = toSection(bottom, ctx);
 
   return (
@@ -349,11 +387,13 @@ function GraphCanvasAppLayout({
       // or a sub-pixel canvas overflow — scrolls the whole shell instead.
       mainSection={{
         content: (
-          <div className="h-full w-full overflow-hidden">
+          <div className="relative h-full w-full overflow-hidden">
             <GraphCanvasAppSurface>{children}</GraphCanvasAppSurface>
+            {floatingPanel}
           </div>
         ),
       }}
+      leftSection={leftSection}
       rightSection={rightSection}
       bottomSection={bottomSection}
       bottomSpan={bottomSpan}
@@ -371,7 +411,9 @@ export function GraphCanvasApp({
   telemetry,
   preference,
   debug,
-  showHeader = true,
+  app,
+  overrides,
+  showHeader,
   showFooter,
   width,
   height,
@@ -379,6 +421,7 @@ export function GraphCanvasApp({
   className,
   header,
   footer,
+  left,
   right,
   bottom,
   bottomSpan = 'main-right',
@@ -400,6 +443,8 @@ export function GraphCanvasApp({
       telemetry={telemetry}
       preference={preference}
       debug={debug}
+      app={app}
+      overrides={overrides}
       panels={panels}
       commands={commands}
       icons={icons}
@@ -415,6 +460,7 @@ export function GraphCanvasApp({
         showFooter={showFooter}
         header={header}
         footer={footer}
+        left={left}
         right={right}
         bottom={bottom}
         bottomSpan={bottomSpan}

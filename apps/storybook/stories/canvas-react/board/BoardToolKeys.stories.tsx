@@ -50,7 +50,7 @@ export const BoardToolKeysStory: Story = {
         <DrawEdgeBehaviour id="draw-edge" targetLayerId="graph" modes={['connect']} />
         <Toolbar
           id="row"
-          position="top-left"
+          region="top-left"
           offset={12}
           surface="hairline"
           items={[
@@ -71,7 +71,7 @@ function ModeReadout() {
   return (
     <Toolbar
       id="mode-readout"
-      placement="footer-right"
+      region="footer-right"
       items={[{ type: 'text', text: mode === 'edit' ? 'Edit — press N or C, or hold Shift' : 'Explore — pick Edit for the keys' }]}
     />
   );

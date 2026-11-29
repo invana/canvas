@@ -61,8 +61,8 @@ export const Input: Story = {
         <WheelZoomBehaviour id="zoom" />
         <KeyboardCameraInputBehaviour id="keyboard-camera" />
 
-        <Toolbar id="input" position="left" items={INPUT_TOOLBAR_ITEMS} />
-        <Toolbar id="zoom" position="bottom-right" items={ZOOM_TOOLBAR_ITEMS} />
+        <Toolbar id="input" region="left" items={INPUT_TOOLBAR_ITEMS} />
+        <Toolbar id="zoom" region="bottom-right" items={ZOOM_TOOLBAR_ITEMS} />
 
         <Toolbars />
       </Canvas>

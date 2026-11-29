@@ -237,7 +237,7 @@ const config = {
   toolbars: {
     tools: {
       kind: 'toolbar',
-      placement: 'header-center',
+      region: 'header-center',
       items: [
         { type: 'widget', key: 'pointer', widget: 'pointer-tools' },
         { type: 'divider' },
@@ -268,7 +268,7 @@ const config = {
     },
     file: {
       kind: 'toolbar',
-      placement: 'header-right',
+      region: 'header-right',
       items: [
         { type: 'widget', key: 'export-image', widget: 'export-image', options: { filename: 'board', formats: ['png', 'svg'] } },
         { type: 'widget', key: 'export-state', widget: 'export-state', options: { filename: 'board' } },
@@ -277,7 +277,7 @@ const config = {
     },
     view: {
       kind: 'toolbar',
-      position: 'bottom-right',
+      region: 'bottom-right',
       items: [
         { type: 'command', key: 'zoom-out', command: 'camera.zoomOut', icon: 'zoom-out', label: 'Zoom out' },
         { type: 'widget', key: 'zoom', widget: 'zoom-readout' },

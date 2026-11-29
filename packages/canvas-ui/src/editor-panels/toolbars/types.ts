@@ -13,7 +13,7 @@
  * are rows (`choiceOptions`). `mapping.ts` is the bridge both ways.
  */
 
-import type { CommandArgSpec, ToolbarItemSpec, ToolbarPlacement } from '@invana/canvas';
+import type { CommandArgSpec, ToolbarItemSpec, ToolbarRegion } from '@invana/canvas';
 
 /** Each command's argument descriptor, by command name (`CanvasCommand.args`). */
 export type CommandArgDescriptors = Readonly<Record<string, Readonly<Record<string, CommandArgSpec>>>>;
@@ -37,16 +37,15 @@ export interface ChoiceOptionFields {
  */
 export type ArgFieldValue = string | number | undefined;
 
-/** How a panel is positioned: a 9-point anchor, or explicit CSS insets. */
+/** How a toolbar over the canvas is positioned: its region's anchor, or explicit CSS insets. */
 export type PanelPositionMode = 'anchor' | 'insets';
 
 /** Flat form fields for one panel's own settings (everything but `items`). */
 export interface ToolbarFields {
-  /** Which surface draws the panel — `ToolbarPlacement`. */
-  placement: ToolbarPlacement;
+  /** Where the toolbar sits — `ToolbarSpec.region`. */
+  region: ToolbarRegion;
+  /** Over the canvas: the region's anchor, or exact insets. */
   positionMode: PanelPositionMode;
-  /** One of the nine `ToolbarAnchor`s (used when `positionMode` is `'anchor'`). */
-  anchor: string;
   /** CSS insets (numbers as px, or any CSS length) — used when `positionMode` is `'insets'`. Empty = unset. */
   insetTop: string;
   insetRight: string;

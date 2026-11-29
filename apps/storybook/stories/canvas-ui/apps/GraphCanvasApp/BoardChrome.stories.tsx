@@ -103,7 +103,7 @@ function Board() {
 
       <Toolbar
         id="tools"
-        position="top-left"
+        region="top-left"
         offset={EDGE}
         items={
           presenting
@@ -123,7 +123,7 @@ function Board() {
       />
       <Toolbar
         id="legend"
-        position="top-left"
+        region="top-left"
         offset={{ x: EDGE, y: 51 }}
         surface={false}
         items={[{ type: 'widget', widget: 'graph-legend' }]}
@@ -131,7 +131,7 @@ function Board() {
 
       <Toolbar
         id="view"
-        position="bottom-left"
+        region="bottom-left"
         offset={EDGE}
         orientation="vertical"
         items={[
@@ -144,11 +144,11 @@ function Board() {
       />
       <MiniMapLayer position="bottom-left" width={184} height={DOCK_H} margin={{ x: EDGE + BAR_W + EDGE, y: EDGE }} />
 
-      <Toolbar id="readout" placement="footer-right" items={[{ type: 'widget', widget: 'view-readout' }]} />
+      <Toolbar id="readout" region="footer-right" items={[{ type: 'widget', widget: 'view-readout' }]} />
 
       <Toolbar
         id="presenter"
-        position="bottom"
+        region="bottom"
         offset={EDGE}
         surface={false}
         visible={presenting}

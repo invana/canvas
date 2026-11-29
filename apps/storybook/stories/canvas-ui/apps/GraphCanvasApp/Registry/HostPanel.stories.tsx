@@ -63,7 +63,7 @@ export const HostPanel: Story = {
         content: (ctx) => (ctx.canvas ? <AppPanel spec={NOTES_PANEL} canvas={ctx.canvas} onClose={() => {}} className="h-full" /> : null),
       }}
     >
-      <Toolbar id="host" position="top" items={[{ type: 'command', key: 'host-fit', command: 'host.fit', icon: 'host-star', label: 'Fit (host command)' }]} />
+      <Toolbar id="host" region="top" items={[{ type: 'command', key: 'host-fit', command: 'host.fit', icon: 'host-star', label: 'Fit (host command)' }]} />
     </GraphCanvasApp>
   ),
 };
