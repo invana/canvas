@@ -267,6 +267,12 @@ export type {
   ToolbarTextItemSpec,
   ToolbarSlotItemSpec,
 } from './state/view/toolbars';
+export {
+  mergeItems,
+  type ToolbarItemEntry,
+  type ToolbarItemPatch,
+  type ToolbarItemResolver,
+} from './state/view/mergeItems';
 
 // ─── Events: the bus + emitters (instantiated by the store) ──────────────────
 export { EventEmitter, type Listener, type EventMap } from './state/events/EventEmitter';

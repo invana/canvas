@@ -9,6 +9,7 @@ export { DEFAULT_TOOLBAR_WIDGETS, controlWidgetOptionsSpecs } from './widgets';
 export { CHROME_TOOLBAR_WIDGETS, PlaybookPresentButton } from './chromeWidgets';
 export type { PlaybookPresentButtonProps } from './chromeWidgets';
 export { defineToolbarItems } from './defineToolbarItems';
+export { TOOLBAR_ITEM_CATALOG, resolveToolbarItem, catalogItems } from './catalog';
 export type { AuthoredToolbarItemSpec, ToolbarCommandName } from './defineToolbarItems';
 export type { ToolbarWidget, ToolbarWidgetOptionsSpec, ToolbarWidgetProps } from './widgets';
 export {

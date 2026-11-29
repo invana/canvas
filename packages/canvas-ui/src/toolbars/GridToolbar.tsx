@@ -3,7 +3,7 @@ import type { Canvas, BackgroundLayerOptions } from '@invana/canvas';
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { gridSpec } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 
 type PatternType = NonNullable<BackgroundLayerOptions['patternType']>;
 
@@ -33,7 +33,14 @@ export function GridToolbar({
   canvas,
   className,
 }: GridToolbarProps) {
-  const specs = [gridSpec({ ...(backgroundLayerId ? { layerId: backgroundLayerId } : {}), ...(patternType ? { patternType } : {}) })];
+  const specs = catalogItems([
+    {
+      key: 'grid',
+      ...(backgroundLayerId || patternType
+        ? { args: { ...(backgroundLayerId ? { layerId: backgroundLayerId } : {}), ...(patternType ? { patternType } : {}) } }
+        : {}),
+    },
+  ]);
   const items = useToolbarItems(specs, { canvas });
   return (
     <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />

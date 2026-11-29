@@ -5,7 +5,7 @@ import { Lock, LockOpen } from 'lucide-react';
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon, ToolbarControl } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { fitSpec, zoomSpecs } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface CanvasControlsToolbarProps {
   /** Override the baked icons, by item key. */
@@ -57,7 +57,7 @@ export function CanvasControlsToolbar({
   className,
 }: CanvasControlsToolbarProps) {
   // Zoom + fit only (no auto-lock — this overlay's lock is controlled).
-  const specs = [...(showZoom ? zoomSpecs() : []), ...(showFit ? [fitSpec(fitLayerId)] : [])];
+  const specs = catalogItems([...(showZoom ? ['zoom-in', 'zoom-out'] : []), ...(showFit ? [{ key: 'fit', args: { layerId: fitLayerId } }] : [])]);
   const items: ToolbarControl[] = [...useToolbarItems(specs, { canvas })];
   // The lock is the host's state (`locked` + `onToggleLock`), not a command.
   if (locked !== undefined && onToggleLock) {

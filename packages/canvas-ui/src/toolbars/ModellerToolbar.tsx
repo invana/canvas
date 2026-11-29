@@ -6,7 +6,8 @@ import type { ToolbarIcon } from '../components';
 import { useTool } from '@invana/canvas-react';
 import type { GraphTool } from '@invana/canvas-react';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { eraseSpec, historySpecs, joinGroups } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
+import { joinGroups } from './joinGroups';
 
 export interface ModellerToolbarProps {
   /** Override the baked tool / undo / redo / erase icons, by item key. */
@@ -109,8 +110,8 @@ export function ModellerToolbar({
 
   const specs = joinGroups([
     toolSpecs,
-    showHistory ? historySpecs() : [],
-    showClear ? [eraseSpec({ icon: 'trash', layerId })] : [],
+    showHistory ? catalogItems(['undo', 'redo']) : [],
+    showClear ? catalogItems([{ key: 'erase', icon: 'trash', args: { layerId } }]) : [],
   ]);
   const items = useToolbarItems(specs, { canvas, ...(kindIcons ? { icons: kindIcons } : {}) })
     // The picker keeps its "Shape: Circle" trigger (the spec renderer drops the value when options carry icons).

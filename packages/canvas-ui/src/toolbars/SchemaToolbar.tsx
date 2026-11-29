@@ -30,7 +30,7 @@ import { CornerDownRight, Minus, Spline, Table as TableIcon, Circle } from 'luci
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon, ToolbarControl } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { fitSpec } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 import type { SchemaEdgeRouting, SchemaNodeMode } from '../view-panels/schema/schema';
 
 const NODE_LABELS: Record<SchemaNodeMode, string> = { simple: 'Simple', table: 'Table' };
@@ -125,7 +125,7 @@ export function SchemaToolbar({
   };
 
   // Fit is the `camera.fit` control spec, drawn by the one spec renderer.
-  const fitSpecs = useMemo(() => [fitSpec(layerId)], [layerId]);
+  const fitSpecs = useMemo(() => catalogItems([{ key: 'fit', args: { layerId } }]), [layerId]);
   const fitItems = useToolbarItems(fitSpecs, { canvas });
 
   const nodeGroup: ToolbarControl[] = s.nodes

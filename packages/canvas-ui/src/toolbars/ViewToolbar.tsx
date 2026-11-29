@@ -3,7 +3,7 @@ import type { Canvas } from '@invana/canvas';
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { fitSpec, lockSpec, zoomSpecs } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface ViewToolbarProps {
   /** Override the baked icons, by item key. */
@@ -36,7 +36,12 @@ export function ViewToolbar({
   canvas,
   className,
 }: ViewToolbarProps) {
-  const specs = [...zoomSpecs(), fitSpec(layerId), ...(showLock ? [lockSpec(lockBehaviourIds)] : [])];
+  const specs = catalogItems([
+    'zoom-in',
+    'zoom-out',
+    { key: 'fit', args: { layerId } },
+    ...(showLock ? [lockBehaviourIds ? { key: 'lock', args: { behaviourIds: [...lockBehaviourIds] } } : 'lock'] : []),
+  ]);
   const items = useToolbarItems(specs, { canvas });
   return (
     <ToolbarControls items={applyIconOverrides(items, icons)} orientation={orientation} className={className} />

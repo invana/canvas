@@ -10,7 +10,8 @@
  * See `unified-canvas-options-plan.md`.
  */
 
-import type { CanvasLayoutPreset, ToolbarSpec, EasingName } from '@invana/canvas-core';
+import { mergeItems } from '@invana/canvas-core';
+import type { CanvasLayoutPreset, ToolbarItemEntry, ToolbarItemResolver, ToolbarSpec, EasingName } from '@invana/canvas-core';
 
 /** Per-instance options keyed by id. Each value is the instance's own option bag. */
 export interface CanvasConfig {
@@ -36,9 +37,10 @@ export interface CanvasConfig {
    */
   layoutPreset?: CanvasLayoutPreset | null;
   /**
-   * Floating toolbars over the canvas, keyed by panel id. Each spec
-   * **replaces** that panel whole (items don't merge); `null` removes it. Pure
-   * JSON — items name commands / icons / widgets by string. See
+   * Floating toolbars over the canvas, keyed by toolbar id. In `Canvas.update`
+   * each spec **replaces** that toolbar whole; `null` removes it. Defaults and
+   * overrides combine by item key before that, through {@link mergeConfig}.
+   * Pure JSON — items name commands / icons / widgets by string. See
    * `ToolbarSpec` and `Canvas.commands`.
    */
   toolbars?: Record<string, ToolbarSpec | null>;
@@ -155,4 +157,37 @@ export function deepMerge(base: unknown, patch: unknown): unknown {
     out[k] = isPlainObject(v) && isPlainObject(out[k]) ? deepMerge(out[k], v) : v;
   }
   return out;
+}
+
+/** A toolbar as an override writes it: any fields to change, and items merged by key (strings and patches allowed). */
+export type ToolbarOverride = Partial<Omit<ToolbarSpec, 'items'>> & { items?: ToolbarItemEntry[] };
+
+/** A {@link CanvasConfig} as an override writes it: toolbars are {@link ToolbarOverride}s. */
+export type CanvasConfigOverride = Omit<CanvasConfig, 'toolbars'> & { toolbars?: Record<string, ToolbarOverride | null> };
+
+/**
+ * Merge an override over a base config — where an app's defaults meet a host's
+ * overrides. Everything merges as {@link deepMerge} does, except each toolbar's
+ * `items`, which merge **by key** (`mergeItems`): an override changes one item
+ * without copying the list, `hidden: true` removes it, a string is the catalog
+ * item of that name. `resolve` is the item catalog; the result holds full items
+ * only, ready for `Canvas.update`. A `null` toolbar stays `null` (removes it).
+ */
+export function mergeConfig(base: CanvasConfig, patch: CanvasConfigOverride, resolve: ToolbarItemResolver): CanvasConfig {
+  const { toolbars, ...rest } = patch;
+  const out = deepMerge(base, rest) as CanvasConfig;
+  if (!toolbars) return out;
+  const merged: Record<string, ToolbarSpec | null> = { ...base.toolbars };
+  for (const [id, override] of Object.entries(toolbars)) {
+    if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
+    if (override === null) {
+      merged[id] = null;
+      continue;
+    }
+    const prev = base.toolbars?.[id] ?? undefined;
+    const { items, ...fields } = override;
+    const spec = deepMerge(prev ?? { kind: 'toolbar', items: [] }, fields) as ToolbarSpec;
+    merged[id] = { ...spec, items: mergeItems(prev?.items ?? [], items ?? [], resolve) };
+  }
+  return { ...out, toolbars: merged };
 }

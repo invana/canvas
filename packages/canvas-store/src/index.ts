@@ -59,7 +59,11 @@ export type {
   ToolbarDividerItemSpec,
   ToolbarTextItemSpec,
   ToolbarSlotItemSpec,
+  ToolbarItemEntry,
+  ToolbarItemPatch,
+  ToolbarItemResolver,
 } from '@invana/canvas-core';
+export { mergeItems } from '@invana/canvas-core';
 // Data primitives
 export {
   scheduleFlush,

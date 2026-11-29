@@ -31,7 +31,9 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { deepMerge, type CanvasConfig, type CanvasTelemetryConfig } from '@invana/canvas';
+import { mergeConfig, type CanvasConfig, type CanvasConfigOverride, type CanvasTelemetryConfig } from '@invana/canvas';
+
+import { resolveToolbarItem } from '../toolbar/catalog';
 import { DEFAULT_LAYOUT_PRESETS, remapLayoutPresets, type GraphCanvas, type GraphData, type LayoutPresetSpec } from '@invana/graph';
 import { useTheme } from '@invana/themes';
 
@@ -102,7 +104,7 @@ export const LAYOUT_PRESETS: readonly LayoutPresetSpec[] = remapLayoutPresets(DE
  * Theme colours are pushed separately by the in-app light/dark toggle.
  *
  * **Exported as `graphCanvasAppBaseConfig`** so you can define shared defaults
- * once and reuse them across canvases — `deepMerge(graphCanvasAppBaseConfig, {…})`
+ * once and reuse them across canvases — `mergeConfig(graphCanvasAppBaseConfig, {…}, resolveToolbarItem)`
  * → pass as `config` to any `<GraphCanvasApp>`. Note it's keyed by the bundle's
  * ids (`graph` · `hover` · `graph-force` · …), so it only applies to a canvas that
  * registers those same ids (i.e. the app bundle) — a differently-composed
@@ -370,10 +372,11 @@ export interface GraphCanvasAppRootProps {
   data: GraphData;
   /**
    * **The single settings surface.** Serialisable canvas config keyed by id,
-   * deep-merged over {@link BASE_CONFIG} (or used as-is when `bundle` is
-   * `false`). Keep the reference stable.
+   * merged over {@link BASE_CONFIG} (or over nothing when `bundle` is `false`)
+   * by `mergeConfig`: toolbar items merge by key, and a string names a catalog
+   * item. Keep the reference stable.
    */
-  config?: CanvasConfig;
+  config?: CanvasConfigOverride;
   /**
    * Mount the default graph bundle (background · graph · colour · d3-force · the
    * camera / selection behaviours). Default `true`. `false` = compose your own
@@ -483,16 +486,10 @@ export function GraphCanvasAppRoot({
     [canvas, themeKind, toggleMode],
   );
 
-  // Bundle on → merge defaults; off → the arrangement owns the whole config.
-  // `deepMerge` (the engine's own) returns `unknown` and replaces on a non-object
-  // patch, so guard the no-config case rather than feeding it `undefined`.
+  // Bundle on → merge over the defaults; off → the arrangement owns the whole
+  // config. Either way toolbar items merge by key and resolve from the catalog.
   const mergedConfig = useMemo(
-    () =>
-      bundle
-        ? config
-          ? (deepMerge(BASE_CONFIG, config) as CanvasConfig)
-          : BASE_CONFIG
-        : (config ?? {}),
+    () => (config ? mergeConfig(bundle ? BASE_CONFIG : {}, config, resolveToolbarItem) : bundle ? BASE_CONFIG : {}),
     [bundle, config],
   );
 

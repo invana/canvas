@@ -1,7 +1,7 @@
 # @invana/canvas-store — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (338 exports)
+## . (342 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -229,6 +229,9 @@ ToolbarCommandItemSpec
 ToolbarDividerItemSpec
 ToolbarInsets
 ToolbarItemBase
+ToolbarItemEntry
+ToolbarItemPatch
+ToolbarItemResolver
 ToolbarItemSpec
 ToolbarLinkItemSpec
 ToolbarPanelItemSpec
@@ -303,6 +306,7 @@ fitTabbedRectToContent
 hasSilhouetteFill
 historyView
 isInherit
+mergeItems
 offsetPolygon
 onCanvasStoreCreated
 pointInPolygon

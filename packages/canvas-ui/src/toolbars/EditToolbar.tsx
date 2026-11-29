@@ -3,7 +3,7 @@ import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { eraseSpec } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface EditToolbarProps {
   /** Override the baked icons, by item key. */
@@ -43,7 +43,14 @@ export function EditToolbar({
     { type: 'command', key: 'copy', command: 'clipboard.copy', ...(selection ? { args: selection } : {}), icon: 'copy', label: 'Copy' },
     { type: 'command', key: 'paste', command: 'clipboard.paste', ...(selection ? { args: selection } : {}), icon: 'clipboard-paste', label: 'Paste' },
     ...(showClear
-      ? [eraseSpec({ icon: 'eraser', ...(layerId ? { layerId } : {}), ...(clickSelectId ? { clickSelectId } : {}) })]
+      ? catalogItems([
+          {
+            key: 'erase',
+            ...(layerId || clickSelectId
+              ? { args: { ...(layerId ? { layerId } : {}), ...(clickSelectId ? { clickSelectId } : {}) } }
+              : {}),
+          },
+        ])
       : []),
   ];
   const items = useToolbarItems(specs, { canvas });

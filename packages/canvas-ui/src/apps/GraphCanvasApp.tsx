@@ -41,7 +41,7 @@
  */
 
 import { type CSSProperties, type ReactNode, useCallback, useSyncExternalStore } from 'react';
-import type { CanvasConfig, CanvasTelemetryConfig } from '@invana/canvas';
+import type { CanvasConfigOverride, CanvasTelemetryConfig } from '@invana/canvas';
 import type { GraphCanvas, GraphData } from '@invana/graph';
 import { AppLayoutV2, type BottomSpan, type SectionConfig } from '@invana/themes';
 import type { RenderPreference } from '@invana/canvas-react';
@@ -150,12 +150,13 @@ export interface GraphCanvasAppProps {
    * **The single settings surface.** Serialisable canvas config keyed by id —
    * styles, behaviour options, resolver functions, force params, the active
    * layout, which behaviours are `enabled`, … — deep-merged over the baked bundle
-   * defaults (or used as-is when `bundle` is `false`). Keep the reference stable.
+   * defaults (or used as-is when `bundle` is `false`). Toolbar items merge by
+   * key, and a string names a catalog item (`mergeConfig`). Keep the reference stable.
    *
    * Includes the engine's `fitOnLoad` (default `true` here via the bundle) —
    * centre the graph once on load. Set `config={{ fitOnLoad: false }}` to opt out.
    */
-  config?: CanvasConfig;
+  config?: CanvasConfigOverride;
   /**
    * Mount the default graph bundle (background · graph · colour · d3-force · the
    * camera / selection behaviours, all configured via {@link config}). Default

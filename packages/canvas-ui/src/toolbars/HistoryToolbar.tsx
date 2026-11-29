@@ -3,7 +3,7 @@ import type { Canvas, ToolbarItemSpec } from '@invana/canvas';
 import { ToolbarControls, applyIconOverrides } from '../components';
 import type { ToolbarIcon } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
-import { historySpecs } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
 
 export interface HistoryToolbarProps {
   /** Override the baked icons, by item key. */
@@ -33,7 +33,7 @@ export function HistoryToolbar({
   className,
 }: HistoryToolbarProps) {
   const specs: ToolbarItemSpec[] = [
-    ...historySpecs(),
+    ...catalogItems(['undo', 'redo']),
     ...(showRedraw
       ? [{ type: 'command', key: 'redraw', command: 'graph.redraw', ...(layerId ? { args: { layerId } } : {}), icon: 'refresh', label: 'Redraw' } as ToolbarItemSpec]
       : []),

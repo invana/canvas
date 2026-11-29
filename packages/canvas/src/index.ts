@@ -102,6 +102,10 @@ export {
   type ToolbarDividerItemSpec,
   type ToolbarTextItemSpec,
   type ToolbarSlotItemSpec,
+  type ToolbarItemEntry,
+  type ToolbarItemPatch,
+  type ToolbarItemResolver,
+  mergeItems,
 } from '@invana/canvas-store';
 
 // ─── Spec vocabulary ─────────────────────────────────────────────────────────
@@ -400,10 +404,10 @@ export type { EngineCommandMap } from './engine/builtinCommands';
 // (`FrameTick` / `FrameStats` / `InteractionKind`) come from `@invana/canvas-store`.
 export { FrameMeter } from './engine/FrameMeter';
 export { InteractionTracker } from './engine/InteractionTracker';
-export type { CanvasConfig } from './engine/CanvasConfig';
+export type { CanvasConfig, CanvasConfigOverride, ToolbarOverride } from './engine/CanvasConfig';
 // The config-merge the engine itself uses for `update()` — exported so consumers
 // building config (deep-merging defaults under overrides) merge identically.
-export { deepMerge } from './engine/CanvasConfig';
+export { deepMerge, mergeConfig } from './engine/CanvasConfig';
 export { isViewLocked, setViewLocked } from './engine/viewLock';
 
 // ─── io: export / import ─────────────────────────────────────────────────────

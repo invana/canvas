@@ -35,7 +35,7 @@
  */
 
 import type { Canvas, CanvasConfig, PlaybookSpec } from '@invana/canvas';
-import { deepMerge } from '@invana/canvas';
+import { deepMerge, mergeConfig } from '@invana/canvas';
 import {
   BackgroundLayer,
   type AppModeSpec,
@@ -92,6 +92,7 @@ import {
 } from '@invana/graph';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type ToolbarWidget, Toolbars } from '../toolbar';
+import { resolveToolbarItem } from '../toolbar/catalog';
 import { BoardContextMenus } from '../menus/BoardContextMenus';
 import { PlaybookPresenter } from '../view-panels/playbook';
 import { typeColor } from '../view-panels/schema';
@@ -284,10 +285,11 @@ export function GraphBoard({
   colorRef.current = colorForType ?? defaultColor;
   const merged = useMemo(
     () =>
-      deepMerge(
-        deepMerge(boardConfig((type, kind) => colorRef.current(type, kind)), theme ? THEME_CONFIG : {}),
+      mergeConfig(
+        deepMerge(boardConfig((type, kind) => colorRef.current(type, kind)), theme ? THEME_CONFIG : {}) as CanvasConfig,
         config ?? {},
-      ) as CanvasConfig,
+        resolveToolbarItem,
+      ),
     [config, theme],
   );
 

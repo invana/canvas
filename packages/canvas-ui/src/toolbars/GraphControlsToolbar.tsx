@@ -46,7 +46,8 @@ import { type LayoutFactory, useLayout } from '@invana/canvas-react';
 import { ToolbarControls, applyIconOverrides, type ToolbarIcon, type ToolbarControl } from '../components';
 import { useToolbarItems } from '../toolbar/ToolbarItems';
 import { DEFAULT_TOOLBAR_ICONS } from '../toolbar/icons';
-import { eraseSpec, fitSpec, gridSpec, historySpecs, joinGroups, lockSpec } from './controlSpecs';
+import { catalogItems } from '../toolbar/catalog';
+import { joinGroups } from './joinGroups';
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
 
@@ -225,8 +226,8 @@ export function GraphControlsToolbarLite(props: GraphControlsToolbarProps): Reac
 
   const specs = joinGroups([
     s.selectMode ? selectSpecs(false) : [],
-    s.view ? [fitSpec(layerId), lockSpec()] : [],
-    s.grid ? [gridSpec()] : [],
+    s.view ? catalogItems([{ key: 'fit', args: { layerId } }, 'lock']) : [],
+    s.grid ? catalogItems(['grid']) : [],
   ]);
   // Layout picker + run sits at the far right of the bar.
   return useBar(specs, s.layout ? layout : [], props);
@@ -250,12 +251,12 @@ function GraphControlsToolbarFullBody(props: GraphControlsToolbarProps): ReactNo
   const layout = useLayoutItems(props, true);
 
   const specs = joinGroups([
-    s.history ? historySpecs() : [],
+    s.history ? catalogItems(['undo', 'redo']) : [],
     s.selectMode ? selectSpecs(true) : [],
     s.style ? styleSpecs(layerId) : [],
-    s.edit ? [eraseSpec({ icon: 'eraser', layerId })] : [],
-    s.view ? [fitSpec(layerId), lockSpec()] : [],
-    s.grid ? [gridSpec()] : [],
+    s.edit ? catalogItems([{ key: 'erase', args: { layerId } }]) : [],
+    s.view ? catalogItems([{ key: 'fit', args: { layerId } }, 'lock']) : [],
+    s.grid ? catalogItems(['grid']) : [],
   ]);
   // Layout picker + run sits at the far right of the bar.
   return useBar(specs, s.layout ? layout : [], props);

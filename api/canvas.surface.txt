@@ -1,7 +1,7 @@
 # @invana/canvas — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (466 exports)
+## . (473 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -34,6 +34,7 @@ CameraTransformValue
 Canvas
 CanvasCommand
 CanvasConfig
+CanvasConfigOverride
 CanvasContext
 CanvasDensity
 CanvasEvent
@@ -313,8 +314,12 @@ ToolbarCommandItemSpec
 ToolbarDividerItemSpec
 ToolbarInsets
 ToolbarItemBase
+ToolbarItemEntry
+ToolbarItemPatch
+ToolbarItemResolver
 ToolbarItemSpec
 ToolbarLinkItemSpec
+ToolbarOverride
 ToolbarPanelItemSpec
 ToolbarPlacement
 ToolbarPosition
@@ -410,6 +415,8 @@ linear
 loopCurvePathStyle
 loopPolylinePathStyle
 manhattanRouter
+mergeConfig
+mergeItems
 metroRouter
 normalPathStyle
 normalizeShortcut
