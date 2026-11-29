@@ -1041,10 +1041,9 @@ export {
   ZoomField,
   // The board as one component, and its presets for a host that composes its own.
   GraphBoard,
-  defaultBoardMenus,
+  BOARD_MENUS,
   defaultBoardPanels,
   GRAPH_EXPAND_COMMAND,
-  hideType,
   newBoardElementId,
   openBoardPanel,
   openElementEditor,
@@ -1070,8 +1069,6 @@ export type {
   BoardPanelsProps,
   BoardPanelSpec,
   ZoomFieldProps,
-  BoardMenuExtras,
-  DefaultBoardMenusOptions,
   DefaultBoardPanelsOptions,
   GraphBoardLayoutRun,
   GraphBoardPolicies,
@@ -1128,16 +1125,9 @@ export type {
   DagNodeData,
   DagTones,
 } from './board';
-export { BoardContextMenus, menuItems as boardMenuItems } from './menus/BoardContextMenus';
-export type {
-  BoardContextMenusProps,
-  BoardMenuEntry,
-  BoardMenuCommand,
-  BoardMenuAction,
-  BoardMenuSeparator,
-  BoardTargetMenuContext,
-  BoardSelectionMenuContext,
-} from './menus/BoardContextMenus';
+// The app's right-click menus — item lists merged by key; a menu adds `args.target`.
+export { AppContextMenus, appMenuRows, useElementCommands } from './menus';
+export type { AppContextMenusProps, AppMenus } from './menus';
 export type { MenuHeader } from './components/MenuItemList';
 export { ExportViewPanel, exportGraphData } from './view-panels/export';
 export type { ExportViewPanelProps, ExportedData, ExportedNode, ExportedEdge } from './view-panels/export';

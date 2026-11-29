@@ -134,6 +134,7 @@ export type {
   LayoutPresetPatch,
   LayoutPresetSpec,
   GraphCommandMap,
+  CommandTarget,
   GraphCanvasCommandMap,
   EditCommandName,
   RegisterGraphEditCommandsOptions,

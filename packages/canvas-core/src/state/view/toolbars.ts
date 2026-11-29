@@ -107,6 +107,8 @@ export interface ToolbarCommandItemSpec extends ToolbarItemBase {
   type: 'command';
   /** Command name in the canvas's `CommandRegistry`, e.g. `'camera.fit'`. */
   command: string;
+  /** In a menu: removes or deletes something, drawn in the destructive colour. Default `false`. */
+  destructive?: boolean;
   /** Arguments passed to the command's `run` / `isEnabled`. Must be JSON. */
   args?: unknown;
   /** Icon name, resolved by the UI kit's icon registry (e.g. `'maximize'`). */

@@ -9,20 +9,13 @@ export { ZoomField } from './ZoomField';
 export type { ZoomFieldProps } from './ZoomField';
 export { GraphBoard } from './GraphBoard';
 export type { GraphBoardLayoutRun, GraphBoardPolicies, GraphBoardProps } from './GraphBoard';
-export {
-  defaultBoardMenus,
-  GRAPH_EXPAND_COMMAND,
-  hideType,
-  newBoardElementId,
-  openBoardPanel,
-  openElementEditor,
-} from './boardMenus';
-export type { BoardMenuExtras, DefaultBoardMenusOptions } from './boardMenus';
+export { GRAPH_EXPAND_COMMAND, newBoardElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
 export { defaultBoardPanels } from './defaultBoardPanels';
 export type { DefaultBoardPanelsOptions } from './defaultBoardPanels';
 export {
   ANNOTATE_TOOL_KEYS,
   ANNOTATE_TOOLS,
+  BOARD_MENUS,
   BOARD_CENTRALITY,
   BOARD_DOCK,
   BOARD_DOCK_ITEMS,

@@ -37,7 +37,9 @@ export function BoardLayoutPopover() {
         category: 'Layout',
         isActive: () => open.current !== null,
         run: (_c, args) => {
-          const p = args as { x?: number; y?: number } | undefined;
+          // From a right-click menu, at the pointer (`args.target.screen`); else at `{ x, y }`.
+          const bag = args as { x?: number; y?: number; target?: { screen?: { x: number; y: number } } } | undefined;
+          const p = bag?.target?.screen ?? bag;
           setAt(open.current ? null : { x: p?.x ?? 48, y: p?.y ?? 48 });
         },
       }),

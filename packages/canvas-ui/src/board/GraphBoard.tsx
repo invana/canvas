@@ -6,7 +6,7 @@
  * <GraphBoard data={graph} />                                      // a full board
  * <GraphBoard data={graph} styling={s} onStylingChange={setS} />   // styling kept by the host
  * <GraphBoard data={graph} onExpand={fetchNeighbours}
- *   menus={{ node: ({ id }) => [{ id: 'more', label: 'Expand…', onClick: () => openDialog(id) }] }}
+ *   menus={{ node: [{ type: 'command', key: 'more', command: 'studio.openDialog', label: 'Expand…' }] }}
  *   panels={(rail) => [...rail.slice(0, 3), versions, ...rail.slice(3)]}
  *   panelOptions={{ changes: { onSave: save, saveDisabledReason } }} />
  * ```
@@ -18,7 +18,7 @@
  * | over the graph | the annotations on the records it has loaded — cards, highlights, groups | {@link AnnotationsOverlay} |
  * | bottom-left | the minimap over zoom · fit · lock | {@link BOARD_DOCK_ITEMS} |
  * | bottom | in Present, the step's question and answer | `PlaybookPresenter` |
- * | right-click | board · node · relationship · selection | {@link defaultBoardMenus} |
+ * | right-click | board · node · relationship · selection | {@link BOARD_MENUS} |
  *
  * **What the board does on its own** (each switchable through `policies`):
  * leaving Edit puts its tools down; the minimap shows only in work modes;
@@ -35,7 +35,7 @@
  */
 
 import type { Canvas, CanvasConfig, PlaybookSpec } from '@invana/canvas';
-import { deepMerge, mergeConfig } from '@invana/canvas';
+import { deepMerge, mergeConfig, mergeItems } from '@invana/canvas';
 import {
   BackgroundLayer,
   type AppModeSpec,
@@ -94,7 +94,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { type ToolbarWidget, Toolbars } from '../toolbar';
 import { resolveToolbarItem } from '../toolbar/catalog';
 import { AppRegistryProvider } from '../registry/AppRegistry';
-import { BoardContextMenus } from '../menus/BoardContextMenus';
+import { AppContextMenus, type AppMenus } from '../menus/AppContextMenus';
 import { PlaybookPresenter } from '../view-panels/playbook';
 import { typeColor } from '../view-panels/schema';
 import type { TypeStylingPatch } from '../view-panels/styling/types';
@@ -105,7 +105,7 @@ import { AnnotationsProvider } from './annotations/AnnotationsProvider';
 import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, BoardAnnotation } from './annotations/types';
 import { BoardLayoutPopover } from './BoardLayoutPopover';
 import { type BoardPanelSpec, BoardPanels } from './BoardPanels';
-import { type BoardMenuExtras, defaultBoardMenus, GRAPH_EXPAND_COMMAND, newBoardElementId, openBoardPanel, openElementEditor } from './boardMenus';
+import { GRAPH_EXPAND_COMMAND, newBoardElementId, openBoardPanel, openElementEditor } from '../menus/elementCommands';
 import { type DefaultBoardPanelsOptions, defaultBoardPanels } from './defaultBoardPanels';
 import { HAND_TOOL } from './PointerTools';
 import {
@@ -116,6 +116,7 @@ import {
   BOARD_EDGE,
   BOARD_IDS,
   BOARD_LAYOUT_PRESETS,
+  BOARD_MENUS,
   BOARD_MODES,
   BOARD_ROW_ITEMS,
   BOARD_VIEW_ROW_ITEMS,
@@ -166,8 +167,12 @@ export interface GraphBoardProps {
   hoverDegree?: 0 | 1;
   /** The board's modes. Default {@link BOARD_MODES}. */
   modes?: readonly AppModeSpec[];
-  /** The host's own right-click entries, per target. */
-  menus?: BoardMenuExtras;
+  /**
+   * Changes to the right-click menus, per target, merged by key over
+   * {@link BOARD_MENUS}: add a row (a command the host registered, which reads
+   * `args.target`), hide one (`hidden: true`), or move one (`before` / `after`).
+   */
+  menus?: AppMenus;
   /** Props for the default rail panels. */
   panelOptions?: Omit<DefaultBoardPanelsOptions, 'styling' | 'onStylingChange'>;
   /** Reshape the rail — insert, drop or reorder. Receives the default panels. */
@@ -307,7 +312,18 @@ export function GraphBoard({
       ?.setEdgeDefaults({ strokeAlpha: edgeAlphaForCount(edgeCount) });
   }, [canvas, edgeCount]);
 
-  const menuProps = useMemo(() => defaultBoardMenus(menus ? { extra: menus } : {}), [menus]);
+  const boardMenus = useMemo<AppMenus>(
+    () =>
+      menus
+        ? {
+            canvas: mergeItems(BOARD_MENUS.canvas, menus.canvas ?? []),
+            node: mergeItems(BOARD_MENUS.node, menus.node ?? []),
+            edge: mergeItems(BOARD_MENUS.edge, menus.edge ?? []),
+            selection: mergeItems(BOARD_MENUS.selection, menus.selection ?? []),
+          }
+        : BOARD_MENUS,
+    [menus],
+  );
   // A person who may not annotate sees Annotate in the picker, off, with why.
   const canAnnotate = annotationActor?.canWrite !== false;
   const whyNot = annotationActor?.whyNot;
@@ -450,7 +466,7 @@ export function GraphBoard({
         items={[{ type: 'widget', widget: 'presenter' }]}
       />
 
-      <BoardContextMenus {...menuProps} />
+      <AppContextMenus menus={boardMenus} />
       <BoardLayoutPopover />
       <BoardPanels
         panels={rail}

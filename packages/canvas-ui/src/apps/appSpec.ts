@@ -18,6 +18,7 @@ import {
   type ToolbarRegion,
 } from '@invana/canvas';
 
+import type { AppMenus } from '../menus/AppContextMenus';
 import { rowOf } from '../toolbar/regions';
 
 /**
@@ -47,6 +48,8 @@ export interface AppSpec {
   panels?: PanelEntry[];
   /** The panel open when the app opens. Default none. */
   defaultPanel?: string;
+  /** The right-click menus — the canvas, a node, an edge, a selection — each merged by key. */
+  menus?: AppMenus;
 }
 
 /** Panels merged by `id`: an override changes the fields it names, `hidden` removes, `before` / `after` place. */
@@ -72,11 +75,16 @@ export function mergeAppSpec(base: AppSpec, over: AppSpec | undefined): AppSpec 
   }
   const layout = over.layout ?? base.layout;
   const defaultPanel = over.defaultPanel ?? base.defaultPanel;
+  const menus: AppMenus = { ...base.menus };
+  for (const [menu, items] of Object.entries(over.menus ?? {}) as [keyof AppMenus, ToolbarItemEntry[]][]) {
+    menus[menu] = mergeItems(menus[menu] ?? [], items);
+  }
   return {
     ...(layout ? { layout } : {}),
     regions,
     panels: mergePanels(base.panels ?? [], over.panels ?? []),
     ...(defaultPanel ? { defaultPanel } : {}),
+    ...(Object.keys(menus).length > 0 ? { menus } : {}),
   };
 }
 

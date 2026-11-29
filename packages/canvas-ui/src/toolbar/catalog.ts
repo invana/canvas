@@ -106,6 +106,21 @@ const ITEMS = defineToolbarItems([
   // Modeller
   { type: 'choice', key: 'tool', command: 'tool.active', label: 'Tool', display: 'segmented' },
   { type: 'choice', key: 'node-kind', command: 'tool.nodeKind', label: 'Shape' },
+  // Menu verbs — a right-click menu adds `args.target` (what was clicked); `{type}` in a label is the target's.
+  { type: 'command', key: 'add-here', command: 'element.add', label: 'Add a node here', shortcut: 'N' },
+  { type: 'command', key: 'edit-element', command: 'element.edit', label: 'Edit' },
+  { type: 'command', key: 'layout-menu', command: 'app.layoutPresets', label: 'Layout…' },
+  { type: 'command', key: 'expand', command: 'graph.expand', label: 'Expand neighbours' },
+  { type: 'command', key: 'focus', command: 'graph.focus', label: 'Centre on it' },
+  { type: 'command', key: 'hide', command: 'graph.hide', label: 'Hide' },
+  { type: 'command', key: 'hide-type', command: 'graph.hideType', label: 'Hide every {type}' },
+  { type: 'panel', key: 'style-type', panel: 'styling', icon: 'palette', label: 'Style {type}…' },
+  { type: 'command', key: 'copy-id', command: 'graph.copyId', label: 'Copy id' },
+  { type: 'command', key: 'select-ends', command: 'graph.selectEnds', label: 'Select its two nodes' },
+  { type: 'command', key: 'clear-selection', command: 'select.clear', label: 'Clear selection', shortcut: 'Esc' },
+  { type: 'toggle', key: 'show-minimap', command: 'layer.visible', args: { id: 'minimap' }, icon: 'minimap', label: 'Minimap' },
+  { type: 'toggle', key: 'show-background', command: 'layer.visible', args: { id: 'background' }, icon: 'grid', label: 'Background grid' },
+  { type: 'panel', key: 'export', panel: 'export', icon: 'download', label: 'Export…', shortcut: '⇧⌘E' },
   // Widgets — each draws itself; `options` override by key (`{ key: 'export-image', options: { filename } }`).
   { type: 'widget', key: 'export-image', widget: 'export-image' },
   { type: 'widget', key: 'export-state', widget: 'export-state' },

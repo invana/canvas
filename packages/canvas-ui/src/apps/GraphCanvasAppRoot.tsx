@@ -58,6 +58,7 @@ import { ColorByBehaviour } from '@invana/canvas-react';
 import { ThemeBehaviour } from '@invana/canvas-react';
 import { Toolbars } from '../toolbar';
 import { appToolbars, mergeAppSpec, type AppSpec } from './appSpec';
+import { AppContextMenus } from '../menus/AppContextMenus';
 import { AppRegistryProvider, useRegisterCommands, type AppCommand, type AppRegistryProviderProps } from '../registry/AppRegistry';
 
 // ─── Cross-cutting types ──────────────────────────────────────────────────────
@@ -341,6 +342,7 @@ function GraphCanvasAppMain({
           children, config, an import, …) over the canvas host. Nothing
           renders while there are none. */}
       <Toolbars />
+      <AppMenusFromSpec />
 
       {/* Last child: publishes the live engine to the lifted context. */}
       <CanvasReady onReady={onReady} />
@@ -590,6 +592,12 @@ export function GraphCanvasAppRoot({
   );
 
   return <>{wrap ? wrap(tree) : tree}</>;
+}
+
+/** The app's right-click menus, when its JSON has any — inside the canvas root. */
+function AppMenusFromSpec() {
+  const { menus } = useAppSpec();
+  return menus ? <AppContextMenus menus={menus} /> : null;
 }
 
 /** Props of {@link GraphCanvasAppSurface}. */

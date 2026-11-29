@@ -14,9 +14,10 @@
  * | bottom-left | {@link BOARD_DOCK_ITEMS} under the minimap — zoom, fit, lock |
  */
 
-import type { CanvasConfig, ToolbarItemSpec } from '@invana/canvas';
+import type { CanvasConfig, ToolbarItemPatch, ToolbarItemSpec } from '@invana/canvas';
 import type { AppModeSpec } from '@invana/canvas-react';
 import { catalogItems } from '../toolbar/catalog';
+import type { AppMenus } from '../menus/AppContextMenus';
 import {
   DEFAULT_LAYOUT_PRESETS,
   type GraphEdge,
@@ -117,6 +118,65 @@ export const BOARD_DOCK_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
   { key: 'fit', icon: 'fit', label: 'Fit to screen (⇧1)' },
   { key: 'lock', label: 'Lock the view', activeLabel: 'Unlock the view' },
 ]);
+
+/** Delete — Edit only, the destructive colour, last in its menu. */
+const ERASE: ToolbarItemPatch = { key: 'erase', label: 'Delete', shortcut: '⌫', destructive: true, modes: ['edit'] };
+const line = (key: string, modes?: string[]) => ({ type: 'divider' as const, key, ...(modes ? { modes } : {}) });
+
+/**
+ * The board's right-click menus, as item-catalog keys: every verb it offers on
+ * its own — layout, fit, history, the minimap and grid, hide, focus, copy, and
+ * in Edit add · edit · delete. *Expand* appears once a host registers
+ * `graph.expand`. A host changes them by key (`GraphBoard`'s `menus`).
+ */
+export const BOARD_MENUS: Required<AppMenus> = {
+  canvas: [
+    { key: 'add-here', modes: ['edit'] },
+    line('d-add', ['edit']),
+    'layout-menu',
+    { key: 'fit', label: 'Fit to screen', shortcut: '⇧1' },
+    line('d-history'),
+    { key: 'undo', shortcut: '⌘Z' },
+    { key: 'redo', shortcut: '⇧⌘Z' },
+    line('d-view'),
+    'show-minimap',
+    'show-background',
+    { key: 'lock', label: 'Lock the view' },
+    line('d-export'),
+    'export',
+  ],
+  node: [
+    'expand',
+    'focus',
+    line('d-hide'),
+    { key: 'hide', shortcut: 'H' },
+    'hide-type',
+    'style-type',
+    line('d-copy'),
+    'copy-id',
+    line('d-edit', ['edit']),
+    { key: 'edit-element', label: 'Edit node', shortcut: '↵', modes: ['edit'] },
+    ERASE,
+  ],
+  edge: [
+    'select-ends',
+    line('d-hide'),
+    'hide',
+    'hide-type',
+    line('d-edit', ['edit']),
+    { key: 'edit-element', label: 'Edit relationship', modes: ['edit'] },
+    ERASE,
+  ],
+  selection: [
+    { key: 'expand', label: 'Expand all' },
+    'hide',
+    { key: 'export', label: 'Export the selection…', shortcut: false },
+    line('d-clear'),
+    'clear-selection',
+    line('d-edit', ['edit']),
+    ERASE,
+  ],
+};
 
 /** Network · Tree · Flow · Radial — Network on the board's own force layout. */
 export const BOARD_LAYOUT_PRESETS = remapLayoutPresets(DEFAULT_LAYOUT_PRESETS, {
