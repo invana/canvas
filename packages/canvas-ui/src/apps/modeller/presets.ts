@@ -13,6 +13,7 @@
  */
 
 import type { CanvasConfig } from '@invana/canvas';
+import type { AppSpec } from '../../shell/appSpec';
 import type { DetailTemplates } from './detailTemplates';
 
 /** `node.type` of a frame — a group holding its types through `parentId`. */
@@ -225,4 +226,32 @@ export const SCHEMA_DETAIL: DetailTemplates<SchemaDetailLevel> = {
   },
   options: { high: 'High — circles', medium: 'Medium — cards', low: 'Low — schema cards' },
   initial: 'medium',
+};
+
+/** The panels a Modeller opens: the clicked element, Legend, Find. */
+const MODELLER_PANELS: NonNullable<AppSpec['panels']> = [
+  { id: 'element', component: 'element', title: 'Type', icon: 'properties' },
+  { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend' },
+  { id: 'find', component: 'find', title: 'Find', icon: 'search' },
+];
+
+/**
+ * The app's JSON, framed: the header and footer draw it, the panels open as tabs
+ * in the right section. A host changes it by `overrides` — regions by name,
+ * panels by `id`, items by `key`; `{ layout: 'floating' }` switches to
+ * {@link MODELLER_FLOATING}'s controls over the canvas.
+ */
+export const MODELLER_APP: AppSpec = { layout: 'framed', panels: MODELLER_PANELS };
+
+/** The app's JSON, floating: tools and history top left, the view dock bottom left, the panel rail top right. */
+export const MODELLER_FLOATING: AppSpec = {
+  layout: 'floating',
+  panels: MODELLER_PANELS,
+  regions: {
+    'top-left': {
+      surface: 'hairline',
+      items: ['pointer-tools', { type: 'divider', key: 'd-history' }, 'undo', 'redo', 'redraw'],
+    },
+    'bottom-left': { surface: 'hairline', items: ['zoom-field', 'fit', 'lock'] },
+  },
 };

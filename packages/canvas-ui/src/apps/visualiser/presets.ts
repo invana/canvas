@@ -12,6 +12,7 @@
  */
 
 import type { CanvasConfig } from '@invana/canvas';
+import type { AppSpec } from '../../shell/appSpec';
 import type { GraphEdge, GraphNode, ResolvableEdgeStyle, ResolvableNodeStyle } from '@invana/graph';
 
 /** The layer id the board draws on. */
@@ -117,3 +118,28 @@ export const VISUALISER_CONFIG = {
     'label-resolution': { enabled: true },
   },
 } as unknown as CanvasConfig;
+
+/** The panels a Visualiser opens: Styling · Legend · Layers. */
+const VISUALISER_PANELS: NonNullable<AppSpec['panels']> = [
+  { id: 'styling', component: 'styling', title: 'Styling', icon: 'palette' },
+  { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend' },
+  { id: 'layers', component: 'layers', title: 'Layers', icon: 'layers' },
+];
+
+/**
+ * The app's JSON, framed: the header and footer draw it, the panels open as tabs
+ * in the right section. A host changes it by `overrides` — regions by name,
+ * panels by `id`, items by `key`; `{ layout: 'floating' }` switches to
+ * {@link VISUALISER_FLOATING}'s controls over the canvas.
+ */
+export const VISUALISER_APP: AppSpec = { layout: 'framed', panels: VISUALISER_PANELS };
+
+/** The app's JSON, floating: read-only tools top left, the view dock bottom left, the panel rail top right. */
+export const VISUALISER_FLOATING: AppSpec = {
+  layout: 'floating',
+  panels: VISUALISER_PANELS,
+  regions: {
+    'top-left': { surface: 'hairline', items: ['pointer-tools'] },
+    'bottom-left': { surface: 'hairline', items: ['zoom-field', 'fit', 'lock'] },
+  },
+};

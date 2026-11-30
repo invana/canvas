@@ -18,6 +18,7 @@ import type { CanvasConfig, ToolbarItemPatch, ToolbarItemSpec } from '@invana/ca
 import type { AppModeSpec } from '@invana/canvas-react';
 import { catalogItems } from '../../toolbar/catalog';
 import type { AppMenus } from '../../menus/AppContextMenus';
+import type { AppSpec } from '../../shell/appSpec';
 import {
   DEFAULT_LAYOUT_PRESETS,
   type GraphEdge,
@@ -266,3 +267,11 @@ export function explorerConfig(colorFor: (type: string, kind: 'node' | 'edge') =
     },
   } as CanvasConfig;
 }
+
+/**
+ * The app's JSON, floating: the mode picker, tools, view dock and panel rail
+ * all sit over the canvas. A host changes it by `overrides`;
+ * `{ layout: 'framed' }` moves the picker and tools into a header and the view
+ * dock into a footer.
+ */
+export const EXPLORER_APP: AppSpec = { layout: 'floating' };

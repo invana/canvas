@@ -11,6 +11,8 @@ export type {
 export { renderSchemaEdge, renderSchemaNode } from './schemaPreview';
 export type { SchemaEdgeData } from './schemaPreview';
 export {
+  MODELLER_APP,
+  MODELLER_FLOATING,
   MODELLER_CONFIG,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,

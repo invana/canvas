@@ -15,6 +15,7 @@ export type { DefaultExplorerPanelsOptions } from './explorer/defaultExplorerPan
 export {
   ANNOTATE_TOOL_KEYS,
   ANNOTATE_TOOLS,
+  EXPLORER_APP,
   EXPLORER_MENUS,
   EXPLORER_CENTRALITY,
   EXPLORER_DOCK,
@@ -35,6 +36,8 @@ export {
   useDetailTemplates,
   renderSchemaEdge,
   renderSchemaNode,
+  MODELLER_APP,
+  MODELLER_FLOATING,
   MODELLER_CONFIG,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,
@@ -45,6 +48,8 @@ export {
 export {
   VisualiserApp,
   DagLegend,
+  VISUALISER_APP,
+  VISUALISER_FLOATING,
   VISUALISER_CONFIG,
   DAG_LAYER,
   DAG_LAYOUT,

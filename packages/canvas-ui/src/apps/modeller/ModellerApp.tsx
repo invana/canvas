@@ -34,6 +34,7 @@ import type { CanvasConfig } from '@invana/canvas';
 import {
   BackgroundLayer,
   CanvasThemeSync,
+  ClickInspectBehaviour,
   ClickSelectBehaviour,
   CollapseExpandBehaviour,
   DragNodeBehaviour,
@@ -62,12 +63,13 @@ import {
 import { Link2, Settings } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GraphCanvasApp } from '../../shell';
+import type { AppSpec } from '../../shell/appSpec';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
 import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
 import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';
 import { GraphControlsToolbar } from '../../toolbars';
 import { type DetailStructureBuilder, type DetailTemplates, useDetailTemplates } from './detailTemplates';
-import { MODELLER_CONFIG, SCHEMA_DETAIL, SCHEMA_LAYER, SCHEMA_WILDCARD } from './presets';
+import { MODELLER_APP, MODELLER_CONFIG, MODELLER_FLOATING, SCHEMA_DETAIL, SCHEMA_LAYER, SCHEMA_WILDCARD } from './presets';
 import { renderSchemaEdge, renderSchemaNode } from './schemaPreview';
 
 const LAYOUT = 'elk';
@@ -100,6 +102,18 @@ export interface ModellerAppProps {
   initialDetail?: string;
   /** The `schema:*` structure's options — the subtitle under a type's name. Default `{data.frame}` when a type has one. */
   schemaCard?: (data: SchemaTypeData) => SchemaCardOptions;
+  /**
+   * The app's JSON — layout, regions, panels. Default {@link MODELLER_APP}
+   * (framed), or {@link MODELLER_FLOATING} when `overrides.layout` says so.
+   * Keep the reference stable.
+   */
+  app?: AppSpec;
+  /**
+   * A host's changes to the app's JSON, merged by name — regions, panels by
+   * `id`, items by `key`. `{ layout: 'floating' }` is the one prop that takes
+   * the app from header and footer to controls over the canvas.
+   */
+  overrides?: AppSpec;
   /** Left out, the header carries no title. */
   title?: string;
   /** Said once in the message line when the board is ready. */
@@ -158,6 +172,8 @@ function useShiftHeld(on: boolean): boolean {
 
 export function ModellerApp({
   data: dataProp,
+  app,
+  overrides,
   config = MODELLER_CONFIG,
   detail = SCHEMA_DETAIL as unknown as DetailTemplates,
   initialDetail,
@@ -303,6 +319,33 @@ export function ModellerApp({
   }, [canvas, selected]);
 
   const levels = Object.keys(detail.options);
+  const floating = overrides?.layout === 'floating' || (app?.layout === 'floating' && overrides?.layout === undefined);
+  const appSpec = app ?? (floating ? MODELLER_FLOATING : MODELLER_APP);
+  const connectItem = connect
+    ? [
+        {
+          key: 'connect',
+          type: 'toggle' as const,
+          icon: Link2,
+          label: connect.label,
+          active: connecting,
+          onToggle: () => setConnectTool((on) => !on),
+        },
+      ]
+    : [];
+  const detailItem =
+    levels.length > 1
+      ? [
+          {
+            type: 'select' as const,
+            key: 'detail',
+            label: 'Detail',
+            value: level,
+            options: detail.options,
+            onChange: (v: string) => setLevel(v),
+          },
+        ]
+      : [];
   return (
     <GraphCanvasApp
       data={data}
@@ -311,50 +354,24 @@ export function ModellerApp({
       bundle={false}
       {...(preference !== undefined ? { preference, instanceKey: preference } : {})}
       {...(height !== undefined ? { height } : {})}
-      header={{
-        ...(headerClassName ? { className: headerClassName } : {}),
-        ...(title ? { title } : { left: null }),
-        center: (
-          <GraphControlsToolbar
-            sections={{ layout: false }}
-            {...(connect
-              ? {
-                  extraItems: [
-                    {
-                      key: 'connect',
-                      type: 'toggle' as const,
-                      icon: Link2,
-                      label: connect.label,
-                      active: connecting,
-                      onToggle: () => setConnectTool((on) => !on),
-                    },
-                  ],
-                }
-              : {})}
-          />
-        ),
-        right: () => (
-          <ToolbarControls
-            orientation="horizontal"
-            items={[
-              ...(levels.length > 1
-                ? [
-                    {
-                      type: 'select' as const,
-                      key: 'detail',
-                      label: 'Detail',
-                      value: level,
-                      options: detail.options,
-                      onChange: (v: string) => setLevel(v),
-                    },
-                  ]
-                : []),
-              ...dock.items.filter((item) => item.key !== CONNECT_PANEL),
-            ]}
-          />
-        ),
-      }}
-      footer={{ left: <GraphStatusBar />, right: <CanvasMessageBar /> }}
+      app={appSpec}
+      {...(overrides ? { overrides } : {})}
+      {...(floating
+        ? { showHeader: false }
+        : {
+            header: {
+              ...(headerClassName ? { className: headerClassName } : {}),
+              ...(title ? { title } : { left: null }),
+              center: <GraphControlsToolbar sections={{ layout: false }} {...(connect ? { extraItems: connectItem } : {})} />,
+              right: () => (
+                <ToolbarControls
+                  orientation="horizontal"
+                  items={[...detailItem, ...dock.items.filter((item) => item.key !== CONNECT_PANEL)]}
+                />
+              ),
+            },
+            footer: { left: <GraphStatusBar />, right: <CanvasMessageBar /> },
+          })}
       right={dock.region}
     >
       <BackgroundLayer id="background" />
@@ -369,11 +386,18 @@ export function ModellerApp({
       ) : null}
       <HoverActivateBehaviour id="hover" targetLayerId={SCHEMA_LAYER} />
       <ClickSelectBehaviour id="click-select" targetLayerId={SCHEMA_LAYER} />
+      {/* The Type panel reads the clicked type. */}
+      {floating ? <ClickInspectBehaviour id="click-inspect" targetLayerId={SCHEMA_LAYER} /> : null}
       <ElkLayout id={LAYOUT} targetLayerId={SCHEMA_LAYER} fitPadding={60} />
       <CollapseExpandBehaviour id="collapse-expand" targetLayerId={SCHEMA_LAYER} enabled />
       <TextResolutionLODBehaviour id="label-resolution" targetLayerId={SCHEMA_LAYER} />
       <NodeLabelLODBehaviour id="text-lod" targetLayerId={SCHEMA_LAYER} />
       <HoverElementPreviewBehaviour targetLayerId={SCHEMA_LAYER} renderNode={renderNode} renderEdge={renderEdge} />
+      {floating && (connect || levels.length > 1) ? (
+        <div className="absolute left-1/2 top-2 -translate-x-1/2 rounded-sm border bg-card/90 p-0.5 backdrop-blur">
+          <ToolbarControls orientation="horizontal" items={[...connectItem, ...detailItem]} />
+        </div>
+      ) : null}
       {children}
     </GraphCanvasApp>
   );

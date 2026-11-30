@@ -55,7 +55,6 @@ import {
   EdgeLODBehaviour,
   ElkLayout,
   FocusBehaviour,
-  GraphCanvas as GraphCanvasRoot,
   GraphLayer,
   HoverActivateBehaviour,
   LassoSelectBehaviour,
@@ -91,11 +90,13 @@ import {
   UNKNOWN_TYPE,
 } from '@invana/graph';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type ToolbarWidget, Toolbars } from '../../toolbar';
+import type { ToolbarWidget } from '../../toolbar';
 import { resolveToolbarItem } from '../../toolbar/catalog';
-import { AppRegistryProvider } from '../../registry/AppRegistry';
 import { AppContextMenus, type AppMenus } from '../../menus/AppContextMenus';
 import { PlaybookPresenter } from '../../view-panels/playbook';
+import { GraphCanvasApp } from '../../shell';
+import type { AppSpec } from '../../shell/appSpec';
+import { CanvasMessageBar, GraphStatusBar } from '../../components';
 import { typeColor } from '../../view-panels/schema';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
@@ -116,6 +117,7 @@ import {
   EXPLORER_EDGE,
   EXPLORER_IDS,
   EXPLORER_LAYOUT_PRESETS,
+  EXPLORER_APP,
   EXPLORER_MENUS,
   EXPLORER_MODES,
   EXPLORER_ROW_ITEMS,
@@ -165,6 +167,17 @@ export interface ExplorerAppProps {
   sizeByConnections?: boolean;
   /** Hover lights a node's neighbours (`1`) or the node alone (`0`). Default `1`. */
   hoverDegree?: 0 | 1;
+  /**
+   * The app's JSON — layout, regions, panels. Default {@link EXPLORER_APP}
+   * (floating: every control over the canvas). Keep the reference stable.
+   */
+  app?: AppSpec;
+  /**
+   * A host's changes to the app's JSON. `{ layout: 'framed' }` is the one prop
+   * that moves the mode picker and the tools into a header and the view dock
+   * into a footer with the status bar, leaving the canvas to the graph.
+   */
+  overrides?: AppSpec;
   /** The board's modes. Default {@link EXPLORER_MODES}. */
   modes?: readonly AppModeSpec[];
   /**
@@ -239,6 +252,8 @@ const THEME_CONFIG: CanvasConfig = {
 
 export function ExplorerApp({
   data,
+  app,
+  overrides,
   config,
   preference,
   className,
@@ -354,13 +369,23 @@ export function ExplorerApp({
     [narrationIcon],
   );
 
+  const framed = (overrides?.layout ?? app?.layout ?? EXPLORER_APP.layout) === 'framed';
+  const appSpec = app ?? EXPLORER_APP;
+
   return (
-    <GraphCanvasRoot
-      key={preference}
-      autoResize
-      {...(preference ? { preference } : {})}
+    <GraphCanvasApp
+      data={data}
+      app={appSpec}
+      {...(overrides ? { overrides } : {})}
       config={merged}
-      className={className ?? 'h-full w-full'}
+      bundle={false}
+      theme={false}
+      widgets={widgets}
+      {...(preference ? { preference, instanceKey: preference } : {})}
+      {...(className ? { className } : {})}
+      {...(framed
+        ? { header: { left: null }, footer: { left: <GraphStatusBar />, right: <CanvasMessageBar /> } }
+        : { showHeader: false })}
     >
       <AnnotationsProvider
         {...(annotations ? { annotations } : {})}
@@ -428,12 +453,12 @@ export function ExplorerApp({
         position="bottom-left"
         width={EXPLORER_DOCK.width}
         height={EXPLORER_DOCK.minimapHeight}
-        margin={{ x: EXPLORER_EDGE, y: EXPLORER_EDGE + EXPLORER_DOCK.barHeight }}
+        margin={{ x: EXPLORER_EDGE, y: EXPLORER_EDGE + (framed ? 0 : EXPLORER_DOCK.barHeight) }}
       />
 
       <Toolbar
         id="row"
-        region="top-left"
+        region={framed ? 'header-left' : 'top-left'}
         offset={EXPLORER_EDGE}
         surface="hairline"
         modes={[...WORK_MODES]}
@@ -441,7 +466,7 @@ export function ExplorerApp({
       />
       <Toolbar
         id="row-view"
-        region="top-left"
+        region={framed ? 'header-left' : 'top-left'}
         offset={EXPLORER_EDGE}
         surface="hairline"
         modes={[...VIEW_MODES]}
@@ -450,9 +475,9 @@ export function ExplorerApp({
       />
       <Toolbar
         id="dock"
-        region="bottom-left"
+        region={framed ? 'footer-center' : 'bottom-left'}
         offset={EXPLORER_EDGE}
-        width={EXPLORER_DOCK.width}
+        {...(framed ? {} : { width: EXPLORER_DOCK.width })}
         surface="hairline"
         modes={[...WORK_MODES]}
         items={[...EXPLORER_DOCK_ITEMS]}
@@ -486,13 +511,10 @@ export function ExplorerApp({
       {onViewTargetChange && <ViewTarget onChange={onViewTargetChange} />}
 
       {children}
-      <AppRegistryProvider widgets={widgets}>
-        <Toolbars />
-      </AppRegistryProvider>
       {/* Last child: publishes the engine once everything registered. */}
       <ExplorerReady onReady={ready} />
       </AnnotationsProvider>
-    </GraphCanvasRoot>
+    </GraphCanvasApp>
   );
 }
 

@@ -1,7 +1,7 @@
 /**
  * The **panel catalog** — the built-in panel bodies, registered by name:
  * `legend` · `styling` · `history` · `element` · `annotations` · `changes` ·
- * `export`. A `PanelSpec` names one in `component` and hands it JSON in
+ * `export` · `layers` · `filter` · `find`. A `PanelSpec` names one in `component` and hands it JSON in
  * `options`; the component spreads those over its view panel's props. A
  * setting that is code (Changes' `onSave`) is the host's: it registers its own
  * component under a name.
@@ -18,6 +18,9 @@ import { ChangesViewPanel, type ChangesViewPanelProps } from '../view-panels/cha
 import { ElementViewPanel, type ElementViewPanelProps } from '../view-panels/element';
 import { ExportViewPanel, type ExportViewPanelProps } from '../view-panels/export';
 import { HistoryViewPanel, type HistoryViewPanelProps } from '../view-panels/history';
+import { CanvasFiltersViewPanel, type CanvasFiltersViewPanelProps } from '../view-panels/canvas-filters';
+import { FindInCanvasViewPanel, type FindInCanvasViewPanelProps } from '../view-panels/find-in-canvas';
+import { LayersViewPanel } from '../view-panels/layers';
 import { LegendViewPanel, type LegendViewPanelProps } from '../view-panels/legend';
 import { StylingViewPanel } from '../view-panels/styling';
 import type { TypeStylingPatch } from '../view-panels/styling/types';
@@ -67,6 +70,18 @@ function ExportPanel({ canvas, options }: PanelComponentProps<Omit<ExportViewPan
   return <ExportViewPanel {...options} canvas={canvas} />;
 }
 
+function LayersPanel({ canvas }: PanelComponentProps): ReactNode {
+  return <LayersViewPanel canvas={canvas as GraphCanvas} />;
+}
+
+function FilterPanel({ canvas, options }: PanelComponentProps<Omit<CanvasFiltersViewPanelProps, 'canvas'>>): ReactNode {
+  return <CanvasFiltersViewPanel {...options} canvas={canvas as GraphCanvas} />;
+}
+
+function FindPanel({ canvas, options }: PanelComponentProps<Omit<FindInCanvasViewPanelProps, 'canvas'>>): ReactNode {
+  return <FindInCanvasViewPanel {...options} canvas={canvas as GraphCanvas} />;
+}
+
 /** The built-in panel bodies, by name. */
 export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.freeze({
   legend: LegendPanel,
@@ -76,4 +91,7 @@ export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.fr
   annotations: AnnotationsPanel,
   changes: ChangesPanel,
   export: ExportPanel,
+  layers: LayersPanel,
+  filter: FilterPanel,
+  find: FindPanel,
 });

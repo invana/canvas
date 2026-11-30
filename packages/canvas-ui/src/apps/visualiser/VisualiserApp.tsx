@@ -25,6 +25,7 @@
  */
 
 import type { CanvasConfig } from '@invana/canvas';
+import type { AppSpec } from '../../shell/appSpec';
 import {
   BackgroundLayer,
   CanvasThemeSync,
@@ -56,6 +57,8 @@ import {
   DAG_LAYER,
   DAG_LAYOUT,
   DAG_TONES,
+  VISUALISER_APP,
+  VISUALISER_FLOATING,
   type DagNodeData,
   type DagTones,
   dagEdgeStyle,
@@ -93,6 +96,18 @@ export interface VisualiserAppProps {
   emptyHint?: string;
   /** `'app'` (default): header and footer. `'panel'`: the canvas alone. */
   chrome?: 'app' | 'panel';
+  /**
+   * The app's JSON — layout, regions, panels. Default {@link VISUALISER_APP}
+   * (framed), or {@link VISUALISER_FLOATING} when `overrides.layout` says so.
+   * Keep the reference stable.
+   */
+  app?: AppSpec;
+  /**
+   * A host's changes to the app's JSON, merged by name — regions, panels by
+   * `id`, items by `key`. `{ layout: 'floating' }` is the one prop that takes
+   * the app from header and footer to controls over the canvas.
+   */
+  overrides?: AppSpec;
   /** `'layered'` (default) runs ELK; `'fixed'` keeps the seeded columns. */
   layout?: 'layered' | 'fixed';
   /** Left out, the header carries no title. */
@@ -164,6 +179,8 @@ export function VisualiserApp({
   error,
   emptyHint = 'Nothing to draw yet.',
   chrome = 'app',
+  app,
+  overrides,
   layout = 'layered',
   title,
   message,
@@ -182,6 +199,10 @@ export function VisualiserApp({
   const stable = useStableValue(dataProp);
   const data = useMemo(() => seedColumns(stable), [stable]);
   const [canvas, setCanvas] = useState<GraphCanvas | null>(null);
+  const floating = overrides?.layout === 'floating' || (app?.layout === 'floating' && overrides?.layout === undefined);
+  const appSpec = app ?? (floating ? VISUALISER_FLOATING : VISUALISER_APP);
+  // The canvas alone, or the controls over it: no header and footer slots.
+  const panel = chrome === 'panel' || floating;
   const ownConfig = config === undefined;
   const explorerConfig = config ?? VISUALISER_CONFIG;
   const levels = detail ?? NO_DETAIL;
@@ -280,12 +301,12 @@ export function VisualiserApp({
   const createEdge = useCallback(
     (source: string, target: string) => {
       const said = connectRef.current?.onConnect(source, target) ?? null;
-      if (chrome === 'app') {
+      if (!panel) {
         if (said) canvasRef.current?.showMessage(said);
       } else setRefusal(said);
       return null;
     },
-    [chrome],
+    [panel],
   );
 
   const onReady = useCallback(
@@ -339,7 +360,7 @@ export function VisualiserApp({
     );
   }
 
-  const panel = chrome === 'panel';
+
   // `fixed` names no active layout, so a data change never lays the columns out either.
   const mountConfig =
     layout === 'fixed'
@@ -375,6 +396,8 @@ export function VisualiserApp({
         onReady={onReady}
         bundle={false}
         showHeader={!panel}
+        app={appSpec}
+        {...(overrides ? { overrides } : {})}
         {...(height !== undefined ? { height } : {})}
         {...(panel
           ? {}
@@ -467,7 +490,7 @@ export function VisualiserApp({
         ) : null}
         {panel && (legend || error || refusal) ? (
           <DagLegend
-            className="absolute bottom-2 left-2 right-2"
+            className={floating ? 'absolute bottom-14 left-2 right-2' : 'absolute bottom-2 left-2 right-2'}
             legend={legend}
             tones={tones}
             error={error ?? refusal}
