@@ -10,7 +10,7 @@
  * `id`, `source`, `target`, `type` and `data` — what the elements are, not how
  * they are drawn. Select a few nodes (Shift-drag) to switch the Data tab to
  * *Selection*. Bare content: here it docks in the app's `right` region; on the
- * board the rail opens it (`ExplorerPanels`).
+ * board the rail opens it (the app's rail).
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

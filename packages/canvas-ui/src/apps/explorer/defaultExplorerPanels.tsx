@@ -1,28 +1,22 @@
 /**
- * The board's rail panels, as `ExplorerPanels` takes them: Legend · Styling ·
- * History · Element · Annotations · Changes · Export, in that order.
- *
- * Each panel takes its own props from {@link DefaultExplorerPanelsOptions}, so a
- * host adds what only it knows — a model to edit against, a save, a block
- * under the element — without rebuilding the rail. A host's own panel goes in
- * as an ordinary `ExplorerPanelSpec`; `ExplorerApp`'s `panels` hands it this list
- * to insert into.
+ * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Styling ·
+ * History · Element · Annotations · Changes · Export, in that order. Each names
+ * a body in the panel catalog and takes its props as `options`, so a host adds
+ * what only it knows — a model to edit against, a save, a block under the
+ * element — without rebuilding the rail. A host's own panel is an ordinary
+ * `PanelSpec` whose component it registers by name (`panelComponents`);
+ * `ExplorerApp`'s `panels` hands it this list to insert into.
  */
 
-import type { Canvas } from '@invana/canvas';
-import { useAppMode } from '@invana/canvas-react';
-import { type GraphCanvas, UNSAVED_COUNT_COMMAND } from '@invana/graph';
-import type { ReactNode } from 'react';
-import { ToolbarItems, HISTORY_TOOLBAR_ITEMS } from '../../toolbar';
-import { AnnotationsCount, AnnotationsViewPanel } from '../../view-panels/annotations';
-import { ChangesCount, ChangesViewPanel, type ChangesViewPanelProps } from '../../view-panels/changes';
-import { ElementViewPanel, type ElementViewPanelProps } from '../../view-panels/element';
-import { ExportViewPanel, type ExportViewPanelProps } from '../../view-panels/export';
-import { HistoryViewPanel } from '../../view-panels/history';
-import { LegendViewPanel, type LegendViewPanelProps } from '../../view-panels/legend';
-import { StylingViewPanel } from '../../view-panels/styling';
+import type { PanelSpec } from '@invana/canvas';
+import { UNSAVED_COUNT_COMMAND } from '@invana/graph';
+import { HISTORY_TOOLBAR_ITEMS } from '../../toolbar';
+import { ANNOTATIONS_COUNT_COMMAND } from '../../annotations/AnnotationsCountCommand';
+import type { ChangesViewPanelProps } from '../../view-panels/changes';
+import type { ElementViewPanelProps } from '../../view-panels/element';
+import type { ExportViewPanelProps } from '../../view-panels/export';
+import type { LegendViewPanelProps } from '../../view-panels/legend';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
-import type { ExplorerPanelSpec } from './ExplorerPanels';
 import { EXPLORER_IDS } from './presets';
 
 export interface DefaultExplorerPanelsOptions {
@@ -40,87 +34,69 @@ export interface DefaultExplorerPanelsOptions {
   changes?: Omit<ChangesViewPanelProps, 'canvas'>;
   /** Export props. */
   export?: Omit<ExportViewPanelProps, 'canvas'>;
+  /** Panel width, px. Default `320`. */
+  width?: number;
 }
 
 /** The board's rail, in order. */
-export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): ExplorerPanelSpec[] {
-  const { styling, onStylingChange, legend, element, changes } = options;
+export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): PanelSpec[] {
+  const { styling, onStylingChange, legend, element, changes, width = 320 } = options;
   return [
-    {
-      id: 'legend',
-      title: 'Legend',
-      icon: 'legend',
-      render: (c) => <LegendViewPanel className="p-2" {...legend} canvas={c as GraphCanvas} />,
-    },
+    { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend', width, options: { ...legend } },
     {
       id: 'styling',
+      component: 'styling',
       title: 'Styling',
       icon: 'palette',
-      actions: (
-        <ToolbarItems
-          items={[
-            {
-              type: 'toggle',
-              command: 'behaviour.toggle',
-              args: { id: EXPLORER_IDS.sizeByConnections },
-              icon: 'size-by-connections',
-              label: 'Size by connections',
-            },
-          ]}
-        />
-      ),
+      width,
+      actions: [
+        {
+          type: 'toggle',
+          command: 'behaviour.toggle',
+          args: { id: EXPLORER_IDS.sizeByConnections },
+          icon: 'size-by-connections',
+          label: 'Size by connections',
+        },
+      ],
       // The board paints the styling; the panel only edits it.
-      render: (c) => (
-        <StylingViewPanel canvas={c as GraphCanvas} apply={false} value={styling} onChange={onStylingChange} />
-      ),
+      options: { value: styling, onChange: onStylingChange, apply: false },
     },
     {
       id: 'history',
+      component: 'history',
       title: 'Canvas history',
       icon: 'history',
-      actions: <ToolbarItems items={HISTORY_TOOLBAR_ITEMS} />,
-      render: (c) => <HistoryViewPanel canvas={c} showUndoRedo={false} />,
+      width,
+      actions: [...HISTORY_TOOLBAR_ITEMS],
+      options: { showUndoRedo: false },
     },
     {
       id: 'element',
+      component: 'element',
       title: 'Element',
       icon: 'properties',
+      width,
       modes: ['explore', 'edit'],
-      render: (c) => <ExplorerElementPanel canvas={c} {...element} />,
+      options: { ...element },
     },
     {
       id: 'annotations',
+      component: 'annotations',
       title: 'Annotations',
       icon: 'annotations',
-      count: <AnnotationsCount />,
-      render: (c) => <AnnotationsViewPanel className="p-2" canvas={c} />,
+      width,
+      count: ANNOTATIONS_COUNT_COMMAND,
     },
     {
       id: 'changes',
+      component: 'changes',
       title: 'Changes',
       icon: 'changes',
-      modes: ['edit'],
-      alsoWhen: UNSAVED_COUNT_COMMAND,
+      width,
       badge: UNSAVED_COUNT_COMMAND,
-      count: <ChangesCount />,
-      render: (c) => <ChangesViewPanel {...changes} canvas={c} />,
+      count: UNSAVED_COUNT_COMMAND,
+      options: { ...changes },
     },
-    {
-      id: 'export',
-      title: 'Export',
-      icon: 'download',
-      separatorBefore: true,
-      render: (c) => <ExportViewPanel {...options.export} canvas={c} />,
-    },
+    { id: 'export', component: 'export', title: 'Export', icon: 'download', width, separatorBefore: true, options: { ...options.export } },
   ];
-}
-
-/** *Element*: read-only in Explore, editable in Edit — unless the host says otherwise. */
-function ExplorerElementPanel({
-  canvas,
-  editable,
-  ...rest
-}: Omit<ElementViewPanelProps, 'canvas'> & { canvas: Canvas }): ReactNode {
-  const mode = useAppMode(canvas);
-  return <ElementViewPanel canvas={canvas} editable={editable ?? mode === 'edit'} {...rest} />;
 }

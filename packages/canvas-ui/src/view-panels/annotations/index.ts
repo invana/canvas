@@ -1,1 +1,1 @@
-export { AnnotationsCount, AnnotationsViewPanel, type AnnotationsViewPanelProps } from './AnnotationsViewPanel';
+export { AnnotationsViewPanel, type AnnotationsViewPanelProps } from './AnnotationsViewPanel';

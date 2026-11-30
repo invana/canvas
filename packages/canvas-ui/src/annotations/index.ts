@@ -22,3 +22,4 @@ export {
   type AnnotationView,
   type Annotation,
 } from './types';
+export { ANNOTATIONS_COUNT_COMMAND, AnnotationsCountCommand } from './AnnotationsCountCommand';

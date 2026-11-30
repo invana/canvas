@@ -15,7 +15,7 @@
 // the entry stays, muted, to bring it back. A hidden type keeps its count.
 //
 // Bare content, like every `view-panels/` surface — the board's rail opens it in
-// a `FloatingPanel` (`ExplorerPanels`), which carries the title.
+// a `FloatingPanel` (the app's rail), which carries the title.
 
 import type { GraphCanvas } from '@invana/graph';
 import { Eyebrow, Legend, LegendItem, cn } from '@invana/ui';

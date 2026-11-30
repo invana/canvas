@@ -11,7 +11,7 @@
  * | Where | What | canvas-ui |
  * |---|---|---|
  * | top-left | the mode picker, then the mode's tools — Select ▾ (Select · Lasso · Box); Layout ▾ (Network · Tree · Flow · Radial); in Edit *Add node* · *Connect*; in Annotate *Annotate* · *Highlight* · *Group*; in both, Undo · Redo · Redraw | `EXPLORER_ROW_ITEMS` · `EXPLORER_VIEW_ROW_ITEMS` |
- * | top-right | the panel rail — Legend · Styling · History · Element · Annotations, Changes with its count (Edit, or while unsaved), a line, Export — and one floating panel left of it | `defaultExplorerPanels` |
+ * | top-right | the panel rail — Legend · Styling · History · Element · Annotations, Changes with its unsaved count, a line, Export — and one floating panel left of it | `defaultExplorerPanels` |
  * | bottom-left | the view dock: the minimap over − · the zoom field ▾ · + · Fit · lock | `EXPLORER_DOCK_ITEMS` |
  * | right-click | the board, a node, a relationship, a selection — each headed by what it is for | `EXPLORER_MENUS` · `<AppLayoutPopover>` (*Layout…* at the pointer) |
  *

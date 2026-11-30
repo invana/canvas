@@ -90,17 +90,20 @@ export function mergeAppSpec(base: AppSpec, over: AppSpec | undefined): AppSpec 
 
 /** A rail's items when it lists none: one `panel` item per panel. */
 function railItems(panels: readonly PanelSpec[]): ToolbarItemSpec[] {
-  return panels.map((p) => ({
-    type: 'panel',
-    key: p.id,
-    panel: p.id,
-    icon: p.icon,
-    label: p.title,
-    ...(p.badge ? { badge: p.badge } : {}),
-    ...(p.modes ? { modes: p.modes } : {}),
-    ...(p.when ? { when: p.when } : {}),
-    ...(p.density ? { density: p.density } : {}),
-  }));
+  return panels.flatMap((p): ToolbarItemSpec[] => [
+    ...(p.separatorBefore ? [{ type: 'divider' as const, ...(p.modes ? { modes: p.modes } : {}) }] : []),
+    {
+      type: 'panel',
+      key: p.id,
+      panel: p.id,
+      icon: p.icon,
+      label: p.title,
+      ...(p.badge ? { badge: p.badge } : {}),
+      ...(p.modes ? { modes: p.modes } : {}),
+      ...(p.when ? { when: p.when } : {}),
+      ...(p.density ? { density: p.density } : {}),
+    },
+  ]);
 }
 
 /** The floating layout's rail, when the app has panels and names no `top-right` region. */

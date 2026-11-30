@@ -36,8 +36,26 @@ function LegendPanel({ canvas, options }: PanelComponentProps<Omit<LegendViewPan
  */
 const stylingOf = new WeakMap<Canvas, TypeStylingPatch>();
 
-function StylingPanel({ canvas }: PanelComponentProps): ReactNode {
+/**
+ * Uncontrolled, the panel holds the styling itself. A host that paints the
+ * styling passes `value` and `onChange` (and `apply: false`): the panel edits it
+ * and the host owns it.
+ */
+function StylingPanel({
+  canvas,
+  options,
+}: PanelComponentProps<{ value?: TypeStylingPatch; onChange?: (next: TypeStylingPatch) => void; apply?: boolean }>): ReactNode {
   const [styling, setStyling] = useState<TypeStylingPatch>(() => stylingOf.get(canvas) ?? {});
+  if (options.value && options.onChange) {
+    return (
+      <StylingViewPanel
+        canvas={canvas as GraphCanvas}
+        {...(options.apply === undefined ? {} : { apply: options.apply })}
+        value={options.value}
+        onChange={options.onChange}
+      />
+    );
+  }
   const onChange = (next: TypeStylingPatch): void => {
     stylingOf.set(canvas, next);
     setStyling(next);

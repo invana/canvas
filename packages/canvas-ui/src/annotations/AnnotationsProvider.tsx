@@ -17,7 +17,7 @@ import { useAppMode, useGraphCanvas } from '@invana/canvas-react';
 import { type ClickInspectBehaviour, type GraphLayer, isAnnotationElement } from '@invana/graph';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { APP_PANEL_COMMAND } from '../apps/explorer/ExplorerPanels';
+import { APP_PANEL_COMMAND } from '../toolbar/commands';
 import { EXPLORER_IDS } from '../apps/explorer/presets';
 import { annotationIdOf } from './AnnotationsProjection';
 import {
@@ -86,17 +86,37 @@ const AnnotationsContext = createContext<AnnotationsContextValue | null>(null);
 
 /** The board's annotations. Throws outside a `ExplorerApp`. */
 export function useAnnotations(): AnnotationsContextValue {
-  const ctx = useContext(AnnotationsContext);
+  const ctx = useAnnotationsOptional();
   if (!ctx) throw new Error('useAnnotations needs an AnnotationsProvider — a ExplorerApp has one.');
   return ctx;
 }
 
 /** The board's annotations, or `null` where there are none — the Legend reads this. */
 export function useAnnotationsOptional(): AnnotationsContextValue | null {
-  return useContext(AnnotationsContext);
+  const own = useContext(AnnotationsContext);
+  const bridged = useContext(AnnotationsBridgeContext);
+  return own ?? bridged;
+}
+
+/**
+ * The annotations as a panel drawn outside the provider sees them. The shell
+ * draws its panels beside the canvas, not inside it, so a panel that reads the
+ * annotations gets them from here: the app puts the {@link AnnotationsBridgeSource}'s
+ * value in this context above the shell.
+ */
+export const AnnotationsBridgeContext = createContext<AnnotationsContextValue | null>(null);
+
+/** Mount inside the provider: reports its value out through `onValue`. Renders nothing. */
+export function AnnotationsBridgeSource({ onValue }: { onValue: (value: AnnotationsContextValue) => void }): null {
+  const ctx = useAnnotations();
+  useEffect(() => onValue(ctx), [ctx, onValue]);
+  return null;
 }
 
 let localSeq = 0;
+
+/** The actor when the host names none — held once, so the context's value stays stable between renders. */
+const DEFAULT_ACTOR = { canWrite: true, canSaveView: true } as const;
 
 export function AnnotationsProvider({
   annotations: annotationsProp,
@@ -106,7 +126,7 @@ export function AnnotationsProvider({
   onLoadRecords,
   view: viewProp,
   onViewChange,
-  actor = { canWrite: true, canSaveView: true },
+  actor = DEFAULT_ACTOR,
   children,
 }: AnnotationsProviderProps) {
   const canvas = useGraphCanvas();

@@ -1,9 +1,8 @@
+export { APP_PANEL_COMMAND } from '../toolbar/commands';
 export { AppModePicker } from '../toolbar/AppModePicker';
 export type { AppModePickerProps } from '../toolbar/AppModePicker';
 export { PointerTools, HAND_TOOL, POINTER_SELECT_OPTIONS } from '../toolbar/PointerTools';
 export type { PointerToolsProps, PointerSelectOption } from '../toolbar/PointerTools';
-export { ExplorerPanels, APP_PANEL_COMMAND } from './explorer/ExplorerPanels';
-export type { ExplorerPanelsProps, ExplorerPanelSpec } from './explorer/ExplorerPanels';
 export { AppLayoutPopover, APP_LAYOUT_COMMAND } from '../shell/AppLayoutPopover';
 export { ZoomField } from '../toolbar/ZoomField';
 export type { ZoomFieldProps } from '../toolbar/ZoomField';

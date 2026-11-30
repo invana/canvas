@@ -34,7 +34,7 @@
  * extra layer or behaviour.
  */
 
-import type { Canvas, CanvasConfig, PlaybookSpec } from '@invana/canvas';
+import type { Canvas, CanvasConfig, PanelSpec, PlaybookSpec } from '@invana/canvas';
 import { deepMerge, mergeConfig, mergeItems } from '@invana/canvas';
 import {
   BackgroundLayer,
@@ -95,17 +95,19 @@ import { resolveToolbarItem } from '../../toolbar/catalog';
 import { AppContextMenus, type AppMenus } from '../../menus/AppContextMenus';
 import { PlaybookPresenter } from '../../view-panels/playbook';
 import { GraphCanvasApp } from '../../shell';
+import type { PanelComponent } from '../../registry/AppRegistry';
 import type { AppSpec } from '../../shell/appSpec';
 import { CanvasMessageBar, GraphStatusBar } from '../../components';
 import { typeColor } from '../../view-panels/schema';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
 import { AnnotationsOverlay } from '../../annotations/AnnotationsOverlay';
+import { AnnotationsBridgeContext, AnnotationsBridgeSource, type AnnotationsContextValue } from '../../annotations/AnnotationsProvider';
+import { AnnotationsCountCommand } from '../../annotations/AnnotationsCountCommand';
 import { AnnotationsProjection } from '../../annotations/AnnotationsProjection';
 import { AnnotationsProvider } from '../../annotations/AnnotationsProvider';
 import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, Annotation } from '../../annotations/types';
 import { AppLayoutPopover } from '../../shell/AppLayoutPopover';
-import { type ExplorerPanelSpec, ExplorerPanels } from './ExplorerPanels';
 import { GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../../menus/elementCommands';
 import { type DefaultExplorerPanelsOptions, defaultExplorerPanels } from './defaultExplorerPanels';
 import { HAND_TOOL } from '../../toolbar/PointerTools';
@@ -189,10 +191,12 @@ export interface ExplorerAppProps {
   /** Props for the default rail panels. */
   panelOptions?: Omit<DefaultExplorerPanelsOptions, 'styling' | 'onStylingChange'>;
   /** Reshape the rail — insert, drop or reorder. Receives the default panels. */
-  panels?: (defaults: ExplorerPanelSpec[]) => ExplorerPanelSpec[];
+  panels?: (defaults: PanelSpec[]) => PanelSpec[];
+  /** Components a host's own panels name (`PanelSpec.component`), merged by name over the panel catalog. */
+  panelComponents?: Record<string, PanelComponent>;
   /** The rail panel open when the board opens. Default `'legend'`. */
   defaultPanel?: string | null;
-  /** Rail panel width, px. Default `320`. */
+  /** Rail panel width, px — each default panel takes it, and the annotations keep clear of it. Default `320`. */
   panelWidth?: number;
   /** Expand the given nodes' neighbours — registers {@link GRAPH_EXPAND_COMMAND}. */
   onExpand?: (nodeIds: string[], canvas: GraphCanvas) => void;
@@ -267,6 +271,7 @@ export function ExplorerApp({
   menus,
   panelOptions,
   panels,
+  panelComponents,
   defaultPanel = 'legend',
   panelWidth = 320,
   onExpand,
@@ -292,6 +297,8 @@ export function ExplorerApp({
   // The live engine, set a commit after the root applied `config`, so styling
   // reads the configured template as the one it falls back to.
   const [canvas, setCanvas] = useState<GraphCanvas | null>(null);
+  // The annotations, out to the rail's panels: the shell draws them outside the provider.
+  const [bridged, setBridged] = useState<AnnotationsContextValue | null>(null);
   const ready = useCallback(
     (c: GraphCanvas | null) => {
       setCanvas(c);
@@ -352,9 +359,9 @@ export function ExplorerApp({
     [modes, canAnnotate, whyNot],
   );
   const rail = useMemo(() => {
-    const defaults = defaultExplorerPanels({ ...panelOptions, styling, onStylingChange: setStyling });
+    const defaults = defaultExplorerPanels({ width: panelWidth, ...panelOptions, styling, onStylingChange: setStyling });
     return panels ? panels(defaults) : defaults;
-  }, [panelOptions, styling, setStyling, panels]);
+  }, [panelOptions, panelWidth, styling, setStyling, panels]);
   const widgets = useMemo<Record<string, ToolbarWidget>>(
     () => ({
       presenter: ({ canvas: c }) => (
@@ -370,9 +377,13 @@ export function ExplorerApp({
   );
 
   const framed = (overrides?.layout ?? app?.layout ?? EXPLORER_APP.layout) === 'framed';
-  const appSpec = app ?? EXPLORER_APP;
+  const appSpec = useMemo<AppSpec>(
+    () => ({ ...(app ?? EXPLORER_APP), panels: rail, ...(defaultPanel ? { defaultPanel } : {}) }),
+    [app, rail, defaultPanel],
+  );
 
   return (
+    <AnnotationsBridgeContext.Provider value={bridged}>
     <GraphCanvasApp
       data={data}
       app={appSpec}
@@ -381,6 +392,7 @@ export function ExplorerApp({
       bundle={false}
       theme={false}
       widgets={widgets}
+      {...(panelComponents ? { panels: panelComponents } : {})}
       {...(preference ? { preference, instanceKey: preference } : {})}
       {...(className ? { className } : {})}
       {...(framed
@@ -446,6 +458,8 @@ export function ExplorerApp({
       <AppToolKeys mode={WORK_MODES} keys={NO_KEYS} hold={SPACE_HAND} />
       <HandCursor />
       <AnnotationsProjection />
+      <AnnotationsCountCommand />
+      <AnnotationsBridgeSource onValue={setBridged} />
       <AnnotationsOverlay panelWidth={panelWidth} />
       <MiniMapLayer
         id={EXPLORER_IDS.minimap}
@@ -493,14 +507,6 @@ export function ExplorerApp({
 
       <AppContextMenus menus={explorerMenus} />
       <AppLayoutPopover />
-      <ExplorerPanels
-        panels={rail}
-        defaultOpen={defaultPanel}
-        offset={EXPLORER_EDGE}
-        width={panelWidth}
-        modes={[...WORK_MODES]}
-      />
-
       <ApplyExplorerPolicies {...(policies ?? {})} onExpand={onExpand} playbook={playbook} />
       <LayoutProgress
         onLayoutStart={onLayoutStart}
@@ -515,6 +521,7 @@ export function ExplorerApp({
       <ExplorerReady onReady={ready} />
       </AnnotationsProvider>
     </GraphCanvasApp>
+    </AnnotationsBridgeContext.Provider>
   );
 }
 

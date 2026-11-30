@@ -29,6 +29,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { mergeConfig, type CanvasConfig, type CanvasConfigOverride, type CanvasTelemetryConfig } from '@invana/canvas';
@@ -522,10 +523,19 @@ export function GraphCanvasAppRoot({
   // Bundle on → merge over the defaults; off → the arrangement owns the whole
   // config. The app's region toolbars sit between the two, so `config` still
   // has the last word. Toolbar items merge by key and resolve from the catalog.
+  //
+  // The toolbars are derived from the spec and are JSON, so they are held by
+  // value: a host that rebuilds the spec each render (a panel's live `options`)
+  // does not re-apply the config, which would re-initialise the canvas.
+  const toolbarsHeld = useRef<{ key: string; value: ReturnType<typeof appToolbars> } | null>(null);
+  const toolbars = appToolbars(appSpec, resolveToolbarItem);
+  const toolbarsKey = JSON.stringify(toolbars);
+  if (toolbarsHeld.current?.key !== toolbarsKey) toolbarsHeld.current = { key: toolbarsKey, value: toolbars };
+  const appToolbarsConfig = toolbarsHeld.current.value;
   const mergedConfig = useMemo(() => {
-    const base = mergeConfig(bundle ? BASE_CONFIG : {}, appToolbars(appSpec, resolveToolbarItem), resolveToolbarItem);
+    const base = mergeConfig(bundle ? BASE_CONFIG : {}, appToolbarsConfig, resolveToolbarItem);
     return config ? mergeConfig(base, config, resolveToolbarItem) : base;
-  }, [bundle, config, appSpec]);
+  }, [bundle, config, appToolbarsConfig]);
 
   // The bundle always carried the theme; off, it is opt-in.
   const followTheme = themeProp ?? bundle;

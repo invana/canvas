@@ -1034,7 +1034,6 @@ export {
   PointerTools,
   HAND_TOOL,
   POINTER_SELECT_OPTIONS,
-  ExplorerPanels,
   APP_PANEL_COMMAND,
   AppLayoutPopover,
   APP_LAYOUT_COMMAND,
@@ -1066,8 +1065,6 @@ export type {
   AppModePickerProps,
   PointerToolsProps,
   PointerSelectOption,
-  ExplorerPanelsProps,
-  ExplorerPanelSpec,
   ZoomFieldProps,
   DefaultExplorerPanelsOptions,
   ExplorerLayoutRun,
@@ -1145,7 +1142,7 @@ export type {
 // A tickable tree over the canvas — hides and shows the nodes its rows name, bridging the gaps.
 export { BRIDGE_KEY, TreeFilterPanel, bridgeEdges, hiddenNodeIds, isBridgeEdge } from './view-panels/tree-filter';
 export type { BridgeData, TreeFilterGroup, TreeFilterItem, TreeFilterPanelProps } from './view-panels/tree-filter';
-export { AnnotationsCount, AnnotationsViewPanel } from './view-panels/annotations';
+export { AnnotationsViewPanel } from './view-panels/annotations';
 export type { AnnotationsViewPanelProps } from './view-panels/annotations';
 // Annotations on the board — drawn in the graph; the provider, the HTML overlay for writing, and the shape a host maps its rows onto.
 export {

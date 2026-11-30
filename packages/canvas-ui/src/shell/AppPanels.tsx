@@ -86,7 +86,10 @@ const BESIDE_RAIL: Partial<Record<ToolbarRegion, string>> = {
 /** The open panel floating beside the rail — drawn over the canvas, in its main cell. */
 export function FloatingAppPanel({ canvas, panel, rail }: { canvas: Canvas; panel: PanelSpec; rail: ToolbarRegion }): ReactNode {
   return (
-    <div className={cn('pointer-events-auto absolute z-[6] flex max-h-[calc(100%-1rem)] w-[300px]', BESIDE_RAIL[rail] ?? BESIDE_RAIL['top-right'])}>
+    <div
+      className={cn('pointer-events-auto absolute z-[6] flex max-h-[calc(100%-1rem)]', BESIDE_RAIL[rail] ?? BESIDE_RAIL['top-right'])}
+      style={{ width: panel.width ?? 300 }}
+    >
       <AppPanel spec={panel} canvas={canvas} onClose={() => void canvas.commands.run(APP_PANEL_COMMAND, { value: panel.id })} className="w-full" />
     </div>
   );

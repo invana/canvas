@@ -2,7 +2,7 @@
  * The board's presets — its modes, rows, dock and config — as data.
  *
  * `ExplorerApp` composes them; a host that builds its own board from the
- * pieces (`AppModes`, `Toolbar`, `ExplorerPanels`, …) reuses them so the
+ * pieces (`AppModes`, `Toolbar`, …) reuses them so the
  * two read the same. Everything here is serialisable except the resolvers in
  * {@link explorerConfig}, which are what a config may carry.
  *
@@ -274,4 +274,7 @@ export function explorerConfig(colorFor: (type: string, kind: 'node' | 'edge') =
  * `{ layout: 'framed' }` moves the picker and tools into a header and the view
  * dock into a footer.
  */
-export const EXPLORER_APP: AppSpec = { layout: 'floating' };
+export const EXPLORER_APP: AppSpec = {
+  layout: 'floating',
+  regions: { 'top-right': { rail: true, orientation: 'vertical', surface: 'hairline', modes: [...WORK_MODES] } },
+};

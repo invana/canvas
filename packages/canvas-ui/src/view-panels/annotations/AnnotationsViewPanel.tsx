@@ -55,13 +55,6 @@ export function AnnotationsViewPanel({ canvas, className }: AnnotationsViewPanel
   );
 }
 
-/** `n here` — the panel's count beside its title. */
-export function AnnotationsCount() {
-  const ctx = useAnnotations();
-  const n = ctx.annotations.filter((a) => ctx.onCanvas(a)).length;
-  return n ? <>{n} here</> : null;
-}
-
 function rowProps(a: Annotation) {
   return {
     kind: a.kind,

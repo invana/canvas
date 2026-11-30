@@ -1,9 +1,9 @@
 /**
- * **Board panels — the rail and its one floating panel.** `<ExplorerPanels>` draws
- * a vertical rail top-right (a saved `<Toolbar id="board-rail">` of
- * `app.panel` toggles) and floats the open panel just left of it on the kit's
- * `FloatingPanel` — title · count · its own actions · ✕. One panel at a time:
- * opening another replaces it, its icon or ✕ closes it.
+ * **App panels — the rail and its one floating panel.** The shell draws
+ * a vertical rail top-right (`app.panel` toggles, one per `PanelSpec`) and floats
+ * the open panel just left of it on the kit's `FloatingPanel` — title · count ·
+ * its own actions · ✕. One panel at a time: opening another replaces it, its
+ * icon or ✕ closes it. Each panel names a body in the panel catalog and hands it `options`.
  *
  * | Panel | Content | Actions in its bar | Modes |
  * |---|---|---|---|
@@ -19,21 +19,13 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
+import type { AppSpec } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
-import type { GraphCanvas } from '@invana/graph';
 import { AppModes, ClickInspectBehaviour, Toolbar, NodeCentralityBehaviour, type AppModeSpec } from '@invana/canvas-react';
 import {
-  ExplorerPanels,
   CommandPalette,
-  ToolbarItems,
-  ElementViewPanel,
-  ExportViewPanel,
   GraphCanvasApp,
   HISTORY_TOOLBAR_ITEMS,
-  HistoryViewPanel,
-  LegendViewPanel,
-  StylingViewPanel,
-  type ExplorerPanelSpec,
   type TypeStylingPatch
 } from '@invana/canvas-ui';
 import { twitterActivity } from '@invana/graph-datasets';
@@ -50,52 +42,40 @@ const MODES: AppModeSpec[] = [
 const CONFIG: CanvasConfig = { layoutPreset: { id: 'network' } };
 
 export const PanelsStory: Story = {
-  name: 'ExplorerPanels',
+  name: 'AppPanels',
   render: () => {
     const data = useMemo(() => twitterActivity, []);
     const [styling, setStyling] = useState<TypeStylingPatch>({});
 
-    const panels = useMemo<ExplorerPanelSpec[]>(
-      () => [
-        { id: 'legend', title: 'Legend', icon: 'legend', render: (c) => <LegendViewPanel canvas={c as GraphCanvas} className="p-2" /> },
-        {
-          id: 'styling',
-          title: 'Styling',
-          icon: 'palette',
-          actions: (
-            <ToolbarItems
-              items={[{ type: 'toggle', command: 'behaviour.toggle', args: { id: 'size-by-connections' }, icon: 'size-by-connections', label: 'Size by connections' }]}
-            />
-          ),
-          render: (c) => <StylingViewPanel canvas={c as GraphCanvas} value={styling} onChange={setStyling} />
-        },
-        {
-          id: 'history',
-          title: 'Canvas history',
-          icon: 'history',
-          actions: <ToolbarItems items={HISTORY_TOOLBAR_ITEMS} />,
-          render: (c) => <HistoryViewPanel canvas={c} showUndoRedo={false} />
-        },
-        {
-          id: 'element',
-          title: 'Element',
-          icon: 'properties',
-          modes: ['edit'],
-          render: (c) => <ElementViewPanel canvas={c as GraphCanvas} editable />
-        },
-        { id: 'export', title: 'Export', icon: 'download', separatorBefore: true, render: (c) => <ExportViewPanel canvas={c} filename="twitter" /> }
-      ],
+    const app = useMemo<AppSpec>(
+      () => ({
+        layout: 'floating',
+        defaultPanel: 'legend',
+        panels: [
+          { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend' },
+          {
+            id: 'styling',
+            component: 'styling',
+            title: 'Styling',
+            icon: 'palette',
+            actions: [{ type: 'toggle', command: 'behaviour.toggle', args: { id: 'size-by-connections' }, icon: 'size-by-connections', label: 'Size by connections' }],
+            options: { value: styling, onChange: setStyling }
+          },
+          { id: 'history', component: 'history', title: 'Canvas history', icon: 'history', actions: [...HISTORY_TOOLBAR_ITEMS], options: { showUndoRedo: false } },
+          { id: 'element', component: 'element', title: 'Element', icon: 'properties', modes: ['edit'], options: { editable: true } },
+          { id: 'export', component: 'export', title: 'Export', icon: 'download', separatorBefore: true, options: { filename: 'twitter' } }
+        ]
+      }),
       [styling]
     );
 
     return (
-      <GraphCanvasApp data={data} config={CONFIG} header={{ title: 'ExplorerPanels' }}>
+      <GraphCanvasApp data={data} config={CONFIG} app={app} header={{ title: 'App panels' }}>
         <AppModes modes={MODES} />
         <NodeCentralityBehaviour id="size-by-connections" enabled={false} />
         {/* What the Element panel reads: the clicked element. */}
         <ClickInspectBehaviour id="click-inspect" targetLayerId="graph" />
         <Toolbar id="row" region="top-left" offset={12} surface="hairline" items={[{ type: 'widget', widget: 'app-mode' }]} />
-        <ExplorerPanels panels={panels} defaultOpen="legend" offset={12} />
         <CommandPalette />
       </GraphCanvasApp>
     );

@@ -31,4 +31,8 @@ export interface PanelSpec {
   when?: string;
   /** The lowest board density it is offered in. Default `'on'`. */
   density?: CanvasDensity;
+  /** Draw a line above its rail icon — Export sits apart from the views. */
+  separatorBefore?: boolean;
+  /** Its width when it floats beside the rail, px. Default `300`. */
+  width?: number;
 }
