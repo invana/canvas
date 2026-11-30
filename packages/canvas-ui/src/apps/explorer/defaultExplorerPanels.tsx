@@ -95,6 +95,8 @@ export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): Pa
       width,
       badge: UNSAVED_COUNT_COMMAND,
       count: UNSAVED_COUNT_COMMAND,
+      // Session undo: step back through what this session changed, before it is saved.
+      actions: [...HISTORY_TOOLBAR_ITEMS],
       options: { ...changes },
     },
     { id: 'export', component: 'export', title: 'Export', icon: 'download', width, separatorBefore: true, options: { ...options.export } },
