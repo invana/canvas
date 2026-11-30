@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PanelRendererProps } from '@invana/boards';
+import type { PanelSpec } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
+import { Button, cn } from '@invana/ui';
+import { Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
 
 import { ExplorerApp } from '../explorer/ExplorerApp';
 import { ModellerApp } from '../modeller/ModellerApp';
 import { VisualiserApp } from '../visualiser/VisualiserApp';
+import { CanvasDensityProvider, boardDensity } from '../../toolbar/density';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useAppPanelsContext } from './provider';
 import { DEFAULT_CANVAS_ID, type AppCanvasPanelOptions } from './types';
+
+/** A panel this wide or narrower stays quiet: its Controls opens the maximised view. */
+const NARROW_PX = 480;
 
 /**
  * `kind: "canvas"` — one app as a panel of a kit board, sized by the panel:
@@ -20,6 +27,13 @@ import { DEFAULT_CANVAS_ID, type AppCanvasPanelOptions } from './types';
  * Explorer's `styling` is where the panel starts — each type's colour and
  * label, an edge type dashed. What a viewer changes in the Styling rail stays
  * on this panel and is not written back to the spec.
+ *
+ * **Density.** An Explorer panel is quiet — the graph and a legend chip — until
+ * `density` says more or the viewer asks: a strip above it holds *Controls*
+ * (the condensed row and the icon rail) and *Maximise* (the app's whole layout
+ * over the board, the same engine, so the board's story keeps driving it; Esc
+ * returns). `panels` names the rail's panels. Modeller and Visualiser panels
+ * draw their whole app, as before.
  */
 export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOptions>) {
   const { resolveData, register } = useAppPanelsContext('canvas');
@@ -31,6 +45,47 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
   const seed = JSON.stringify(options.styling ?? {});
   const [styling, setStyling] = useState<TypeStylingPatch>(() => options.styling ?? {});
   useEffect(() => setStyling(JSON.parse(seed) as TypeStylingPatch), [seed]);
+
+  // The rail's panels, by id, in the spec's order.
+  const railKey = options.panels?.join('\u0000');
+  const pickPanels = useMemo(() => {
+    const ids = railKey === undefined ? null : railKey.split('\u0000');
+    return ids ? (defaults: PanelSpec[]) => ids.flatMap((id) => defaults.filter((p) => p.id === id)) : undefined;
+  }, [railKey]);
+
+  // Density: what the spec asks for, Controls on top, then the panel's width and the pointer.
+  const rest = options.density ?? 'quiet';
+  const [controls, setControls] = useState(rest === 'on');
+  useEffect(() => setControls(rest === 'on'), [rest]);
+  const [maximised, setMaximised] = useState(false);
+  const [pointerOver, setPointerOver] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const footprint = useRef<HTMLDivElement>(null);
+  const maximisedRef = useRef(maximised);
+  maximisedRef.current = maximised;
+  useEffect(() => {
+    const el = footprint.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(([entry]) => {
+      if (entry && !maximisedRef.current) setNarrow(entry.contentRect.width <= NARROW_PX);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!maximised) return;
+    const back = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) setMaximised(false);
+    };
+    window.addEventListener('keydown', back);
+    return () => window.removeEventListener('keydown', back);
+  }, [maximised]);
+  const density = boardDensity({
+    density: controls ? 'on' : rest === 'on' ? 'quiet' : rest,
+    maximised,
+    narrow,
+    pointerOver,
+  });
 
   if (!data) {
     return (
@@ -47,15 +102,63 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
     ...(options.preference ? { preference: options.preference } : {}),
   };
   const app = options.app ?? 'explorer';
-  return (
-    <div className="min-h-0 flex-1">
-      {app === 'modeller' ? (
+  if (app === 'modeller') {
+    return (
+      <div className="min-h-0 flex-1">
         <ModellerApp {...shared} />
-      ) : app === 'visualiser' ? (
+      </div>
+    );
+  }
+  if (app === 'visualiser') {
+    return (
+      <div className="min-h-0 flex-1">
         <VisualiserApp {...shared} />
-      ) : (
-        <ExplorerApp {...shared} styling={styling} onStylingChange={setStyling} defaultPanel={options.defaultPanel ?? null} />
-      )}
+      </div>
+    );
+  }
+  return (
+    <div
+      ref={footprint}
+      className="min-h-0 flex-1"
+      onPointerEnter={() => setPointerOver(true)}
+      onPointerLeave={() => setPointerOver(false)}
+    >
+      <div className={cn('flex h-full flex-col', maximised && 'bg-background fixed inset-0 z-50')}>
+        <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-1">
+          {!maximised && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Controls"
+              aria-pressed={controls && !narrow}
+              title={narrow ? 'Controls — opens the full view' : 'Controls'}
+              onClick={() => (narrow ? setMaximised(true) : setControls((on) => !on))}
+            >
+              <SlidersHorizontal />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={maximised ? 'Restore' : 'Maximise'}
+            title={maximised ? 'Restore (Esc)' : 'Maximise'}
+            onClick={() => setMaximised((on) => !on)}
+          >
+            {maximised ? <Minimize2 /> : <Maximize2 />}
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1">
+          <CanvasDensityProvider density={density}>
+            <ExplorerApp
+              {...shared}
+              styling={styling}
+              onStylingChange={setStyling}
+              defaultPanel={options.defaultPanel ?? null}
+              {...(pickPanels ? { panels: pickPanels } : {})}
+            />
+          </CanvasDensityProvider>
+        </div>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { cn } from '@invana/ui';
 import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
 import { ToolbarControls, ToolbarSizeContext } from '../components';
+import { useCanvasDensity } from './density';
 import { useToolbarItems } from './ToolbarItems';
 import { itemsInMode } from './Toolbars';
 import { rowOf, type ToolbarRow } from './regions';
@@ -47,7 +48,8 @@ function RailPanelView({
   rail: ToolbarRow;
 }) {
   const mode = useAppMode(canvas);
-  const shown = useMemo(() => itemsInMode(spec.items, mode), [spec.items, mode]);
+  const density = useCanvasDensity();
+  const shown = useMemo(() => itemsInMode(spec.items, mode, density), [spec.items, mode, density]);
   const items = useToolbarItems(shown, { canvas, ...(spec.display ? { display: spec.display } : {}) });
   const orientation = spec.orientation ?? 'horizontal';
   const controls = (

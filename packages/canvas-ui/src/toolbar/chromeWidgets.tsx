@@ -10,7 +10,7 @@
 import { select, type Canvas, type CanvasLayoutPreset } from '@invana/canvas';
 import { useCommandStates, usePlaybook } from '@invana/canvas-react';
 import { Button, FloatingPanel, Popover, PopoverContent, PopoverTrigger } from '@invana/ui';
-import { ChevronDown, Expand, Network, Shrink, Presentation, Workflow, Orbit, Share2 } from 'lucide-react';
+import { ChevronDown, EyeOff, Expand, Network, Shrink, Presentation, Workflow, Orbit, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
 
 import { ToolbarControls, Tooltipped } from '../components';
@@ -234,6 +234,27 @@ function GraphLegendWidget({ canvas, options }: ToolbarWidgetProps) {
   );
 }
 
+/**
+ * `3 hidden · Show all` — the elements hidden one by one (`graph.hiddenCount`)
+ * and a button that brings them back (`graph.showAll`, one undoable step).
+ * Draws nothing while none is hidden, so it can stay in a dock.
+ */
+function HiddenChipWidget({ canvas }: ToolbarWidgetProps) {
+  const { states, run } = useCommandStates([{ command: 'graph.hiddenCount' }], canvas);
+  const count = states[0]?.value;
+  if (!count) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-sm whitespace-nowrap text-muted-foreground">
+      <EyeOff className="size-3.5" aria-hidden />
+      {count} hidden ·
+      <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void run('graph.showAll')}>
+        Show all
+      </Button>
+    </span>
+  );
+}
+HiddenChipWidget.optionsSpec = {} satisfies ToolbarWidgetOptionsSpec;
+
 /** The board's mode picker (`app.mode`). */
 function AppModeWidget({ canvas }: ToolbarWidgetProps) {
   return <AppModePicker canvas={canvas} />;
@@ -262,6 +283,7 @@ export const CHROME_TOOLBAR_WIDGETS = {
   'view-readout': ViewReadoutWidget,
   fullscreen: FullscreenWidget,
   'graph-legend': GraphLegendWidget,
+  'hidden-chip': HiddenChipWidget,
   'app-mode': AppModeWidget,
   'pointer-tools': PointerToolsWidget,
   'zoom-field': ZoomFieldWidget,

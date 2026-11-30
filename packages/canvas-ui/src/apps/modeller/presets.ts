@@ -13,6 +13,7 @@
  */
 
 import type { CanvasConfig } from '@invana/canvas';
+import type { AppMenus } from '../../menus/AppContextMenus';
 import type { AppSpec } from '../../shell/appSpec';
 import type { DetailTemplates } from './detailTemplates';
 
@@ -235,18 +236,57 @@ const MODELLER_PANELS: NonNullable<AppSpec['panels']> = [
   { id: 'find', component: 'find', title: 'Find', icon: 'search' },
 ];
 
+/** The command `<ModellerApp>` registers while mounted: the Detail level, as a choice. Its menu row is a submenu of the levels. */
+export const MODELLER_DETAIL_COMMAND = 'modeller.detail';
+
+/**
+ * The board's right-click menus, as item-catalog keys: a type, an edge type, a
+ * selection and the canvas. They change nothing in the schema — the board draws
+ * what the host's `data` says — so a host adds the verbs that write (a delete from
+ * the draft, a connect from here, an open of the type's page) by key through
+ * `overrides.menus`, running its own commands.
+ *
+ * | Menu | Rows |
+ * |---|---|
+ * | type | Inspect · Centre on it · Pin · Hide · Copy id |
+ * | edge type | Inspect · Select its two ends · Hide |
+ * | selection | Pin all · Hide · Clear selection |
+ * | canvas | Detail ▸ (circles · cards · schema) · Edges ▸ (four routings) · Fit · Lock the view |
+ */
+export const MODELLER_MENUS: Required<AppMenus> = {
+  canvas: [
+    { type: 'choice', key: 'detail', command: MODELLER_DETAIL_COMMAND, label: 'Detail' },
+    { key: 'edge-type', args: { types: ['straight', 'orth', 'bezier', 'rounded'] } },
+    { type: 'divider', key: 'd-view' },
+    { key: 'fit', label: 'Fit to screen', shortcut: '⇧1' },
+    { key: 'lock', label: 'Lock the view' },
+  ],
+  node: [
+    { type: 'panel', key: 'inspect', panel: 'element', label: 'Inspect', shortcut: '↵' },
+    'focus',
+    { type: 'divider', key: 'd-keep' },
+    'pin',
+    { key: 'hide', shortcut: 'H' },
+    { type: 'divider', key: 'd-copy' },
+    'copy-id',
+  ],
+  edge: [{ type: 'panel', key: 'inspect', panel: 'element', label: 'Inspect' }, 'select-ends', { type: 'divider', key: 'd-hide' }, 'hide'],
+  selection: [{ key: 'pin', label: 'Pin all' }, 'hide', { type: 'divider', key: 'd-clear' }, 'clear-selection'],
+};
+
 /**
  * The app's JSON, framed: the header and footer draw it, the panels open as tabs
  * in the right section. A host changes it by `overrides` — regions by name,
  * panels by `id`, items by `key`; `{ layout: 'floating' }` switches to
  * {@link MODELLER_FLOATING}'s controls over the canvas.
  */
-export const MODELLER_APP: AppSpec = { layout: 'framed', panels: MODELLER_PANELS };
+export const MODELLER_APP: AppSpec = { layout: 'framed', panels: MODELLER_PANELS, menus: MODELLER_MENUS };
 
 /** The app's JSON, floating: tools and history top left, the view dock bottom left, the panel rail top right. */
 export const MODELLER_FLOATING: AppSpec = {
   layout: 'floating',
   panels: MODELLER_PANELS,
+  menus: MODELLER_MENUS,
   regions: {
     'top-left': {
       surface: 'hairline',

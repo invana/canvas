@@ -10,8 +10,10 @@
  *     table). `bottomSpan="main-right"` stretches it under the canvas *and* the
  *     right panel.
  *
- * There is deliberately **no left rail** — a single-canvas graph app doesn't need
- * nav / file-tree chrome. Drag the panel handles to resize; both collapse.
+ * There is no left rail here — a single-canvas graph app rarely needs nav /
+ * file-tree chrome. An app that does names a `left` section in its JSON (a
+ * designer's template list; see `LeftRegion`). Drag the panel handles to
+ * resize; both collapse.
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

@@ -14,6 +14,7 @@ import { cn, TabbedPanel, type TabConfig } from '@invana/ui';
 import { AppPanel } from '../registry/AppPanel';
 import { useAppRegistry } from '../registry/AppRegistry';
 import { APP_PANEL_COMMAND } from '../toolbar/commands';
+import type { AppLeft } from './appSpec';
 
 /**
  * Hold the open panel and register `app.panel` on `canvas` — only when the app
@@ -127,5 +128,31 @@ export function FramedAppPanels({ canvas, panels, open }: { canvas: Canvas; pane
       headerActions={[{ name: 'Close panel', icon: X, onClick: () => run(open) }]}
       overflow
     />
+  );
+}
+
+/** The body a left section names, or a line saying the registry lacks it. */
+export function AppLeftBody({ canvas, left }: { canvas: Canvas; left: AppLeft }): ReactNode {
+  const { panels } = useAppRegistry();
+  const Body = panels[left.component];
+  return Body ? (
+    <Body canvas={canvas} options={left.options ?? {}} close={() => {}} />
+  ) : (
+    <p className="text-muted-foreground p-3 text-sm">No panel is registered as “{left.component}”.</p>
+  );
+}
+
+/** The left section floating: a panel at the top left, under the tools. Its body is {@link AppLeftBody}. */
+export function FloatingAppLeft({ canvas, left }: { canvas: Canvas; left: AppLeft }): ReactNode {
+  return (
+    <div
+      className="pointer-events-auto absolute left-2 top-14 z-[5] flex max-h-[calc(100%-4.5rem)] flex-col overflow-hidden rounded-md border bg-card/95 backdrop-blur"
+      style={{ width: left.width ?? 240 }}
+    >
+      {left.title ? <div className="border-b px-3 py-2 text-sm font-medium">{left.title}</div> : null}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <AppLeftBody canvas={canvas} left={left} />
+      </div>
+    </div>
   );
 }

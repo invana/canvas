@@ -94,6 +94,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { ToolbarWidget } from '../../toolbar';
 import { resolveToolbarItem } from '../../toolbar/catalog';
 import { AppContextMenus, type AppMenus } from '../../menus/AppContextMenus';
+import { useCanvasDensity } from '../../toolbar/density';
 import { PlaybookPresenter } from '../../view-panels/playbook';
 import { GraphCanvasApp } from '../../shell';
 import type { PanelComponent } from '../../registry/AppRegistry';
@@ -247,6 +248,10 @@ const EDGE_STATES = {
   hovered: { ...DEFAULT_EDGE_STATES.hovered, strokeAlpha: 1 },
   selected: { ...DEFAULT_EDGE_STATES.selected, strokeAlpha: 1 },
   highlighted: { ...DEFAULT_EDGE_STATES.highlighted, strokeAlpha: 1 },
+  proposed: { ...DEFAULT_EDGE_STATES.proposed, strokeAlpha: 1 },
+  staged: { ...DEFAULT_EDGE_STATES.staged, strokeAlpha: 1 },
+  added: { ...DEFAULT_EDGE_STATES.added, strokeAlpha: 1 },
+  drift: { ...DEFAULT_EDGE_STATES.drift, strokeAlpha: 1 },
 };
 
 const defaultColor = (type: string) => typeColor(type);
@@ -299,6 +304,8 @@ export function ExplorerApp({
   // The live engine, set a commit after the root applied `config`, so styling
   // reads the configured template as the one it falls back to.
   const [canvas, setCanvas] = useState<GraphCanvas | null>(null);
+  // On a board (`<CanvasDensityProvider>` above), how much chrome to draw; `null` elsewhere.
+  const density = useCanvasDensity();
   // The annotations, out to the rail's panels: the shell draws them outside the provider.
   const [bridged, setBridged] = useState<AnnotationsContextValue | null>(null);
   const ready = useCallback(
@@ -505,8 +512,19 @@ export function ExplorerApp({
         offset={EXPLORER_EDGE}
         surface={false}
         modes={['present']}
-        items={[{ type: 'widget', widget: 'presenter' }]}
+        items={[{ type: 'widget', widget: 'presenter', density: 'full' }]}
       />
+      {density !== null && (
+        // Quiet's one control: the legend, opened from a chip, on a board only.
+        <Toolbar
+          id="legend-chip"
+          region="bottom-right"
+          offset={EXPLORER_EDGE}
+          surface="hairline"
+          modes={[...WORK_MODES]}
+          items={[{ type: 'panel', key: 'legend-chip', panel: 'legend', icon: 'legend', label: 'Legend', text: 'Legend', density: 'quiet' }]}
+        />
+      )}
 
       <AppContextMenus menus={explorerMenus} />
       <AppLayoutPopover />
@@ -632,6 +650,13 @@ function ApplyExplorerPolicies({
     if (!modeTidy || !mode) return;
     tidyForMode(canvas, mode);
   }, [canvas, mode, modeTidy]);
+
+  // On a board the minimap belongs to the maximised view, whatever the mode.
+  const density = useCanvasDensity();
+  useEffect(() => {
+    if (density === null) return;
+    canvas.layers.get(EXPLORER_IDS.minimap)?.setVisible(density === 'full' && (!mode || WORK_MODES.includes(mode)));
+  }, [canvas, mode, density]);
   return null;
 }
 

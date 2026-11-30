@@ -49,7 +49,7 @@ export const VIEW_MODES: readonly string[] = ['focus', 'present'];
 
 /** The board's edge margin and its view dock: the minimap over a bar, one width. */
 export const EXPLORER_EDGE = 12;
-export const EXPLORER_DOCK = { width: 200, minimapHeight: 116, barHeight: 32 } as const;
+export const EXPLORER_DOCK = { width: 232, minimapHeight: 116, barHeight: 32 } as const;
 
 /** Ids the board registers its pieces under — config and commands key on them. */
 export const EXPLORER_IDS = {
@@ -96,7 +96,7 @@ export const EXPLORER_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
   'pointer-tools',
   // Layout ▾ — the preset cards over `layout.preset`, the same binding as right-click *Layout…*.
   { type: 'divider' },
-  'layout-presets',
+  { key: 'layout-presets', density: 'full' },
   { type: 'divider', modes: ['edit', 'annotate'] },
   { type: 'toggle', key: 'add', command: 'tool.active', args: { value: 'add' }, icon: 'node-add', label: 'Add node (N)', modes: ['edit'] },
   { type: 'toggle', key: 'connect', command: 'tool.active', args: { value: 'connect' }, icon: 'connect', label: 'Connect (C)', modes: ['edit'] },
@@ -111,13 +111,14 @@ export const EXPLORER_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
 export const EXPLORER_VIEW_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
   'app-mode',
   { type: 'divider', modes: ['present'] },
-  { key: 'playbook-stepper', modes: ['present'] },
+  { key: 'playbook-stepper', modes: ['present'], density: 'full' },
 ]);
 
-/** The view dock's bar, under the minimap. */
+/** The view dock's bar, under the minimap. On a board, zoom · fit · show all pinned are its hover dock. */
 export const EXPLORER_DOCK_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
-  'zoom-field',
-  { key: 'fit', icon: 'fit', label: 'Fit to screen (⇧1)' },
+  { key: 'zoom-field', density: 'hover' },
+  { key: 'fit', icon: 'fit', label: 'Fit to screen (⇧1)', density: 'hover' },
+  { key: 'fit-pinned', density: 'hover' },
   { key: 'lock', label: 'Lock the view', activeLabel: 'Unlock the view' },
 ]);
 
@@ -150,6 +151,7 @@ export const EXPLORER_MENUS: Required<AppMenus> = {
   node: [
     'expand',
     'focus',
+    'pin',
     line('d-hide'),
     { key: 'hide', shortcut: 'H' },
     'hide-type',
@@ -171,6 +173,7 @@ export const EXPLORER_MENUS: Required<AppMenus> = {
   ],
   selection: [
     { key: 'expand', label: 'Expand all' },
+    { key: 'pin', label: 'Pin all' },
     'hide',
     { key: 'export', label: 'Export the selection…', shortcut: false },
     line('d-clear'),

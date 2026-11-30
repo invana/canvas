@@ -51,7 +51,7 @@ import { buildHeaderNav, type GraphCanvasAppHeaderOptions } from './GraphCanvasA
 import { buildFooterNav, type GraphCanvasAppFooterOptions } from './GraphCanvasAppFooter';
 import type { PanelSpec } from '@invana/canvas';
 import { hasRegionToolbars } from '../toolbar';
-import { FloatingAppPanel, FramedAppPanels, useAppPanel, useShownPanel } from './AppPanels';
+import { AppLeftBody, FloatingAppLeft, FloatingAppPanel, FramedAppPanels, useAppPanel, useShownPanel } from './AppPanels';
 import { headerShown, railRegion } from './appSpec';
 import {
   GraphCanvasAppRoot,
@@ -369,7 +369,28 @@ function GraphCanvasAppLayout({
     : { className: 'hidden' };
 
   // Map the side-region bags → `AppLayoutV2` sections (undefined ⇒ region hidden).
-  const leftSection = toSection(left, ctx);
+  // A `left` prop wins; else the app's own `left`, floating over the canvas or in the layout's section.
+  const appLeft = !left && spec.left && ctx.canvas ? spec.left : null;
+  const floatingLeft = appLeft && spec.layout === 'floating';
+  const leftSection = toSection(
+    left ??
+      (appLeft && !floatingLeft
+        ? {
+            content: (
+              <div className="flex h-full min-h-0 flex-col">
+                {appLeft.title ? <div className="border-b px-3 py-2 text-sm font-medium">{appLeft.title}</div> : null}
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <AppLeftBody canvas={ctx.canvas!} left={appLeft} />
+                </div>
+              </div>
+            ),
+            defaultSize: appLeft.defaultSize ?? 18,
+            ...(appLeft.minSize !== undefined ? { minSize: appLeft.minSize } : {}),
+            ...(appLeft.maxSize !== undefined ? { maxSize: appLeft.maxSize } : {}),
+          }
+        : undefined),
+    ctx,
+  );
   const rightSection = framedPanels ? toSection({ content: framedPanels, defaultSize: 28 }, ctx) : toSection(right, ctx);
   const bottomSection = toSection(bottom, ctx);
 
@@ -390,6 +411,7 @@ function GraphCanvasAppLayout({
           <div className="relative h-full w-full overflow-hidden">
             <GraphCanvasAppSurface>{children}</GraphCanvasAppSurface>
             {floatingPanel}
+            {appLeft && floatingLeft && ctx.canvas ? <FloatingAppLeft canvas={ctx.canvas} left={appLeft} /> : null}
           </div>
         ),
       }}

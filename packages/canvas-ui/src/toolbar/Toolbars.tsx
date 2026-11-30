@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft } from 'lucide-react';
-import type { Canvas, ToolbarItemSpec, ToolbarAnchor, ToolbarSpec } from '@invana/canvas';
+import type { Canvas, CanvasDensity, ToolbarItemSpec, ToolbarAnchor, ToolbarSpec } from '@invana/canvas';
 import { cn } from '@invana/ui';
 import { inAppMode, useAppMode, useToolbars, useResolvedCanvas } from '@invana/canvas-react';
 
 import { ToolbarSizeContext, ToolbarControls, type ToolbarControl, type TooltipSide } from '../components';
+import { showsAtDensity, useCanvasDensity } from './density';
 import { useToolbarItems } from './ToolbarItems';
 import { surfaceClass } from './surface';
 import { anchorOf, rowOf } from './regions';
@@ -79,12 +80,16 @@ function placement(spec: ToolbarSpec): CSSProperties {
 }
 
 /**
- * The items that show in app mode `mode`, with the dividers that would now
- * lead, trail or double up removed — a group hidden by its mode takes its
- * separator with it.
+ * The items that show in app mode `mode` — and, on a board, at board density
+ * `density` — with the dividers that would now lead, trail or double up
+ * removed: a group hidden by its mode takes its separator with it.
  */
-export function itemsInMode(items: readonly ToolbarItemSpec[], mode: string | null): ToolbarItemSpec[] {
-  return tidyDividers(items.filter((item) => inAppMode(item.modes, mode)));
+export function itemsInMode(
+  items: readonly ToolbarItemSpec[],
+  mode: string | null,
+  density?: CanvasDensity | null,
+): ToolbarItemSpec[] {
+  return tidyDividers(items.filter((item) => inAppMode(item.modes, mode) && showsAtDensity(item.density, density)));
 }
 
 /** Where a toolbar's `align` puts its items along a stretched or fixed-width toolbar. */
@@ -144,10 +149,11 @@ function ToolbarView({
   onFold: (folded: boolean) => void;
 }) {
   const fold = spec.collapsible;
+  const density = useCanvasDensity();
   const shown = useMemo(() => {
-    const items = itemsInMode(spec.items, mode);
+    const items = itemsInMode(spec.items, mode, density);
     return fold && folded ? items.filter((it) => it.key !== undefined && fold.keep.includes(it.key)) : items;
-  }, [spec.items, fold, folded, mode]);
+  }, [spec.items, fold, folded, mode, density]);
   const idle = usePointerIdle(spec.fade === 'idle');
   const controls = useToolbarItems(shown, { canvas, ...(spec.display ? { display: spec.display } : {}) });
   const items: ToolbarControl[] = fold
@@ -166,6 +172,9 @@ function ToolbarView({
           : { type: 'button', key: 'fold', icon: ChevronLeft, label: fold.hideLabel ?? 'Hide the tools', onClick: () => onFold(true) },
       ]
     : controls;
+
+  // On a board, a panel with nothing left at this density draws no empty surface.
+  if (density !== null && shown.length === 0) return null;
 
   const orientation = spec.orientation ?? defaultOrientation(anchorOf(spec));
   const surface = spec.surface ?? true;

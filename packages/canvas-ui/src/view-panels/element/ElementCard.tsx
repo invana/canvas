@@ -38,7 +38,7 @@ export interface ElementCardProps {
   hiddenKeys?: (key: string) => boolean;
   /** `popover`: extra property renderers, tried before the built-ins — a data type added with one object. */
   renderers?: PropertyRenderer[];
-  /** `popover`: a renderer kind forced for a key, beating the heuristics. */
+  /** `popover`: a renderer kind forced for a key, beating the heuristics — `'masked'` draws `••••` in place of the value. */
   hints?: Record<string, string>;
   /** `popover`: closes the card — draws a ✕ when given. */
   onClose?: () => void;

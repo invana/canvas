@@ -34,6 +34,7 @@ const ITEMS = defineToolbarItems([
   { type: 'choice', key: 'zoom-level', command: 'camera.zoomTo', label: 'Zoom' },
   { type: 'command', key: 'zoom-100', command: 'camera.zoomTo', args: { value: 1 }, label: 'Zoom to 100%', text: '100%' },
   { type: 'command', key: 'fit', command: 'camera.fit', icon: 'maximize', label: 'Fit to content' },
+  { type: 'command', key: 'fit-pinned', command: 'graph.fitPinned', icon: 'pin', label: 'Show all pinned', shortcut: '⇧2' },
   { type: 'command', key: 'reset', command: 'camera.reset', icon: 'locate', label: 'Reset view' },
   // Each arrow reveals what lies that way, so the content moves the other way.
   { type: 'command', key: 'pan-left', command: 'camera.pan', args: { dx: PAN_STEP }, icon: 'arrow-left', label: 'Pan left' },
@@ -112,6 +113,9 @@ const ITEMS = defineToolbarItems([
   { type: 'command', key: 'layout-menu', command: 'app.layoutPresets', label: 'Layout…' },
   { type: 'command', key: 'expand', command: 'graph.expand', label: 'Expand neighbours' },
   { type: 'command', key: 'focus', command: 'graph.focus', label: 'Centre on it' },
+  // 'Pin' on an unpinned target, 'Unpin' once it is pinned.
+  { type: 'command', key: 'pin', command: 'graph.pin', icon: 'pin', label: 'Pin', activeLabel: 'Unpin' },
+  { type: 'toggle', key: 'only-pinned', command: 'graph.onlyPinned', icon: 'pin', label: 'Only pinned' },
   { type: 'command', key: 'hide', command: 'graph.hide', label: 'Hide' },
   { type: 'command', key: 'hide-type', command: 'graph.hideType', label: 'Hide every {type}' },
   { type: 'panel', key: 'style-type', panel: 'styling', icon: 'palette', label: 'Style {type}…' },
@@ -131,6 +135,7 @@ const ITEMS = defineToolbarItems([
   { type: 'widget', key: 'view-readout', widget: 'view-readout' },
   { type: 'widget', key: 'fullscreen', widget: 'fullscreen' },
   { type: 'widget', key: 'graph-legend', widget: 'graph-legend' },
+  { type: 'widget', key: 'hidden-chip', widget: 'hidden-chip' },
   { type: 'widget', key: 'app-mode', widget: 'app-mode' },
   { type: 'widget', key: 'pointer-tools', widget: 'pointer-tools' },
   { type: 'widget', key: 'zoom-field', widget: 'zoom-field' },

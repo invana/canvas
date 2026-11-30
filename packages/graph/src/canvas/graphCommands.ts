@@ -23,6 +23,12 @@
  * | `graph.focus` | `{ layerId?, clickSelectId?, target?, zoom? }` | button — centres on the target node, else the first selected one, zooming to at least `zoom` (default `2`) |
  * | `graph.selectEnds` | `{ layerId?, clickSelectId?, target }` | button — selects the target edge's two nodes |
  * | `graph.copyId` | `{ target }` | button — copies the target's id to the system clipboard |
+ * | `graph.pin` | `{ layerId?, clickSelectId?, target? }` | toggle — pins the target node, else the selected nodes (all pinned → unpins them); one undoable write per node; active while the target is pinned |
+ * | `graph.fitPinned` | `{ layerId?, padding? }` | button — fits the camera to the pinned nodes; enabled while any is pinned |
+ * | `graph.pinnedCount` | `{ layerId? }` | value — `n` pinned as text, `null` when none; a rail badge reads it; `GraphCanvas` re-reads it when the count moves |
+ * | `graph.onlyPinned` | `{ layerId? }` | toggle — dims every node that is not pinned (the `dimmed` state); off restores them |
+ * | `graph.hiddenCount` | `{ layerId? }` | value — `n` elements hidden one by one as text, `null` when none; the hidden chip reads it; `GraphCanvas` re-reads it when the count moves |
+ * | `graph.showAll` | `{ layerId? }` | button — shows every element hidden one by one, in one undoable entry; enabled while any is hidden |
  * | `select.clear` | `{ clickSelectId? }` | button — clears the click-selection; enabled while there is one |
  *
  * The clipboard a command uses is the owning `GraphCanvas`'s, per layer
@@ -153,6 +159,33 @@ const targetType = (args: unknown): { kind: 'node' | 'edge'; type: string } | nu
 };
 
 /**
+ * The nodes each layer's `graph.onlyPinned` has dimmed — kept so turning it off
+ * clears exactly those, and a later pin or unpin can bring them up to date.
+ */
+const onlyPinnedDimmed = new WeakMap<GraphLayer, Set<string>>();
+
+/** Dim every unpinned node of `layer` (`on`), or clear what `onlyPinned` dimmed. */
+function applyOnlyPinned(layer: GraphLayer, on: boolean): void {
+  const store = layer.store;
+  const had = onlyPinnedDimmed.get(layer) ?? new Set<string>();
+  const want = new Set<string>();
+  if (on) for (const n of store.nodes()) if (!store.isPinned(n.id)) want.add(n.id);
+  store.batch(() => {
+    for (const id of had) if (!want.has(id) && store.hasNode(id)) store.internal.setNodeState(id, 'dimmed', false);
+    for (const id of want) if (!had.has(id)) store.internal.setNodeState(id, 'dimmed', true);
+  });
+  if (on) onlyPinnedDimmed.set(layer, want);
+  else onlyPinnedDimmed.delete(layer);
+}
+
+/** The ids of the layer's pinned nodes. */
+const pinnedNodeIds = (layer: GraphLayer): string[] => [...layer.store.pinnedIds()];
+
+/** How many nodes and edges are hidden one by one — a hidden *type* is the legend's, not counted. */
+export const hiddenElementCount = (layer: GraphLayer): number =>
+  layer.store.hiddenNodeCount() + [...layer.store.hiddenEdges()].length;
+
+/**
  * The `graph.erase` command body: delete the click-selection (one undoable
  * entry), or clear the layer when nothing is selected — through the
  * registry's `graph.clear` (aimed at the same layer), so an override applies.
@@ -235,6 +268,12 @@ export interface GraphCommandMap {
   'graph.focus': (TargetArgs & { zoom?: number }) | undefined;
   'graph.selectEnds': TargetArgs;
   'graph.copyId': TargetArgs;
+  'graph.pin': TargetArgs;
+  'graph.fitPinned': { layerId?: string; padding?: number } | undefined;
+  'graph.onlyPinned': LayerArgs;
+  'graph.pinnedCount': LayerArgs;
+  'graph.hiddenCount': LayerArgs;
+  'graph.showAll': LayerArgs;
   'select.clear': { clickSelectId?: string } | undefined;
 }
 
@@ -516,6 +555,88 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       if (id) void globalThis.navigator?.clipboard?.writeText(id);
     },
   },
+  'graph.pin': {
+    label: 'Pin',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined && targetElements(canvas, args).nodeIds.length > 0,
+    isActive: (canvas, args) => {
+      const store = graphLayer(canvas, args)?.store;
+      const { nodeIds } = targetElements(canvas, args);
+      return !!store && nodeIds.length > 0 && nodeIds.every((id) => store.isPinned(id));
+    },
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      if (!layer) return;
+      const { nodeIds } = targetElements(canvas, args);
+      const pin = !nodeIds.every((id) => layer.store.isPinned(id));
+      layer.store.batch(() => {
+        for (const id of nodeIds) layer.store.setPinned(id, pin);
+      });
+      if (onlyPinnedDimmed.has(layer)) applyOnlyPinned(layer, true);
+    },
+  },
+  'graph.pinnedCount': {
+    label: 'Pinned nodes',
+    args: LAYER_ARG,
+    value: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      const n = layer ? pinnedNodeIds(layer).length : 0;
+      return n > 0 ? String(n) : null;
+    },
+    run: () => {},
+  },
+  'graph.hiddenCount': {
+    label: 'Hidden elements',
+    args: LAYER_ARG,
+    value: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      const n = layer ? hiddenElementCount(layer) : 0;
+      return n > 0 ? String(n) : null;
+    },
+    run: () => {},
+  },
+  'graph.showAll': {
+    label: 'Show all',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      return !!layer && hiddenElementCount(layer) > 0;
+    },
+    run: (canvas, args) => {
+      const store = graphLayer(canvas, args)?.store;
+      if (!store) return;
+      store.batch(() => {
+        store.showNodes([...store.hiddenNodes()]);
+        store.setEdgesHidden([...store.hiddenEdges()], false);
+      });
+    },
+  },
+  'graph.fitPinned': {
+    label: 'Show all pinned',
+    args: { ...LAYER_ARG, padding: { kind: 'number', label: 'Padding', default: 80 } },
+    isEnabled: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      return !!layer && pinnedNodeIds(layer).length > 0;
+    },
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      const ids = layer ? pinnedNodeIds(layer) : [];
+      if (layer && ids.length > 0) canvas.camera.fitContent(layer.getBounds({ ids }), arg<number>(args, 'padding') ?? 80);
+    },
+  },
+  'graph.onlyPinned': {
+    label: 'Only pinned',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined,
+    isActive: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      return !!layer && onlyPinnedDimmed.has(layer);
+    },
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      if (layer) applyOnlyPinned(layer, !onlyPinnedDimmed.has(layer));
+    },
+  },
   'select.clear': {
     label: 'Clear selection',
     isEnabled: (canvas, args) => {
@@ -560,6 +681,12 @@ const GRAPH_META: { [K in keyof GraphCommandMap]: Pick<CanvasCommand<Canvas>, 'c
   'graph.focus': { category: 'View', keywords: ['centre', 'center', 'zoom to'] },
   'graph.selectEnds': { category: 'Selection', keywords: ['source', 'target', 'endpoints'] },
   'graph.copyId': { category: 'Edit', keywords: ['copy id'] },
+  'graph.pin': { category: 'View', keywords: ['pin', 'unpin', 'keep'] },
+  'graph.fitPinned': { category: 'Camera', keywords: ['show all pinned', 'frame pinned'] },
+  'graph.pinnedCount': { category: 'View', keywords: ['pinned count'] },
+  'graph.hiddenCount': { category: 'View', keywords: ['hidden count'] },
+  'graph.showAll': { category: 'View', keywords: ['show all', 'unhide', 'reveal hidden'] },
+  'graph.onlyPinned': { category: 'View', keywords: ['dim', 'focus on pinned'] },
   'select.clear': { category: 'Selection', keywords: ['deselect', 'none'] },
 };
 

@@ -34,6 +34,29 @@ export type PanelEntry = PanelSpec | (Partial<PanelSpec> & { id: string; hidden?
 /** A region's toolbar: a toolbar without its `region`, which the region's name gives. */
 export type RegionToolbar = Omit<ToolbarOverride, 'region'>;
 
+/**
+ * The app's **left section**: one panel body, named in the app's registry, drawn
+ * beside the canvas. Framed, it is the layout's resizable left section; floating,
+ * a panel at the top left under the tools. Off by default — an app that names none
+ * keeps the whole width for the canvas.
+ */
+export interface AppLeft {
+  /** The panel body, by name in the app's registry (`PanelSpec.component`). */
+  component: string;
+  /** Header of the section. */
+  title?: string;
+  /** Handed to the body as its `options`. Merged by key over an app's defaults. */
+  options?: Record<string, unknown>;
+  /** Framed: initial size, percent number or CSS size. Default `18`. */
+  defaultSize?: number | string;
+  /** Framed: the drag handle's floor. */
+  minSize?: number | string;
+  /** Framed: the drag handle's ceiling. */
+  maxSize?: number | string;
+  /** Floating: width in px. Default `240`. */
+  width?: number;
+}
+
 /** The app's JSON: its defaults, or a host's overrides of them. */
 export interface AppSpec {
   /** Default `'framed'`. */
@@ -48,6 +71,8 @@ export interface AppSpec {
   panels?: PanelEntry[];
   /** The panel open when the app opens. Default none. */
   defaultPanel?: string;
+  /** The left section, e.g. a designer's template list. Off by default; `null` in an override removes it. */
+  left?: AppLeft | null;
   /** The right-click menus — the canvas, a node, an edge, a selection — each merged by key. */
   menus?: AppMenus;
 }
@@ -75,6 +100,12 @@ export function mergeAppSpec(base: AppSpec, over: AppSpec | undefined): AppSpec 
   }
   const layout = over.layout ?? base.layout;
   const defaultPanel = over.defaultPanel ?? base.defaultPanel;
+  const left =
+    over.left === undefined
+      ? base.left
+      : over.left === null || !base.left
+        ? over.left
+        : { ...base.left, ...over.left, options: { ...base.left.options, ...over.left.options } };
   const menus: AppMenus = { ...base.menus };
   for (const [menu, items] of Object.entries(over.menus ?? {}) as [keyof AppMenus, ToolbarItemEntry[]][]) {
     menus[menu] = mergeItems(menus[menu] ?? [], items);
@@ -84,6 +115,7 @@ export function mergeAppSpec(base: AppSpec, over: AppSpec | undefined): AppSpec 
     regions,
     panels: mergePanels(base.panels ?? [], over.panels ?? []),
     ...(defaultPanel ? { defaultPanel } : {}),
+    ...(left ? { left } : {}),
     ...(Object.keys(menus).length > 0 ? { menus } : {}),
   };
 }

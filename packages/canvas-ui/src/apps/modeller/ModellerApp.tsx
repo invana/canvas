@@ -62,6 +62,7 @@ import {
 } from '@invana/graph';
 import { Link2, Settings } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { GraphCanvasAppProps } from '../../shell/GraphCanvasApp';
 import { GraphCanvasApp } from '../../shell';
 import type { AppSpec } from '../../shell/appSpec';
 import { CanvasSettingsEditorPanel } from '../../editor-panels/canvas-settings';
@@ -69,7 +70,15 @@ import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
 import { CanvasMessageBar, GraphStatusBar, ToolbarControls } from '../../components';
 import { GraphControlsToolbar } from '../../toolbars';
 import { type DetailStructureBuilder, type DetailTemplates, useDetailTemplates } from './detailTemplates';
-import { MODELLER_APP, MODELLER_CONFIG, MODELLER_FLOATING, SCHEMA_DETAIL, SCHEMA_LAYER, SCHEMA_WILDCARD } from './presets';
+import {
+  MODELLER_APP,
+  MODELLER_CONFIG,
+  MODELLER_DETAIL_COMMAND,
+  MODELLER_FLOATING,
+  SCHEMA_DETAIL,
+  SCHEMA_LAYER,
+  SCHEMA_WILDCARD,
+} from './presets';
 import { renderSchemaEdge, renderSchemaNode } from './schemaPreview';
 
 const LAYOUT = 'elk';
@@ -114,6 +123,12 @@ export interface ModellerAppProps {
    * the app from header and footer to controls over the canvas.
    */
   overrides?: AppSpec;
+  /**
+   * Panel bodies the app's panels may name (`PanelSpec.component`), by name — a
+   * host's own, such as a Lens listing what each World sees of the model, added
+   * to the rail with `overrides.panels`.
+   */
+  panels?: GraphCanvasAppProps['panels'];
   /** Left out, the header carries no title. */
   title?: string;
   /** Said once in the message line when the board is ready. */
@@ -174,6 +189,7 @@ export function ModellerApp({
   data: dataProp,
   app,
   overrides,
+  panels,
   config = MODELLER_CONFIG,
   detail = SCHEMA_DETAIL as unknown as DetailTemplates,
   initialDetail,
@@ -223,6 +239,24 @@ export function ModellerApp({
     structures,
     ...(initialDetail !== undefined ? { initial: initialDetail } : {}),
   });
+
+  // The Detail level as a command, so the canvas menu's Detail row is a submenu of the levels.
+  const levelRef = useRef({ level, setLevel, detail });
+  levelRef.current = { level, setLevel, detail };
+  useEffect(() => {
+    if (!canvas) return;
+    return canvas.commands.register(MODELLER_DETAIL_COMMAND, {
+      label: 'Detail',
+      category: 'View',
+      value: () => levelRef.current.level,
+      options: () => Object.entries(levelRef.current.detail.options).map(([value, label]) => ({ value, label })),
+      run: (_c, args) => {
+        const value = (args as { value?: string } | undefined)?.value;
+        if (value && value in levelRef.current.detail.templates) levelRef.current.setLevel(value as typeof level);
+      },
+    });
+  }, [canvas]);
+  useEffect(() => canvas?.commands.invalidate(), [canvas, level]);
 
   const dock = useSidePanels(
     [
@@ -356,6 +390,7 @@ export function ModellerApp({
       {...(height !== undefined ? { height } : {})}
       app={appSpec}
       {...(overrides ? { overrides } : {})}
+      {...(panels ? { panels } : {})}
       {...(floating
         ? { showHeader: false }
         : {

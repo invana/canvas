@@ -15,6 +15,7 @@ export type PropertyKind =
   | 'tags'
   | 'list'
   | 'json'
+  | 'masked'
   | 'text';
 
 /**
@@ -295,6 +296,18 @@ export const defaultPropertyRenderers: readonly PropertyRenderer[] = [
     match: (v) => isPlainObject(v),
     render: ({ value, depth, renderValue }) => (
       <JsonValue value={value as Record<string, unknown>} depth={depth} renderValue={renderValue} />
+    ),
+  },
+  {
+    // Never matched by value: a host masks a key with `hints: { key: 'masked' }`,
+    // so the value never reaches the DOM.
+    kind: 'masked',
+    layout: 'inline',
+    match: () => false,
+    render: () => (
+      <span className="text-muted-foreground tracking-widest" aria-label="Masked value">
+        ••••
+      </span>
     ),
   },
   {

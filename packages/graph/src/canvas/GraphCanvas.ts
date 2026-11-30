@@ -32,7 +32,7 @@ import { GraphClipboard } from '../clipboard/GraphClipboard';
 import { GraphLayer } from '../layer/GraphLayer';
 import type { Vec2 } from '../store';
 import { edgeShape } from './graphActions';
-import { registerGraphCommands, type GraphCanvasCommandMap } from './graphCommands';
+import { hiddenElementCount, registerGraphCommands, type GraphCanvasCommandMap } from './graphCommands';
 import { DEFAULT_LAYOUT_PRESETS, expandLayoutPreset, type LayoutPresetSpec } from './layoutPresets';
 import { isAnnotationElement } from '../annotations/annotations';
 
@@ -73,8 +73,10 @@ export class GraphCanvas extends Canvas {
    *
    * - **`GraphClipboard`** ({@link clipboard});
    * - **command-state bridges** to `commands.invalidate()`: the clipboard's
-   *   `change`, and the layer's edge-template changes (`style:changed`, scope
-   *   `edge`). Neither is in the view store, so bound controls follow both.
+   *   `change`, the layer's edge-template changes (`style:changed`, scope
+   *   `edge`), the pinned-node count (`graph.pinnedCount`) and the hidden-element
+   *   count (`graph.hiddenCount`). None is in the view store, so bound controls
+   *   follow all four.
    */
   constructor(opts: GraphCanvasOptions = {}) {
     super(opts);
@@ -241,8 +243,26 @@ export class GraphCanvas extends Canvas {
       layer.store,
       this.clipboardOptions.pasteOffset ? { pasteOffset: this.clipboardOptions.pasteOffset } : {},
     );
+    let pinned = [...layer.store.pinnedIds()].length;
+    let hidden = hiddenElementCount(layer);
+    const onVisibility = () => {
+      const now = hiddenElementCount(layer);
+      if (now === hidden) return;
+      hidden = now;
+      invalidate();
+    };
     const offs = [
       clipboard.events.on('change', invalidate),
+      layer.store.events.on('node:update', ({ patch }) => {
+        if (patch.pinned === undefined) return;
+        const now = [...layer.store.pinnedIds()].length;
+        if (now !== pinned) {
+          pinned = now;
+          invalidate();
+        }
+      }),
+      layer.store.events.on('node:visibility', onVisibility),
+      layer.store.events.on('edge:visibility', onVisibility),
       layer.events.on('style:changed', ({ scope }) => {
         if (scope === 'edge') invalidate();
       }),

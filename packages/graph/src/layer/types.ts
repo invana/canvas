@@ -150,6 +150,10 @@ export interface GraphData {
  * | `highlighted` | 1-hop neighbours of the hovered / selected | Transient — clears with the driver | 0–N per layer    |
  * | `dimmed`      | Complement of the focal-emphasis set      | Transient — clears with the driver | 0–N per layer    |
  * | `disabled`    | Data flag — "not interactive"             | Sticky — owned by the data feed   | 0–N per layer     |
+ * | `proposed`    | The assistant suggests the element        | Sticky until accepted or rejected | 0–N per layer     |
+ * | `staged`      | The element is in the draft               | Sticky until saved or reverted    | 0–N per layer     |
+ * | `added`       | Expand brought the element in             | Transient — the host clears it    | 0–N per layer     |
+ * | `drift`       | The host marks the element as drifted     | Sticky — owned by the host        | 0–N per layer     |
  *
  * ### Sticky chosen set — `selected`
  *
@@ -203,6 +207,27 @@ export type CanonicalStateName =
   | 'dimmed'
   /** Data flag: "not interactive". Sticky; owned by the data feed. Visually similar to `dimmed` but semantically distinct (data, not interaction). */
   | 'disabled'
+  /**
+   * The assistant suggests this element — not part of the data yet. Sticky until
+   * the host accepts (clears it) or rejects (removes the element). Drawn as a
+   * dashed ring so a suggestion never reads as fact. Nodes and edges.
+   */
+  | 'proposed'
+  /**
+   * The element is in the draft — changed or added, not yet saved. Sticky until
+   * the draft is saved or reverted. Drawn as a solid accent ring. Nodes and edges.
+   */
+  | 'staged'
+  /**
+   * The element has just been brought in (Expand). Transient: the host clears it
+   * after a moment. Drawn as a soft green glow. Nodes and edges.
+   */
+  | 'added'
+  /**
+   * The element has drifted from its model — the host marks it. Sticky, owned by
+   * the host. Drawn as an amber `!` badge on a node, an amber stroke on an edge.
+   */
+  | 'drift'
   /**
    * A container frame ({@link GroupOptions}) is closed: its descendants are
    * hidden and incident edges re-route to it. Sticky; toggled by
@@ -1482,6 +1507,37 @@ export const DEFAULT_NODE_STATES: Readonly<Record<CanonicalStateName, NodeStyle>
 },
   dimmed:      { bgAlpha: 0.25 },
   disabled:    { bgFill: 0x9ca3af, bgAlpha: 0.6 },
+  // Proposed — a dashed violet ring: a suggestion, not yet data.
+  proposed: {
+    decorations: [
+      { kind: 'ring', id: 'canonical-proposed-ring', color: 0x8b5cf6, width: 2, gap: 5, alpha: 1, dashArray: [6, 4] },
+    ],
+  },
+  // Staged — a solid blue ring: in the draft, not saved.
+  staged: {
+    decorations: [{ kind: 'ring', id: 'canonical-staged-ring', color: 0x3b82f6, width: 3, gap: 5, alpha: 1 }],
+  },
+  // Added — a soft green glow: just brought in.
+  added: {
+    decorations: [{ kind: 'glow', id: 'canonical-added-glow', color: 0x22c55e, strokeWidth: 24, innerAlpha: 0.45, layers: 4 }],
+  },
+  // Drift — an amber `!` badge at the top-right corner.
+  drift: {
+    badges: [
+      {
+        id: 'canonical-drift-badge',
+        placement: 'top-right',
+        origin: 'center',
+        shape: { kind: 'circle', radius: 8 },
+        fill: 0xf59e0b,
+        strokeColor: 0xffffff,
+        strokeWidth: 1.5,
+        labelText: '!',
+        labelColor: 0xffffff,
+        labelFontSize: 11,
+      },
+    ],
+  },
   // Deliberately empty: a closed frame's *geometry* default is the resolved
   // shape's own minimal form (`ShapeCtor.collapsedOf`), which no static style
   // could express — it differs per silhouette. This entry exists so consumers
@@ -1500,6 +1556,10 @@ export const DEFAULT_EDGE_STATES: Readonly<Record<CanonicalStateName, EdgeStyle>
   highlighted: { strokeColor: 0xfde68a, strokeWidth: 2 },
   dimmed:      { strokeAlpha: 0.2 },
   disabled:    { strokeColor: 0x9ca3af, strokeAlpha: 0.6, arrowTargetShape: 'none' },
+  proposed:    { strokeColor: 0x8b5cf6, strokeWidth: 2, strokeDashArray: [6, 4] },
+  staged:      { strokeColor: 0x3b82f6, strokeWidth: 3 },
+  added:       { strokeColor: 0x22c55e, strokeWidth: 3 },
+  drift:       { strokeColor: 0xf59e0b, strokeWidth: 3 },
   // Edges are never containers; the state exists on the shared canonical union.
   collapsed:   {},
 };

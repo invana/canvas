@@ -1,4 +1,4 @@
-import type { CanvasConfig } from '@invana/canvas';
+import type { CanvasConfig, CanvasDensity } from '@invana/canvas';
 import type { RenderPreference } from '@invana/canvas-react';
 
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
@@ -34,6 +34,21 @@ export interface AppCanvasPanelOptions {
   styling?: TypeStylingPatch;
   /** Explorer only: the rail panel open at first. Default none: a panel is small, the graph comes first. */
   defaultPanel?: string | null;
+  /**
+   * How much chrome the panel starts with. `'quiet'` (default): the graph and a
+   * legend chip. `'hover'`: a small dock while the pointer is over the panel.
+   * `'on'`: the condensed row and the icon rail. The header's Controls button
+   * toggles `'on'`; Maximise shows the app's whole layout (`'full'`) over the
+   * board, and Esc returns. A panel 480px wide or less stays quiet, and its
+   * Controls opens the maximised view instead.
+   */
+  density?: Exclude<CanvasDensity, 'full'>;
+  /**
+   * Explorer only: the rail's panels, by id and in this order (default: the
+   * app's own). A panel the board draws beside the canvas — an Element card, say
+   * — is left off the list.
+   */
+  panels?: string[];
   /** Deep-merged over the board's config. */
   config?: CanvasConfig;
   /** Pin the render backend (`'webgl'` / `'webgpu'`). Default: auto. */

@@ -1,6 +1,6 @@
 /**
  * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Styling ·
- * History · Element · Annotations · Changes · Export, in that order. Each names
+ * History · Element · Pinned · Annotations · Changes · Export, in that order. Each names
  * a body in the panel catalog and takes its props as `options`, so a host adds
  * what only it knows — a model to edit against, a save, a block under the
  * element — without rebuilding the rail. A host's own panel is an ordinary
@@ -79,6 +79,7 @@ export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): Pa
       modes: ['explore', 'edit'],
       options: { ...element },
     },
+    { id: 'pinned', component: 'pinned', title: 'Pinned', icon: 'pin', width, count: 'graph.pinnedCount' },
     {
       id: 'annotations',
       component: 'annotations',

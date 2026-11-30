@@ -966,6 +966,10 @@ export type { CanvasFiltersViewPanelProps } from './view-panels/canvas-filters';
 // edges; a result click **focuses + selects** it (non-destructive locate, never a
 // hide). Engine-bound (takes a live canvas), import-clean (`@invana/graph` types
 // only, `@invana/ui` + `@invana/forms` chrome).
+export { PinnedViewPanel } from './view-panels/pinned';
+export type { PinnedViewPanelProps } from './view-panels/pinned';
+export { TemplateListViewPanel, templateRows } from './view-panels/template-list';
+export type { TemplateListViewPanelProps, TemplateRow } from './view-panels/template-list';
 export { FindInCanvasViewPanel } from './view-panels/find-in-canvas';
 export type { FindInCanvasViewPanelProps } from './view-panels/find-in-canvas';
 
@@ -1071,6 +1075,9 @@ export type {
   ExplorerPolicies,
   ExplorerAppProps,
 } from './apps';
+// The node-template designer: the types on the left, the Template panel on the right.
+export { DesignerApp, DESIGNER_APP, DESIGNER_FLOATING } from './apps';
+export type { DesignerAppProps } from './apps';
 // The schema (ER) board: frames of types, ELK, Detail levels as config patches,
 // connect with the host's veto. `detailConfig` / `useDetailTemplates` are the
 // Detail mechanism any board reuses.
@@ -1081,6 +1088,8 @@ export {
   renderSchemaEdge,
   renderSchemaNode,
   MODELLER_CONFIG,
+  MODELLER_MENUS,
+  MODELLER_DETAIL_COMMAND,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,
   SCHEMA_FRAME_TYPE,
@@ -1310,6 +1319,14 @@ export {
   VIEW_TOOLBAR_ITEMS,
   ZOOM_TOOLBAR_ITEMS,
   ZOOM_LEVEL_TOOLBAR_ITEMS,
+  CanvasDensityProvider,
+  DENSITY_ORDER,
+  boardDensity,
+  itemsAtDensity,
+  showsAtDensity,
+  useCanvasDensity,
+  type BoardDensityInput,
+  type CanvasDensityProviderProps,
   type ToolbarsProps,
   type HeaderToolbarsProps,
   type HeaderRegion,
@@ -1349,7 +1366,7 @@ export { GraphCanvasApp, CanvasThemeSync, graphCanvasAppBaseConfig, graphCanvasA
 // a root that owns + scopes the engine, and a surface that draws it — for hosts
 // that lay the canvas out themselves, such as a board panel.
 export { GraphCanvasAppRoot, GraphCanvasAppSurface, useGraphCanvasApp, useAppSpec, mergeAppSpec } from './shell';
-export type { AppSpec, AppLayout, PanelEntry, RegionToolbar } from './shell';
+export type { AppSpec, AppLayout, AppLeft, PanelEntry, RegionToolbar } from './shell';
 export type { CanvasThemeSyncProps } from './shell';
 export type {
   GraphCanvasAppRootProps,

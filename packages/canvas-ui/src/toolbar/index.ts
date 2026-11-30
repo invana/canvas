@@ -3,6 +3,8 @@ export type { ToolbarsProps } from './Toolbars';
 export { HeaderToolbars, RegionToolbars, hasRegionToolbars } from './HeaderToolbars';
 export type { HeaderToolbarsProps, HeaderRegion, RegionToolbarsProps } from './HeaderToolbars';
 export type { ToolbarRow } from './regions';
+export { CanvasDensityProvider, DENSITY_ORDER, boardDensity, itemsAtDensity, showsAtDensity, useCanvasDensity } from './density';
+export type { BoardDensityInput, CanvasDensityProviderProps } from './density';
 export { ToolbarItems, useToolbarItems } from './ToolbarItems';
 export type { ToolbarItemsProps, UseToolbarItemsOptions } from './ToolbarItems';
 export { DEFAULT_TOOLBAR_ICONS } from './icons';

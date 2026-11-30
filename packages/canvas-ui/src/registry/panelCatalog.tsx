@@ -1,7 +1,7 @@
 /**
  * The **panel catalog** — the built-in panel bodies, registered by name:
  * `legend` · `styling` · `history` · `element` · `annotations` · `changes` ·
- * `export` · `layers` · `filter` · `find` · `template`. A `PanelSpec` names one in `component` and hands it JSON in
+ * `export` · `layers` · `filter` · `find` · `template` · `template-list` · `pinned`. A `PanelSpec` names one in `component` and hands it JSON in
  * `options`; the component spreads those over its view panel's props. A
  * setting that is code (Changes' `onSave`) is the host's: it registers its own
  * component under a name.
@@ -21,6 +21,8 @@ import { HistoryViewPanel, type HistoryViewPanelProps } from '../view-panels/his
 import { CanvasFiltersViewPanel, type CanvasFiltersViewPanelProps } from '../view-panels/canvas-filters';
 import { FindInCanvasViewPanel, type FindInCanvasViewPanelProps } from '../view-panels/find-in-canvas';
 import { LayersViewPanel } from '../view-panels/layers';
+import { PinnedViewPanel, type PinnedViewPanelProps } from '../view-panels/pinned';
+import { TemplateListViewPanel, type TemplateListViewPanelProps } from '../view-panels/template-list';
 import { LegendViewPanel, type LegendViewPanelProps } from '../view-panels/legend';
 import { StylingViewPanel } from '../view-panels/styling';
 import { TemplateViewPanel, type TemplateViewPanelProps } from '../view-panels/template';
@@ -105,6 +107,14 @@ function TemplatePanel({ canvas, options }: PanelComponentProps<Omit<TemplateVie
   return <TemplateViewPanel {...options} canvas={canvas} />;
 }
 
+function TemplateListPanel({ canvas, options }: PanelComponentProps<Omit<TemplateListViewPanelProps, 'canvas'>>): ReactNode {
+  return <TemplateListViewPanel {...options} canvas={canvas as GraphCanvas} />;
+}
+
+function PinnedPanel({ canvas, options }: PanelComponentProps<Omit<PinnedViewPanelProps, 'canvas'>>): ReactNode {
+  return <PinnedViewPanel className="p-2" {...options} canvas={canvas as GraphCanvas} />;
+}
+
 /** The built-in panel bodies, by name. */
 export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.freeze({
   legend: LegendPanel,
@@ -118,4 +128,6 @@ export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.fr
   filter: FilterPanel,
   find: FindPanel,
   template: TemplatePanel,
+  pinned: PinnedPanel,
+  'template-list': TemplateListPanel,
 });
