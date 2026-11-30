@@ -54,7 +54,7 @@ function Endpoint({ role, ep }: { role: string; ep: EdgeEndpoint }) {
 /**
  * Dumb, engine-agnostic **connection block** for an edge: its source and target
  * nodes (each id · type · label) with a direction indicator between them. The
- * engine-aware `EdgeDetailView` resolves the endpoint nodes (`store.getNode` +
+ * engine-aware `ElementCard` resolves the endpoint nodes (`store.getNode` +
  * `layer.resolveNodeStyle`) and hands this component plain strings, so it stays
  * presentational.
  */

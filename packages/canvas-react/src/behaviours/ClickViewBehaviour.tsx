@@ -22,7 +22,7 @@ export interface ClickViewBehaviourProps
    *
    * **This behaviour renders `panel(ctx)` verbatim — it owns no placement, no
    * `<Panel>`, no close chrome.** Those are the consumer's: wrap the (pure)
-   * `<NodeDetailView>` / `<EdgeDetailView>` in a `<Panel>` to float it in a
+   * `<ElementCard>` in a `<Panel>` to float it in a
    * corner, drop it in your own layout, or render it entirely **outside** the
    * canvas. Wire a close button to `ctx.close` if you want one; a background
    * click clears the target regardless.
@@ -36,7 +36,7 @@ export interface ClickViewBehaviourProps
    * <ClickViewBehaviour targetLayerId="graph" enabled
    *   panel={(ctx) => (
    *     <Panel position="top-right">
-   *       {ctx.kind === 'edge' ? <EdgeDetailView ctx={ctx} /> : <NodeDetailView ctx={ctx} />}
+   *       <ElementCard canvas={ctx.canvas} elementId={ctx.id} size="popover" />
    *     </Panel>
    *   )} />
    * ```
@@ -48,7 +48,7 @@ export interface ClickViewBehaviourProps
    * engine handles, `close()`), or `null` when the target is cleared. Use this to
    * render the detail viewer **outside this subtree** — even outside
    * `GraphCanvasApp`: stash the ctx in your own state and render a
-   * `<NodeDetailView>` / `<EdgeDetailView>` wherever you like (the views are pure
+   * `<ElementCard>` wherever you like (the views are pure
    * and only need the ctx). Works with or without `panel`.
    *
    * @example
@@ -58,8 +58,8 @@ export interface ClickViewBehaviourProps
    * <ClickViewBehaviour onView={setView} />
    * // …anywhere else in your app:
    * {view && (view.kind === 'edge'
-   *   ? <EdgeDetailView ctx={view} onClose={view.close} />
-   *   : <NodeDetailView ctx={view} onClose={view.close} />)}
+   *   ? <ElementCard canvas={view.canvas} elementId={view.id} size="panel" />
+   *   : null)}
    * ```
    */
   onView?: (ctx: ViewContext | null) => void;
@@ -67,8 +67,7 @@ export interface ClickViewBehaviourProps
    * Alias of {@link onView} — same signature and change-based firing (fires when
    * the clicked element *changes*; `null` on a background click). Provided as the
    * more familiar name for the common "click an element → drive my own UI" flow —
-   * e.g. open a **docked right-side section** with `<NodeDetailView>` /
-   * `<EdgeDetailView>` instead of the `panel` render-prop's floating overlay. If
+   * e.g. open a **docked right-side section** with `<ElementCard>` instead of the `panel` render-prop's floating overlay. If
    * both are given, `onView` wins.
    *
    * @example
@@ -77,7 +76,7 @@ export interface ClickViewBehaviourProps
    * <ClickViewBehaviour onClick={setSel} />
    * // …in GraphCanvasApp's right region:
    * right={{ content: sel && (sel.kind === 'edge'
-   *   ? <EdgeDetailView ctx={sel} /> : <NodeDetailView ctx={sel} />) }}
+   *   ? <ElementCard canvas={sel.canvas} elementId={sel.id} size="panel" /> : null) }}
    * ```
    */
   onClick?: (ctx: ViewContext | null) => void;

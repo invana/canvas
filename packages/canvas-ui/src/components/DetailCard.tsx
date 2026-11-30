@@ -29,7 +29,7 @@ export interface DetailCardProps {
   onClose?: () => void;
   /**
    * Class on the card — the positioning / sizing / appearance surface. Merged
-   * over the base card classes via `cn` (e.g. `dockCardClassName` turns it into
+   * over the base card classes via `cn` (e.g. a dock class turns it into
    * a full-height dock).
    */
   className?: string;

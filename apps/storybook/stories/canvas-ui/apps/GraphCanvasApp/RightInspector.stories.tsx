@@ -18,7 +18,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ClickViewBehaviour, type ViewContext } from '@invana/canvas-react';
-import { EdgeDetailView, GraphCanvasApp, GraphControlsToolbar, NodeDetailView, ThemeToggle } from '@invana/canvas-ui';
+import { ElementCard, GraphCanvasApp, GraphControlsToolbar, ThemeToggle } from '@invana/canvas-ui';
 import { PanelContent } from '@invana/ui';
 import { X } from 'lucide-react';
 import { lesMiserables } from '@invana/graph-datasets';
@@ -41,7 +41,7 @@ function RightInspectorApp() {
   // AppLayoutV2 right section already provides the resizable/collapsible container.
   const rightPanel = view ? (
     <PanelContent titleText={view.kind === 'edge' ? 'Edge Detail' : 'Node Detail'} headerActions={[{ name: 'Close', icon: X, onClick: view.close }]}>
-      {view.kind === 'edge' ? <EdgeDetailView ctx={view} /> : <NodeDetailView ctx={view} />}
+      <ElementCard canvas={view.canvas} elementId={view.id} size="panel" />
     </PanelContent>
   ) : (
     <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-base text-muted-foreground">

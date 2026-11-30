@@ -62,6 +62,7 @@ export const EXPLORER_IDS = {
   edgeThin: 'edge-thin',
   clickSelect: 'click-select',
   clickInspect: 'click-inspect',
+  hoverPreview: 'element-preview',
 } as const;
 
 /** Annotate's keys: A · H · G toggle the tools, as N · C do Edit's. */

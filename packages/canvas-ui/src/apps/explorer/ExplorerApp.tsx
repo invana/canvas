@@ -46,6 +46,7 @@ import {
   ClickInspectBehaviour,
   ClickSelectBehaviour,
   ClickViewBehaviour,
+  HoverElementPreviewBehaviour,
   Toolbar,
   CreateNodeBehaviour,
   D3ForceLayout,
@@ -103,6 +104,7 @@ import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
 import { AnnotationsOverlay } from '../../annotations/AnnotationsOverlay';
 import { AnnotationsBridgeContext, AnnotationsBridgeSource, type AnnotationsContextValue } from '../../annotations/AnnotationsProvider';
+import { ElementCard } from '../../view-panels/element';
 import { AnnotationsCountCommand } from '../../annotations/AnnotationsCountCommand';
 import { AnnotationsProjection } from '../../annotations/AnnotationsProjection';
 import { AnnotationsProvider } from '../../annotations/AnnotationsProvider';
@@ -446,6 +448,7 @@ export function ExplorerApp({
       <BrushSelectBehaviour id="brush-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
       <LassoSelectBehaviour id="lasso-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
       <ClickViewBehaviour id="click-view" targetLayerId={EXPLORER_IDS.graph} />
+      <ExplorerHoverCard />
       <TextResolutionLODBehaviour id="label-lod" targetLayerId={EXPLORER_IDS.graph} />
 
       <AppModes modes={explorerModes} escapeTo="explore" />
@@ -630,6 +633,27 @@ function ApplyExplorerPolicies({
     tidyForMode(canvas, mode);
   }, [canvas, mode, modeTidy]);
   return null;
+}
+
+/**
+ * Who it is, beside the node the pointer rests on — the Element card's smallest
+ * size. Live in the work modes only: Focus and Present keep the board clear.
+ */
+function ExplorerHoverCard(): ReactNode {
+  const canvas = useGraphCanvas();
+  const mode = useAppMode(canvas);
+  return (
+    <HoverElementPreviewBehaviour
+      id={EXPLORER_IDS.hoverPreview}
+      targetLayerId={EXPLORER_IDS.graph}
+      enabled={mode !== null && WORK_MODES.includes(mode)}
+      renderCard={(snapshot) => (
+        <div className="bg-popover text-popover-foreground border-border pointer-events-none w-56 rounded-md border shadow-md">
+          <ElementCard canvas={canvas} elementId={snapshot.id} size="hover" />
+        </div>
+      )}
+    />
+  );
 }
 
 /** Live in every tool but Hand: in Hand a drag only pans. */

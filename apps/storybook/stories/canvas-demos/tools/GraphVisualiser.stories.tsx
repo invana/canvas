@@ -53,7 +53,7 @@ import {
 import { D3HierarchyLayout } from '@invana/graph-layout-d3-hierarchy';
 import { D3SankeyLayout } from '@invana/graph-layout-d3-sankey';
 import { ClickViewBehaviour, MiniMapLayer, type ViewContext } from '@invana/canvas-react';
-import { CanvasMessageBar, GraphCanvasApp, GraphControlsToolbar, GraphStatusBar, EdgeDetailView, NodeDetailView, Panel, ToolbarControls } from '@invana/canvas-ui';
+import { CanvasMessageBar, GraphCanvasApp, GraphControlsToolbar, GraphStatusBar, ElementCard, Panel, ToolbarControls } from '@invana/canvas-ui';
 import { PanelContent } from '@invana/ui';
 import { Moon, Sun, X } from 'lucide-react';
 
@@ -310,7 +310,7 @@ export const GraphVisualiserStory: Story = {
           panel={(ctx: ViewContext) => (
             <Panel position="right">
               <PanelContent titleText={ctx.kind === 'edge' ? 'Edge Detail' : 'Node Detail'} headerActions={[{ name: 'Close', icon: X, onClick: ctx.close }]} className="w-[320px] border">
-                {ctx.kind === 'edge' ? <EdgeDetailView ctx={ctx} /> : <NodeDetailView ctx={ctx} />}
+                <ElementCard canvas={ctx.canvas} elementId={ctx.id} size="popover" />
               </PanelContent>
             </Panel>
           )}

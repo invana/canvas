@@ -41,7 +41,7 @@ export interface PropertyDetailViewProps {
  *
  * Extensible by construction — pass `renderers` to add or override a data type;
  * see {@link resolvePropertyRenderer}. Holds no engine logic; the engine-aware
- * `NodeDetailView` / `EdgeDetailView` feed it `ctx.data`.
+ * `ElementCard` feeds it `ctx.data`.
  */
 export function PropertyDetailView({
   data,

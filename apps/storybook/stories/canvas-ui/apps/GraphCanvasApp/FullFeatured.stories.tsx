@@ -22,7 +22,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ClickViewBehaviour, GraphClipboardProvider, TextResolutionLODBehaviour, type LayoutFactory, type ViewContext } from '@invana/canvas-react';
-import { CanvasMessageBar, DevInfoToggleButton, EdgeDetailView, NodeDetailView, GraphBackgroundContextMenu, type GraphBackgroundMenuContext, GraphCanvasApp, GraphControlsToolbar, GraphNodeContextMenu, type GraphNodeMenuContext, GraphStatusBar, MiniMapToggleButton, ThemeToggle } from '@invana/canvas-ui';
+import { CanvasMessageBar, DevInfoToggleButton, ElementCard, GraphBackgroundContextMenu, type GraphBackgroundMenuContext, GraphCanvasApp, GraphControlsToolbar, GraphNodeContextMenu, type GraphNodeMenuContext, GraphStatusBar, MiniMapToggleButton, ThemeToggle } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import { D3ForceLayout } from '@invana/graph-layout-d3-force';
 import { ElkLayout } from '@invana/graph-layout-elkjs';
@@ -104,7 +104,7 @@ export const FullFeaturedStory: Story = {
         view
           ? {
               content:
-                view.kind === 'edge' ? <EdgeDetailView ctx={view} /> : <NodeDetailView ctx={view} />,
+                <ElementCard canvas={view.canvas} elementId={view.id} size="panel" />,
               // Pin the inspector to exactly 320px: default = min = max, so the
               // panel opens at 320 and the editor absorbs the rest of the width.
               // (react-resizable-panels scales a lone `defaultSize` up to fill the

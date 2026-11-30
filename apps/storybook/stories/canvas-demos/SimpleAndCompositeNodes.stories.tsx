@@ -22,7 +22,7 @@ import { useTheme } from '@invana/themes';
 import { PanelContent, RichSelect } from '@invana/ui';
 import { X } from 'lucide-react';
 import { ClickViewBehaviour, HoverElementPreviewBehaviour, type LayoutFactory } from '@invana/canvas-react';
-import { EdgeDetailView, GraphCanvasApp, GraphControlsToolbar, HoverElementPreviewCard, MiniMapToggleButton, NodeDetailView, Panel, ThemeToggle, type GraphCanvasAppControlContext } from '@invana/canvas-ui';
+import { ElementCard, GraphCanvasApp, GraphControlsToolbar, HoverElementPreviewCard, MiniMapToggleButton, Panel, ThemeToggle, type GraphCanvasAppControlContext } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
 import type {
   FreeformStructure,
@@ -208,11 +208,7 @@ export const SimpleAndCompositeNodesStory: Story = {
           panel={(ctx) => (
             <Panel position="right" style={{ top: 12, bottom: 12 }}>
               <PanelContent titleText={ctx.label} headerActions={[{ name: 'Close', icon: X, onClick: ctx.close }]} className="w-[300px] border">
-                {ctx.kind === 'edge' ? (
-                  <EdgeDetailView ctx={ctx} />
-                ) : (
-                  <NodeDetailView ctx={ctx} />
-                )}
+                <ElementCard canvas={ctx.canvas} elementId={ctx.id} size="popover" />
               </PanelContent>
             </Panel>
           )}

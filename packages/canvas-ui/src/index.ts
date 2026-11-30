@@ -1182,6 +1182,7 @@ export type { HistoryViewPanelProps } from './view-panels/history';
 // panel has room for one; `SelectionViewPanel` answers what is selected.
 export {
   ElementViewPanel,
+  ElementCard,
   editElement,
   elementKey,
   isEditingNewElement,
@@ -1189,7 +1190,7 @@ export {
   useElementEditing,
   useElementPanel,
 } from './view-panels/element';
-export type { ElementEdit, ElementFooter, ElementPanelState, ElementTarget, ElementViewPanelProps, UseElementPanelOptions } from './view-panels/element';
+export type { ElementCardProps, ElementCardSize, ElementEdit, ElementFooter, ElementPanelState, ElementTarget, ElementViewPanelProps, UseElementPanelOptions } from './view-panels/element';
 
 // Unsaved changes: the rail's Changes panel over `UnsavedChangesBehaviour` —
 // added · edited · deleted, each revertible, Discard all · Save; Save runs the
@@ -1383,9 +1384,6 @@ export {
   ExportStateToolbar,
   GeoToolsToolbar,
   ClearCanvasToolbar,
-  NodeDetailView,
-  EdgeDetailView,
-  dockCardClassName,
   ThemeToggle,
   MiniMapToggleButton,
   DevInfoToggleButton,
@@ -1408,9 +1406,6 @@ export type {
   ExportStateToolbarProps,
   GeoToolsToolbarProps,
   ClearCanvasToolbarProps,
-  NodeDetailViewProps,
-  EdgeDetailViewProps,
-  BaseDetailViewProps,
   ThemeToggleProps,
   MiniMapToggleButtonProps,
   DevInfoToggleButtonProps,

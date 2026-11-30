@@ -39,7 +39,7 @@ export interface PropertyRenderContext {
  * A self-contained ability to render one data type. Detection (`match`) and
  * rendering (`render`) live together, so **adding a new data type is a single
  * object** passed via the `renderers` prop of {@link PropertyDetailView} /
- * `NodeDetailView` / `EdgeDetailView` — no core edit.
+ * `ElementCard` — no core edit.
  */
 export interface PropertyRenderer {
   /** Unique kind id. Also the hint string that force-selects this renderer. */

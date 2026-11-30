@@ -42,10 +42,11 @@ import type {
 import { useBehaviourInstance, useEntityEditor } from '@invana/canvas-react';
 import { Badge, Button, Card, Eyebrow, PropertyList, PropertyRow, cn } from '@invana/ui';
 import { ArrowLeft, ArrowRight, Check, Copy, Crosshair, HelpCircle, MousePointerClick, Pencil } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { ElementEditorPanel, type ElementEditorValues, type ElementTypeSchema } from '../../components/ElementEditorPanel';
 import { NO_TYPE, displayNameOf, isRecord, labelOfEdge, labelOfNode, nodeSwatchColor } from '../element-display';
+import { formatValue, elementTitle, relationshipsOf, useResolvedElement } from './elementData';
 import { editElement, elementKey, isEditingNewElement, stopEditingElement, useElementEditing } from './editing';
 
 /** The panel's footer: acts, or acts for the shown element. */
@@ -448,24 +449,6 @@ function useInspectedTarget(
 /** Longest property value rendered inline; the rest lives in the `title` tooltip. */
 const MAX_VALUE_CHARS = 400;
 
-/**
- * A property value as display text. `GraphNode.data` is `unknown` user payload, so
- * an object must be stringified rather than coerced — `String({})` is
- * `[object Object]`, which tells the reader nothing about their own data.
- * Returns `null` for absent values, which render as a muted dash.
- */
-function formatValue(v: unknown): string | null {
-  if (v === null || v === undefined) return null;
-  if (typeof v === 'string') return v;
-  if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
-  try {
-    return JSON.stringify(v) ?? String(v);
-  } catch {
-    // Cyclic or otherwise unserialisable — say so rather than throwing inside render.
-    return String(v);
-  }
-}
-
 /** Copies `text` to the clipboard, flashing a tick. Renders nothing where the API is unavailable (non-secure origins). */
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -570,46 +553,7 @@ function ElementDetailContent({
   const controlled = elementId !== undefined;
   const inspectedId = controlled ? (elementId ?? null) : (target?.id ?? null);
 
-  // A revision counter bumped (coalesced per frame) whenever the layer's data
-  // changes — `GraphStore` is mutable, so a rename changes no dependency and a
-  // plain memo would never re-run. Only `update` / `remove` matter here.
-  const [dataRev, setDataRev] = useState(0);
-  useEffect(() => {
-    if (!store) return;
-    let frame = 0;
-    const schedule = (): void => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setDataRev((r) => r + 1);
-      });
-    };
-    const unsubs = [
-      store.events.on('node:update', schedule),
-      store.events.on('node:remove', schedule),
-      store.events.on('edge:update', schedule),
-      store.events.on('edge:remove', schedule),
-    ];
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      for (const off of unsubs) off();
-    };
-  }, [store]);
-
-  // Resolve the id to a node, an edge, or nothing. An id that resolves to nothing
-  // is reported as such rather than rendered blank — a node can be removed while
-  // it is still the click target, and a blank card would read as "this element has
-  // no data".
-  const resolved = useMemo(() => {
-    if (!inspectedId || !store) return null;
-    const node = store.getNode(inspectedId);
-    if (node) return { kind: 'node' as const, node };
-    const edge = store.getEdge(inspectedId);
-    if (edge) return { kind: 'edge' as const, edge };
-    return null;
-    // `dataRev` is a deliberate dependency — the store is mutable (see above).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inspectedId, store, dataRev]);
+  const { resolved } = useResolvedElement(canvas, layerId, inspectedId);
 
   const footerNode = !resolved
     ? null
@@ -779,36 +723,4 @@ function ElementDetailContent({
       {footerNode ? <div className="border-border flex shrink-0 flex-wrap items-center gap-1.5 border-t p-2">{footerNode}</div> : null}
     </div>
   );
-}
-
-/** A relationship is named by its ends — `LHR → JFK`; a node by its display name. */
-function elementTitle(
-  resolved: { kind: 'node'; node: GraphNode } | { kind: 'edge'; edge: GraphEdge },
-  store: GraphLayer['store'] | undefined,
-): string {
-  if (resolved.kind === 'node') return displayNameOf(resolved.node);
-  const name = (id: string) => {
-    const n = store?.getNode(id);
-    return n ? displayNameOf(n) : id;
-  };
-  return `${name(resolved.edge.source)} → ${name(resolved.edge.target)}`;
-}
-
-/** A node's drawn relationships, grouped by direction and type, out first. */
-function relationshipsOf(
-  store: GraphLayer['store'],
-  id: string,
-): Array<{ dir: 'out' | 'in'; type: string; names: string[] }> {
-  const groups = new Map<string, { dir: 'out' | 'in'; type: string; names: string[] }>();
-  for (const e of store.edges()) {
-    if (isAnnotationElement(e)) continue;
-    const dir = e.source === id ? 'out' : e.target === id ? 'in' : null;
-    if (!dir) continue;
-    const other = store.getNode(dir === 'out' ? e.target : e.source);
-    const type = labelOfEdge(e);
-    const k = dir + ':' + type;
-    if (!groups.has(k)) groups.set(k, { dir, type, names: [] });
-    groups.get(k)!.names.push(other ? displayNameOf(other) : dir === 'out' ? e.target : e.source);
-  }
-  return [...groups.values()].sort((a, b) => (a.dir === b.dir ? a.type.localeCompare(b.type) : a.dir === 'out' ? -1 : 1));
 }
