@@ -1,7 +1,7 @@
 /**
  * The **panel catalog** — the built-in panel bodies, registered by name:
  * `legend` · `styling` · `history` · `element` · `annotations` · `changes` ·
- * `export` · `layers` · `filter` · `find`. A `PanelSpec` names one in `component` and hands it JSON in
+ * `export` · `layers` · `filter` · `find` · `template`. A `PanelSpec` names one in `component` and hands it JSON in
  * `options`; the component spreads those over its view panel's props. A
  * setting that is code (Changes' `onSave`) is the host's: it registers its own
  * component under a name.
@@ -23,6 +23,7 @@ import { FindInCanvasViewPanel, type FindInCanvasViewPanelProps } from '../view-
 import { LayersViewPanel } from '../view-panels/layers';
 import { LegendViewPanel, type LegendViewPanelProps } from '../view-panels/legend';
 import { StylingViewPanel } from '../view-panels/styling';
+import { TemplateViewPanel, type TemplateViewPanelProps } from '../view-panels/template';
 import type { TypeStylingPatch } from '../view-panels/styling/types';
 import type { PanelComponent, PanelComponentProps } from './AppRegistry';
 
@@ -100,6 +101,10 @@ function FindPanel({ canvas, options }: PanelComponentProps<Omit<FindInCanvasVie
   return <FindInCanvasViewPanel {...options} canvas={canvas as GraphCanvas} />;
 }
 
+function TemplatePanel({ canvas, options }: PanelComponentProps<Omit<TemplateViewPanelProps, 'canvas'>>): ReactNode {
+  return <TemplateViewPanel {...options} canvas={canvas} />;
+}
+
 /** The built-in panel bodies, by name. */
 export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.freeze({
   legend: LegendPanel,
@@ -112,4 +117,5 @@ export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.fr
   layers: LayersPanel,
   filter: FilterPanel,
   find: FindPanel,
+  template: TemplatePanel,
 });

@@ -37,8 +37,8 @@ export interface NodeStructureEditorPanelProps {
    * Memoise it to avoid re-subscribing each render.
    */
   onChange?: (binding: NodeTypeBinding) => void;
-  /** Submit button label. Default `'Apply'`. */
-  submitLabel?: string;
+  /** Submit button label. Default `'Apply'`; `null` hides it — the host saves from its own button. */
+  submitLabel?: string | null;
 }
 
 /**
@@ -106,9 +106,11 @@ export function NodeStructureEditorPanel({
           </div>
         </div>
 
-        <div className="flex justify-end">
-          <Button onClick={() => onSubmit(formToBinding(getValues()))}>{submitLabel}</Button>
-        </div>
+        {submitLabel !== null && (
+          <div className="flex justify-end">
+            <Button onClick={() => onSubmit(formToBinding(getValues()))}>{submitLabel}</Button>
+          </div>
+        )}
       </div>
     </FormProvider>
   );

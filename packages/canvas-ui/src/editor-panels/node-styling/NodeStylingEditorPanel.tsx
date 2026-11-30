@@ -45,8 +45,8 @@ export interface NodeStylingEditorPanelProps {
    * show the full set (standalone use).
    */
   variant?: 'simple' | 'card';
-  /** Submit button label. Default `'Apply'`. */
-  submitLabel?: string;
+  /** Submit button label. Default `'Apply'`; `null` hides it — the host saves from its own button. */
+  submitLabel?: string | null;
 }
 
 /**
@@ -125,9 +125,11 @@ export function NodeStylingEditorPanel({
         </div>
         )}
 
-        <div className="flex justify-end">
-          <Button onClick={() => onSubmit(formToStyling(getValues(), defaults))}>{submitLabel}</Button>
-        </div>
+        {submitLabel !== null && (
+          <div className="flex justify-end">
+            <Button onClick={() => onSubmit(formToStyling(getValues(), defaults))}>{submitLabel}</Button>
+          </div>
+        )}
       </div>
     </FormProvider>
   );

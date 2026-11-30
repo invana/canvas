@@ -1542,3 +1542,5 @@ export type {
 // components — `MiniMapToggleButton` / `DevInfoToggleButton` in `./toolbars`
 // (each renders its own screen-fixed layer from wherever it's dropped), so there
 // is no separate `useMiniMap` / `useDevTool` hook to place a `.layer` node.
+export { TemplateViewPanel } from './view-panels/template';
+export type { TemplateSave, TemplateViewPanelProps } from './view-panels/template';
