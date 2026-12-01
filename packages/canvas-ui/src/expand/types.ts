@@ -23,6 +23,8 @@ export type ExpandDirection = 'out' | 'in' | 'both';
 export interface ExpandOption {
   /** The edge type walked — an edge's `type` as the canvas has it. */
   via: string;
+  /** How the edge type reads to people in the menu and the status line; `via` when absent. */
+  name?: string;
   /** Out of the node, or into it. */
   direction: 'out' | 'in';
   /** The type of the nodes at the far end. */
@@ -58,6 +60,8 @@ export interface ExpandPage {
 export interface ExpandSource {
   options(canvasId: string, nodeId: string): Promise<ExpandOption[]>;
   neighbours(req: ExpandRequest): Promise<ExpandPage>;
+  /** How an edge type (`via`) reads to people in the edge menu and the status line; `via` itself when absent. */
+  name?(via: string): string;
 }
 
 /** Neighbours fetched per node per page. */

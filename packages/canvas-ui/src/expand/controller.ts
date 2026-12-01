@@ -41,6 +41,8 @@ export interface ExpandAsk {
   direction: ExpandDirection;
   /** Only along this edge type. */
   via?: string;
+  /** How `via` reads to people; `via` when absent. */
+  name?: string;
   /** The far nodes' type, when known — names what was added ("12 airport"). */
   to?: string;
 }
@@ -119,6 +121,11 @@ export class ExpandController {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
+
+  /** An edge type's name for people: the source's, else `via` itself. */
+  nameOf(via: string): string {
+    return this.opts.source()?.name?.(via) ?? via;
+  }
 
   /** A node's name for people: its readable label, else its id. */
   label(id: string): string {
@@ -236,7 +243,7 @@ export class ExpandController {
   /** "along ROUTE → out of DUB", "around 3 nodes". */
   private relation(ask: ExpandAsk, subject: string): string {
     const arrow = ask.direction === 'out' ? '→ ' : ask.direction === 'in' ? '← ' : '';
-    const along = ask.via !== undefined ? `along ${ask.via} ${arrow}` : '';
+    const along = ask.via !== undefined ? `along ${ask.name ?? this.nameOf(ask.via)} ${arrow}` : '';
     const way = ask.direction === 'out' ? 'out of' : ask.direction === 'in' ? 'into' : 'around';
     return `${along}${way} ${subject}`;
   }

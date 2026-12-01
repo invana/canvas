@@ -140,11 +140,11 @@ export function expandMenuSlots(controller: ExpandController): Record<string, Ap
               ? [note('expand-along:none', 'Nothing to expand')]
               : state.options.map((o, i) => ({
                   id: `expand-along:${i}`,
-                  label: `${o.via} ${o.direction === 'out' ? '→' : '←'} ${o.to}${o.stitch ? ' · stitch' : ''}`,
+                  label: `${o.name ?? o.via} ${o.direction === 'out' ? '→' : '←'} ${o.to}${o.stitch ? ' · stitch' : ''}`,
                   shortcut: String(o.count),
                   ...(controller.busy
                     ? { disabled: true }
-                    : { onClick: run({ nodeIds: [nodeId], direction: o.direction, via: o.via, to: o.to }) }),
+                    : { onClick: run({ nodeIds: [nodeId], direction: o.direction, via: o.via, to: o.to, ...(o.name !== undefined ? { name: o.name } : {}) }) }),
                 }));
       return [{ id: 'expand-along', label: 'Expand along', children }];
     },
@@ -174,15 +174,16 @@ export function expandMenuSlots(controller: ExpandController): Record<string, Ap
       const edge = controller.store?.getEdge(target.id);
       if (!edge) return [];
       const via = String(edge.type ?? '');
+      const name = controller.nameOf(via);
       const row = (id: string, label: string, nodeIds: string[]): MenuItem => ({
         id,
         label,
         ...(controller.busy ? { disabled: true } : { onClick: run({ nodeIds, direction: 'both', via }) }),
       });
       return [
-        row('expand-edge', `Expand along ${via}`, [edge.source, edge.target]),
-        row('expand-edge:source', `Expand along ${via} from ${controller.label(edge.source)} only`, [edge.source]),
-        row('expand-edge:target', `Expand along ${via} from ${controller.label(edge.target)} only`, [edge.target]),
+        row('expand-edge', `Expand along ${name}`, [edge.source, edge.target]),
+        row('expand-edge:source', `Expand along ${name} from ${controller.label(edge.source)} only`, [edge.source]),
+        row('expand-edge:target', `Expand along ${name} from ${controller.label(edge.target)} only`, [edge.target]),
       ];
     },
   };
