@@ -6,6 +6,9 @@
  *
  * Right-click a node in either panel: Expand · out · in · along ▸ · Collapse.
  * The log on the right is every call the panels made, with its `canvasId`.
+ *
+ * The host names what the menus show: `typeName` reads `airport` as "Airport"
+ * ("Hide every Airport"), and the source's `name` reads `ROUTE` as "route".
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -48,16 +51,18 @@ export const ExpandOnABoard: Story = {
           say(`${canvasId} · options ${nodeId}`);
           return inner.options(canvasId, nodeId);
         },
+        name: (via) => via.toLowerCase(),
         neighbours: (req) => {
           say(`${req.canvasId} · neighbours ${req.nodeId} ${req.direction}${req.via ? ` ${req.via}` : ''} after ${req.after}`);
           return inner.neighbours(req);
         },
       };
     }, []);
+    const typeName = useCallback((type: string) => type.charAt(0).toUpperCase() + type.slice(1), []);
     return (
       <div className="bg-background text-foreground flex h-dvh">
         <div className="min-w-0 flex-1">
-          <AppPanelsProvider resolveData={resolveData} expand={expand}>
+          <AppPanelsProvider resolveData={resolveData} expand={expand} typeName={typeName}>
             <Board<AppPanelKinds> registry={APP_PANELS} spec={SPEC} />
           </AppPanelsProvider>
         </div>

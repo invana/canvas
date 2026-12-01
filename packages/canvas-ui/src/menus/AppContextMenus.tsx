@@ -62,6 +62,8 @@ export interface AppContextMenusProps {
   slots?: Readonly<Record<string, AppMenuSlot>>;
   /** A change while a menu is open builds it again — for slot rows that fill in later. */
   version?: number;
+  /** How a type reads in a row's `{type}` — "Hide every airport" for `AirRoutes.airport`. The type itself when absent. */
+  typeName?: (type: string) => string;
   /** GraphLayer the menus watch. Default `'graph'`. */
   layerId?: string;
   /** `ClickSelectBehaviour` the selection is read from. Default `'click-select'`. */
@@ -74,9 +76,10 @@ const DISABLED_CLASS = 'pointer-events-none opacity-50';
 /** Whether a command's value counts as on. */
 const truthy = (v: unknown): boolean => v !== null && v !== undefined && v !== false && v !== '' && v !== 0;
 
-/** `{type}` and `{id}` in a label, filled from the target. */
-function fill(label: string, target: CommandTarget): string {
-  return label.replace(/\{type\}/g, target.type ?? '').replace(/\{id\}/g, target.id ?? '');
+/** `{type}` and `{id}` in a label, filled from the target; `typeName` names the type. */
+function fill(label: string, target: CommandTarget, typeName?: (type: string) => string): string {
+  const type = target.type ? (typeName?.(target.type) ?? target.type) : '';
+  return label.replace(/\{type\}/g, type).replace(/\{id\}/g, target.id ?? '');
 }
 
 /** Items → kit `MenuItem`s for the current mode and target, dividers tidied. `slots` provide `slot` rows. */
@@ -86,6 +89,7 @@ export function appMenuRows(
   mode: string | null,
   target: CommandTarget,
   slots?: { rows: Readonly<Record<string, AppMenuSlot>>; opening: boolean },
+  typeName?: (type: string) => string,
 ): MenuItem[] {
   const on = (name: string | undefined): boolean => !!name && canvas.commands.has(name) && truthy(canvas.commands.value(name));
   const out: MenuItem[] = [];
@@ -108,7 +112,7 @@ export function appMenuRows(
           args,
           // The row's key, so two rows on one command (Expand · Expand out) keep apart.
           ...(item.key ? { id: item.key } : {}),
-          ...(item.label ? { label: fill(item.label, target) } : {}),
+          ...(item.label ? { label: fill(item.label, target, typeName) } : {}),
           ...(shortcut ? { shortcut } : {}),
         },
       ]);
@@ -125,7 +129,7 @@ export function appMenuRows(
     if (item.type === 'panel') {
       out.push({
         id: item.key ?? `panel-${item.panel}`,
-        label: fill(item.label, target),
+        label: fill(item.label, target, typeName),
         ...(shortcut ? { shortcut } : {}),
         ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openAppPanel(canvas, item.panel) }),
       });
@@ -139,7 +143,7 @@ export function appMenuRows(
     if (item.type === 'link') {
       out.push({
         id: item.key ?? item.href,
-        label: fill(item.label, target),
+        label: fill(item.label, target, typeName),
         ...(disabled ? { className: DISABLED_CLASS } : { href: item.href }),
       });
     }
@@ -156,7 +160,7 @@ function presetLabel(canvas: Canvas): string | undefined {
 }
 
 /** The app's right-click menus. Mount it inside the canvas root. Registers `element.edit` / `element.add`. */
-export function AppContextMenus({ menus, slots, version, layerId = 'graph', selectBehaviourId = 'click-select' }: AppContextMenusProps) {
+export function AppContextMenus({ menus, slots, version, typeName, layerId = 'graph', selectBehaviourId = 'click-select' }: AppContextMenusProps) {
   const canvas = useCanvas();
   const mode = useAppMode(canvas);
   useElementCommands(canvas, layerId);
@@ -181,11 +185,11 @@ export function AppContextMenus({ menus, slots, version, layerId = 'graph', sele
     (_e: ContextMenuEvent, base: GraphContextMenuContext) =>
       lists.canvas
         ? {
-            items: appMenuRows(canvas, lists.canvas, mode, { kind: 'canvas', ...at(base) }, slotsFor(base)),
+            items: appMenuRows(canvas, lists.canvas, mode, { kind: 'canvas', ...at(base) }, slotsFor(base), typeName),
             header: { title: 'Board', sub: presetLabel(canvas) },
           }
         : [],
-    [lists, canvas, mode, slotsFor],
+    [lists, canvas, mode, slotsFor, typeName],
   );
 
   const buildNode = useCallback(
@@ -196,7 +200,7 @@ export function AppContextMenus({ menus, slots, version, layerId = 'graph', sele
       if (lists.selection && picked.length > 1 && picked.includes(id)) {
         const edgeIds = select?.getSelectedConnectorIds() ?? [];
         return {
-          items: appMenuRows(canvas, lists.selection, mode, { kind: 'selection', nodeIds: picked, edgeIds, ...at(base) }, slotsFor(base)),
+          items: appMenuRows(canvas, lists.selection, mode, { kind: 'selection', nodeIds: picked, edgeIds, ...at(base) }, slotsFor(base), typeName),
           header: { title: 'Selection', sub: `${picked.length} nodes` },
         };
       }
@@ -209,10 +213,10 @@ export function AppContextMenus({ menus, slots, version, layerId = 'graph', sele
       const n = layer?.store.getNode(id);
       const type = n?.type ?? '';
       const swatch = n && layer ? nodeSwatchColor(layer.resolveNodeStyle(n)) : undefined;
-      const header: MenuHeader = { title: id, sub: type, ...(swatch ? { swatch } : {}) };
-      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }, slotsFor(base)), header };
+      const header: MenuHeader = { title: id, sub: type && (typeName?.(type) ?? type), ...(swatch ? { swatch } : {}) };
+      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }, slotsFor(base), typeName), header };
     },
-    [canvas, layerId, selectBehaviourId, lists, mode, slotsFor],
+    [canvas, layerId, selectBehaviourId, lists, mode, slotsFor, typeName],
   );
 
   const buildEdge = useCallback(
@@ -223,11 +227,11 @@ export function AppContextMenus({ menus, slots, version, layerId = 'graph', sele
       const type = ed?.type ?? '';
       const title = ed ? `${ed.source} → ${ed.target}` : id;
       return {
-        items: appMenuRows(canvas, lists.edge, mode, { kind: 'edge', id, type, ...at(base) }, slotsFor(base)),
-        header: { title, sub: type },
+        items: appMenuRows(canvas, lists.edge, mode, { kind: 'edge', id, type, ...at(base) }, slotsFor(base), typeName),
+        header: { title, sub: type && (typeName?.(type) ?? type) },
       };
     },
-    [canvas, layerId, lists, mode, slotsFor],
+    [canvas, layerId, lists, mode, slotsFor, typeName],
   );
 
   return (

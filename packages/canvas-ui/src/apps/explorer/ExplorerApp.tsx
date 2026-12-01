@@ -213,6 +213,8 @@ export interface ExplorerAppProps {
   expand?: ExpandSource;
   /** The id `expand` is asked with — the board canvas's. Default `'canvas'`. */
   canvasId?: string;
+  /** How a type reads in the right-click menus — "Hide every airport" for `AirRoutes.airport`. The type itself when absent. */
+  typeName?: (type: string) => string;
   /** The steps Present walks through. */
   playbook?: PlaybookSpec<CanvasConfig>;
   /**
@@ -293,6 +295,7 @@ export function ExplorerApp({
   panelWidth = 320,
   expand,
   canvasId,
+  typeName,
   playbook,
   annotations,
   onAnnotationCreate,
@@ -537,7 +540,7 @@ export function ExplorerApp({
         />
       )}
 
-      <ExplorerMenus menus={explorerMenus} expand={expand} canvasId={canvasId} />
+      <ExplorerMenus menus={explorerMenus} expand={expand} canvasId={canvasId} typeName={typeName} />
       <AppLayoutPopover />
       <ApplyExplorerPolicies {...(policies ?? {})} playbook={playbook} />
       <LayoutProgress
@@ -558,7 +561,17 @@ export function ExplorerApp({
 }
 
 /** The right-click menus, with the expand rows and the expand status line when the board has a source. */
-function ExplorerMenus({ menus, expand, canvasId }: { menus: AppMenus; expand: ExpandSource | undefined; canvasId: string | undefined }) {
+function ExplorerMenus({
+  menus,
+  expand,
+  canvasId,
+  typeName,
+}: {
+  menus: AppMenus;
+  expand: ExpandSource | undefined;
+  canvasId: string | undefined;
+  typeName: ((type: string) => string) | undefined;
+}) {
   const canvas = useGraphCanvas();
   const { controller, slots, version } = useExpand(canvas, expand, {
     ...(canvasId !== undefined ? { canvasId } : {}),
@@ -567,7 +580,7 @@ function ExplorerMenus({ menus, expand, canvasId }: { menus: AppMenus; expand: E
   });
   return (
     <>
-      <AppContextMenus menus={menus} {...(slots ? { slots, version } : {})} />
+      <AppContextMenus menus={menus} {...(slots ? { slots, version } : {})} {...(typeName ? { typeName } : {})} />
       {controller && <ExpandStatus controller={controller} />}
     </>
   );

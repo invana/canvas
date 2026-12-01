@@ -42,7 +42,7 @@ const NARROW_PX = 480;
  * draw their whole app, as before.
  */
 export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOptions>) {
-  const { resolveData, register, expand } = useAppPanelsContext('canvas');
+  const { resolveData, register, expand, typeName } = useAppPanelsContext('canvas');
   const canvasId = options.canvasId ?? DEFAULT_CANVAS_ID;
   const data = useMemo(() => resolveData(options.dataRef), [resolveData, options.dataRef]);
   const onReady = useCallback((canvas: GraphCanvas | null) => register(canvasId, canvas), [register, canvasId]);
@@ -157,6 +157,7 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
               defaultPanel={options.defaultPanel ?? null}
               canvasId={canvasId}
               {...(expand ? { expand } : {})}
+              {...(typeName ? { typeName } : {})}
               {...(pickPanels ? { panels: pickPanels } : {})}
             />
           </CanvasDensityProvider>
