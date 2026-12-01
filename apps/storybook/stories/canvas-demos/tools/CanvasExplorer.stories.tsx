@@ -49,7 +49,8 @@
  *
  * The board opens on Valjean and the characters who share a scene with him.
  * *Expand neighbours* pulls the selected node's neighbours in from the rest of
- * Les Misérables — the stand-in for the engine's expansion run.
+ * Les Misérables (`memoryExpandSource`) — the stand-in for the engine's
+ * expansion run. Right-click a node for Expand · out · in · along ▸ · Collapse.
  *
  * **Annotate.** The board keeps its own annotations here (no `annotations`
  * prop): pick Annotate and write on a node, a relationship, a value, a set or a
@@ -62,8 +63,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
-import { selectedElementIds, type GraphCanvas, type GraphData, type GraphLayer } from '@invana/graph';
-import { ExplorerApp } from '@invana/canvas-ui';
+import type { GraphData } from '@invana/graph';
+import { ExplorerApp, memoryExpandSource } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 import { Sparkles } from 'lucide-react';
 
@@ -138,6 +139,9 @@ const NARRATION_ICON = (
 
 const CONFIG: CanvasConfig = {};
 
+/** The rest of Les Misérables, as the engine would page it. */
+const EXPAND = memoryExpandSource(lesMiserables as GraphData);
+
 export const CanvasExplorerStory: Story = {
   name: 'CanvasExplorer',
   render: () => <Explorer />
@@ -152,38 +156,9 @@ function Explorer() {
         config={CONFIG}
         playbook={PLAYBOOK as never}
         narrationIcon={NARRATION_ICON}
-        onExpand={(_ids, canvas) => expandSelection(canvas)}
+        expand={EXPAND}
         panelOptions={PANEL_OPTIONS}
       />
     </div>
-  );
-}
-
-/**
- * Add every neighbour of the selected nodes from the full Les Misérables graph,
- * with the edges that join them to what is drawn — added, never replacing. The
- * active layout re-draws on the new nodes; the selection stays.
- */
-function expandSelection(canvas: GraphCanvas): void {
-  const layer = canvas.layers.get<GraphLayer>('graph');
-  if (!layer) return;
-  const picked = new Set(selectedElementIds(canvas, 'click-select').nodeIds);
-  const drawn = new Set([...layer.store.nodes()].map((n) => n.id));
-  const added = new Set<string>();
-  for (const e of lesMiserables.edges) {
-    if (picked.has(e.source) && !drawn.has(e.target)) added.add(e.target);
-    if (picked.has(e.target) && !drawn.has(e.source)) added.add(e.source);
-  }
-  const after = new Set([...drawn, ...added]);
-  const drawnEdges = new Set([...layer.store.edges()].map((e) => e.id));
-  // Data from the backend, not a change of the viewer's: written as the engine.
-  layer.store.applyDelta(
-    {
-      added: {
-        nodes: lesMiserables.nodes.filter((n) => added.has(n.id)),
-        edges: lesMiserables.edges.filter((e) => !drawnEdges.has(e.id) && after.has(e.source) && after.has(e.target))
-      }
-    },
-    { actor: 'engine', title: 'expand neighbours' }
   );
 }

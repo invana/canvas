@@ -10,6 +10,10 @@
  *   registered is left out.
  * - A `panel` row opens that panel; a `link` row opens its `href`; a `divider`
  *   is a line, dropped when it would lead, trail or double up.
+ * - A `slot` row draws the rows its provider in `slots` builds for the target
+ *   (rows whose content is live, or fetched) — none when nothing provides it.
+ *   A change of `version` builds an open menu again, so a slot's rows can fill
+ *   in after the menu opened.
  * - `{type}` and `{id}` in a label are the target's.
  * - `modes`, `hidden`, `when`, `hiddenWhen`, `disabled` and `disabledWhen` apply
  *   as in a toolbar; `destructive` draws a row in the destructive colour.
@@ -44,9 +48,20 @@ export interface AppMenus {
   selection?: ToolbarItemEntry[];
 }
 
+/**
+ * Builds a `slot` row's menu rows for what was right-clicked. `opening` is
+ * `true` when the menu opens and `false` when an open menu is built again — a
+ * slot that fetches does so on opening only.
+ */
+export type AppMenuSlot = (target: CommandTarget, ctx: { opening: boolean }) => MenuItem[];
+
 export interface AppContextMenusProps {
   /** The menus. A menu left out isn't opened. */
   menus: AppMenus;
+  /** The providers of `slot` rows, by slot name. */
+  slots?: Readonly<Record<string, AppMenuSlot>>;
+  /** A change while a menu is open builds it again — for slot rows that fill in later. */
+  version?: number;
   /** GraphLayer the menus watch. Default `'graph'`. */
   layerId?: string;
   /** `ClickSelectBehaviour` the selection is read from. Default `'click-select'`. */
@@ -64,8 +79,14 @@ function fill(label: string, target: CommandTarget): string {
   return label.replace(/\{type\}/g, target.type ?? '').replace(/\{id\}/g, target.id ?? '');
 }
 
-/** Items → kit `MenuItem`s for the current mode and target, dividers tidied. */
-export function appMenuRows(canvas: Canvas, items: readonly ToolbarItemSpec[], mode: string | null, target: CommandTarget): MenuItem[] {
+/** Items → kit `MenuItem`s for the current mode and target, dividers tidied. `slots` provide `slot` rows. */
+export function appMenuRows(
+  canvas: Canvas,
+  items: readonly ToolbarItemSpec[],
+  mode: string | null,
+  target: CommandTarget,
+  slots?: { rows: Readonly<Record<string, AppMenuSlot>>; opening: boolean },
+): MenuItem[] {
   const on = (name: string | undefined): boolean => !!name && canvas.commands.has(name) && truthy(canvas.commands.value(name));
   const out: MenuItem[] = [];
   let n = 0;
@@ -82,7 +103,14 @@ export function appMenuRows(canvas: Canvas, items: readonly ToolbarItemSpec[], m
     if (item.type === 'command' || item.type === 'toggle' || item.type === 'choice') {
       const args = { ...(item.args && typeof item.args === 'object' ? (item.args as object) : {}), target };
       const rows = commandMenuItems(canvas, [
-        { command: item.command, args, ...(item.label ? { label: fill(item.label, target) } : {}), ...(shortcut ? { shortcut } : {}) },
+        {
+          command: item.command,
+          args,
+          // The row's key, so two rows on one command (Expand · Expand out) keep apart.
+          ...(item.key ? { id: item.key } : {}),
+          ...(item.label ? { label: fill(item.label, target) } : {}),
+          ...(shortcut ? { shortcut } : {}),
+        },
       ]);
       for (const row of rows) {
         const destructive = item.type === 'command' && item.destructive;
@@ -101,6 +129,11 @@ export function appMenuRows(canvas: Canvas, items: readonly ToolbarItemSpec[], m
         ...(shortcut ? { shortcut } : {}),
         ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openAppPanel(canvas, item.panel) }),
       });
+      continue;
+    }
+    if (item.type === 'slot') {
+      const rows = slots?.rows[item.slot]?.(target, { opening: slots.opening }) ?? [];
+      for (const row of rows) out.push(disabled ? { ...row, onClick: undefined, disabled: true } : row);
       continue;
     }
     if (item.type === 'link') {
@@ -123,7 +156,7 @@ function presetLabel(canvas: Canvas): string | undefined {
 }
 
 /** The app's right-click menus. Mount it inside the canvas root. Registers `element.edit` / `element.add`. */
-export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 'click-select' }: AppContextMenusProps) {
+export function AppContextMenus({ menus, slots, version, layerId = 'graph', selectBehaviourId = 'click-select' }: AppContextMenusProps) {
   const canvas = useCanvas();
   const mode = useAppMode(canvas);
   useElementCommands(canvas, layerId);
@@ -139,13 +172,20 @@ export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 
     [menus],
   );
   const at = (base: GraphContextMenuContext) => ({ world: { ...base.world }, screen: { ...base.screen } });
+  const slotsFor = useCallback(
+    (base: GraphContextMenuContext) => (slots ? { rows: slots, opening: !base.refreshing } : undefined),
+    [slots],
+  );
 
   const buildCanvas = useCallback(
     (_e: ContextMenuEvent, base: GraphContextMenuContext) =>
       lists.canvas
-        ? { items: appMenuRows(canvas, lists.canvas, mode, { kind: 'canvas', ...at(base) }), header: { title: 'Board', sub: presetLabel(canvas) } }
+        ? {
+            items: appMenuRows(canvas, lists.canvas, mode, { kind: 'canvas', ...at(base) }, slotsFor(base)),
+            header: { title: 'Board', sub: presetLabel(canvas) },
+          }
         : [],
-    [lists, canvas, mode],
+    [lists, canvas, mode, slotsFor],
   );
 
   const buildNode = useCallback(
@@ -156,7 +196,7 @@ export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 
       if (lists.selection && picked.length > 1 && picked.includes(id)) {
         const edgeIds = select?.getSelectedConnectorIds() ?? [];
         return {
-          items: appMenuRows(canvas, lists.selection, mode, { kind: 'selection', nodeIds: picked, edgeIds, ...at(base) }),
+          items: appMenuRows(canvas, lists.selection, mode, { kind: 'selection', nodeIds: picked, edgeIds, ...at(base) }, slotsFor(base)),
           header: { title: 'Selection', sub: `${picked.length} nodes` },
         };
       }
@@ -170,9 +210,9 @@ export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 
       const type = n?.type ?? '';
       const swatch = n && layer ? nodeSwatchColor(layer.resolveNodeStyle(n)) : undefined;
       const header: MenuHeader = { title: id, sub: type, ...(swatch ? { swatch } : {}) };
-      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }), header };
+      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }, slotsFor(base)), header };
     },
-    [canvas, layerId, selectBehaviourId, lists, mode],
+    [canvas, layerId, selectBehaviourId, lists, mode, slotsFor],
   );
 
   const buildEdge = useCallback(
@@ -182,16 +222,21 @@ export function AppContextMenus({ menus, layerId = 'graph', selectBehaviourId = 
       const ed = canvas.layers.get<GraphLayer>(layerId)?.store.getEdge(id);
       const type = ed?.type ?? '';
       const title = ed ? `${ed.source} → ${ed.target}` : id;
-      return { items: appMenuRows(canvas, lists.edge, mode, { kind: 'edge', id, type, ...at(base) }), header: { title, sub: type } };
+      return {
+        items: appMenuRows(canvas, lists.edge, mode, { kind: 'edge', id, type, ...at(base) }, slotsFor(base)),
+        header: { title, sub: type },
+      };
     },
-    [canvas, layerId, lists, mode],
+    [canvas, layerId, lists, mode, slotsFor],
   );
 
   return (
     <>
-      {lists.canvas && <GraphContextMenuRoot target="canvas" id="board-menu" layerId={layerId} build={buildCanvas} />}
-      {(lists.node || lists.selection) && <GraphContextMenuRoot target="node" id="board-node-menu" layerId={layerId} build={buildNode} />}
-      {lists.edge && <GraphContextMenuRoot target="edge" id="board-edge-menu" layerId={layerId} build={buildEdge} />}
+      {lists.canvas && <GraphContextMenuRoot target="canvas" id="board-menu" layerId={layerId} build={buildCanvas} version={version} />}
+      {(lists.node || lists.selection) && (
+        <GraphContextMenuRoot target="node" id="board-node-menu" layerId={layerId} build={buildNode} version={version} />
+      )}
+      {lists.edge && <GraphContextMenuRoot target="edge" id="board-edge-menu" layerId={layerId} build={buildEdge} version={version} />}
     </>
   );
 }

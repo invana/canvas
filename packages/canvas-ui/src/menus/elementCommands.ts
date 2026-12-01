@@ -18,8 +18,11 @@ import { type CommandTarget, type GraphLayer, type GraphNode, UNKNOWN_TYPE } fro
 import { APP_PANEL_COMMAND } from '../toolbar/commands';
 import { editElement } from '../view-panels/element';
 
-/** Expand the selected nodes' neighbours — registered by the host that can fetch them. */
+/** Expand a node's (or the selection's) neighbours — registered while the board has an `ExpandSource`. */
 export const GRAPH_EXPAND_COMMAND = 'graph.expand';
+
+/** Take back what a node's expands added — registered with {@link GRAPH_EXPAND_COMMAND}. */
+export const GRAPH_COLLAPSE_COMMAND = 'graph.collapse';
 
 /** Open an app panel — unless it is already open, which the command would close. */
 export function openAppPanel(canvas: Canvas, id: string): void {

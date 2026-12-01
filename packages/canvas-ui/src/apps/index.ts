@@ -8,7 +8,7 @@ export { ZoomField } from '../toolbar/ZoomField';
 export type { ZoomFieldProps } from '../toolbar/ZoomField';
 export { ExplorerApp } from './explorer/ExplorerApp';
 export type { ExplorerLayoutRun, ExplorerPolicies, ExplorerAppProps } from './explorer/ExplorerApp';
-export { GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../menus/elementCommands';
+export { GRAPH_COLLAPSE_COMMAND, GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../menus/elementCommands';
 export { defaultExplorerPanels } from './explorer/defaultExplorerPanels';
 export type { DefaultExplorerPanelsOptions } from './explorer/defaultExplorerPanels';
 export {

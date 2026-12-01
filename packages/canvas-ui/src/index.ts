@@ -1046,6 +1046,7 @@ export {
   ExplorerApp,
   EXPLORER_MENUS,
   defaultExplorerPanels,
+  GRAPH_COLLAPSE_COMMAND,
   GRAPH_EXPAND_COMMAND,
   newElementId,
   openAppPanel,
@@ -1133,7 +1134,34 @@ export type {
 } from './apps';
 // The app's right-click menus — item lists merged by key; a menu adds `args.target`.
 export { AppContextMenus, appMenuRows, useElementCommands } from './menus';
-export type { AppContextMenusProps, AppMenus } from './menus';
+
+// Expand · Collapse — the host's ExpandSource contract and the board's side of it.
+export {
+  EXPAND_PAGE_SIZE,
+  ExpandController,
+  ExpandLedger,
+  ExpandStatus,
+  expandMenuSlots,
+  memoryExpandSource,
+  newRecords,
+  useExpand,
+} from './expand';
+export type {
+  CollapsePlan,
+  ExpandAsk,
+  ExpandControllerOptions,
+  ExpandDirection,
+  ExpandOption,
+  ExpandOptionsState,
+  ExpandPage,
+  ExpandRequest,
+  ExpandSource,
+  ExpandStatusState,
+  GraphView,
+  UseExpandOptions,
+  UseExpandResult,
+} from './expand';
+export type { AppContextMenusProps, AppMenus, AppMenuSlot } from './menus';
 export type { MenuHeader } from './components/MenuItemList';
 export { ExportViewPanel, exportGraphData } from './view-panels/export';
 export type { ExportViewPanelProps, ExportedData, ExportedNode, ExportedEdge } from './view-panels/export';

@@ -19,7 +19,7 @@ export type {
 
 export { commandMenuItems, useCommandMenuItems } from './commandMenuItems';
 export { AppContextMenus, appMenuRows } from './AppContextMenus';
-export type { AppContextMenusProps, AppMenus } from './AppContextMenus';
+export type { AppContextMenusProps, AppMenus, AppMenuSlot } from './AppContextMenus';
 export { useElementCommands } from './elementCommands';
 export { CommandPalette } from './CommandPalette';
 export type { CommandPaletteProps, CommandPaletteShortcut } from './CommandPalette';

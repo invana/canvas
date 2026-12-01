@@ -1,4 +1,4 @@
-import { useCallback, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import type { Canvas } from '@invana/canvas';
 import type { ClickSelectBehaviour, ContextMenuEvent, ContextMenuTargetType } from '@invana/graph';
 import type { MenuItem } from '@invana/ui';
@@ -24,6 +24,8 @@ export interface GraphContextMenuContext {
   readonly canvas: Canvas;
   /** Dismiss the menu. Available for manual control; auto-close uses it too. */
   readonly close: () => void;
+  /** `true` when an open menu is built again because its `version` changed — not a new opening. */
+  readonly refreshing?: boolean;
 }
 
 /**
@@ -94,6 +96,11 @@ interface GraphContextMenuRootProps extends GraphContextMenuCommonProps {
   state?: string | null;
   /** Build the menu tree — or the tree and its header — from the right-click event + shared context. */
   build: (event: ContextMenuEvent, base: GraphContextMenuContext) => MenuItem[] | { items: MenuItem[]; header?: MenuHeader };
+  /**
+   * A change while the menu is open builds it again in place, with
+   * `base.refreshing` — for rows whose content arrives after the menu opened.
+   */
+  version?: unknown;
 }
 
 /**
@@ -116,9 +123,29 @@ export function GraphContextMenuRoot({
   state = null,
   selectTarget,
   build,
+  version,
 }: GraphContextMenuRootProps) {
   const canvas = useCanvas();
   const { menu, open, close } = useContextMenu<{ items: MenuItem[]; header?: MenuHeader }>();
+  // The opening's event, for building the open menu again.
+  const opened = useRef<{ event: ContextMenuEvent; base: GraphContextMenuContext } | null>(null);
+
+  // Builds and opens; read through a ref so a rebuild sees the latest builder.
+  const showRef = useRef<(event: ContextMenuEvent, base: GraphContextMenuContext) => void>(() => {});
+  showRef.current = (event, base) => {
+    const built = build(event, base);
+    const { items, header } = Array.isArray(built) ? { items: built, header: undefined } : built;
+    if (items.length === 0) {
+      // Nothing to open: a later version must not open it.
+      if (!base.refreshing) opened.current = null;
+      return;
+    }
+    open(event.screen.x, event.screen.y, {
+      items: autoClose ? withAutoClose(items, close) : items,
+      ...(header ? { header } : {}),
+    });
+  };
+  const show = useCallback((event: ContextMenuEvent, base: GraphContextMenuContext) => showRef.current(event, base), []);
 
   const onContextMenu = useCallback(
     (event: ContextMenuEvent): void => {
@@ -134,16 +161,21 @@ export function GraphContextMenuRoot({
         const select = canvas.behaviours.get<ClickSelectBehaviour>(selectTarget);
         if (select && !select.isSelected(event.id)) select.select(event.id, target === 'edge' ? 'connector' : 'shape');
       }
-      const built = build(event, base);
-      const { items, header } = Array.isArray(built) ? { items: built, header: undefined } : built;
-      if (items.length === 0) return;
-      open(event.screen.x, event.screen.y, {
-        items: autoClose ? withAutoClose(items, close) : items,
-        ...(header ? { header } : {}),
-      });
+      opened.current = { event, base };
+      show(event, base);
     },
-    [canvas, build, autoClose, open, close, selectTarget, target],
+    [canvas, close, selectTarget, target, show],
   );
+
+  const isOpen = menu !== null;
+  useEffect(() => {
+    if (!isOpen) opened.current = null;
+  }, [isOpen]);
+  useEffect(() => {
+    const last = opened.current;
+    if (version === undefined || !last) return;
+    show(last.event, { ...last.base, refreshing: true });
+  }, [version, show]);
 
   return (
     <>

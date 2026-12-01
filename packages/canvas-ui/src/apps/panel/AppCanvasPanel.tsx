@@ -24,6 +24,9 @@ const NARROW_PX = 480;
  * so host code finds it with `usePanelApp(canvasId)`. It has no height of its
  * own: put it in a `fill` row and it takes what the board's other rows leave.
  *
+ * An Explorer panel expands through the provider's `expand`, asked with this
+ * panel's `canvasId`.
+ *
  * Explorer's `styling` is where the panel starts — each type's colour and
  * label, an edge type dashed. What a viewer changes in the Styling rail stays
  * on this panel and is not written back to the spec.
@@ -39,7 +42,7 @@ const NARROW_PX = 480;
  * draw their whole app, as before.
  */
 export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOptions>) {
-  const { resolveData, register } = useAppPanelsContext('canvas');
+  const { resolveData, register, expand } = useAppPanelsContext('canvas');
   const canvasId = options.canvasId ?? DEFAULT_CANVAS_ID;
   const data = useMemo(() => resolveData(options.dataRef), [resolveData, options.dataRef]);
   const onReady = useCallback((canvas: GraphCanvas | null) => register(canvasId, canvas), [register, canvasId]);
@@ -152,6 +155,8 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
               styling={styling}
               onStylingChange={setStyling}
               defaultPanel={options.defaultPanel ?? null}
+              canvasId={canvasId}
+              {...(expand ? { expand } : {})}
               {...(pickPanels ? { panels: pickPanels } : {})}
             />
           </CanvasDensityProvider>

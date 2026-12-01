@@ -27,4 +27,6 @@ export { AppCanvasPanel };
 export { MapPanel, mapView, placeOnMap } from './MapPanel';
 
 export { DEFAULT_CANVAS_ID } from './types';
+export { EXPAND_PAGE_SIZE } from '../../expand/types';
+export type { ExpandDirection, ExpandOption, ExpandPage, ExpandRequest, ExpandSource } from '../../expand/types';
 export type { AppPanelKinds, AppCanvasPanelOptions, MapGeo, MapPanelOptions } from './types';

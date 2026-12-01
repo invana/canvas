@@ -5,7 +5,7 @@
  * ```tsx
  * <ExplorerApp data={graph} />                                      // a full board
  * <ExplorerApp data={graph} styling={s} onStylingChange={setS} />   // styling kept by the host
- * <ExplorerApp data={graph} onExpand={fetchNeighbours}
+ * <ExplorerApp data={graph} expand={neighbourSource}
  *   menus={{ node: [{ type: 'command', key: 'more', command: 'studio.openDialog', label: 'Expand…' }] }}
  *   panels={(rail) => [...rail.slice(0, 3), versions, ...rail.slice(3)]}
  *   panelOptions={{ changes: { onSave: save, saveDisabledReason } }} />
@@ -26,7 +26,9 @@
  * with unsaved changes asks first.
  *
  * **What it asks of its host** — anything that needs the host's backend is a
- * callback: `onExpand` (fetch neighbours), `panelOptions.changes.onSave`
+ * seam: `expand` (an {@link ExpandSource} — counts and pages of neighbours;
+ * the board draws Expand · Collapse, merges, keeps the ledger and undo),
+ * `panelOptions.changes.onSave`
  * (persist edits), `onLayoutStart` / `onLayoutEnd` (telemetry), `onSlowLayout`
  * (a toast). The board imports no toaster, telemetry, auth or HTTP.
  *
@@ -86,7 +88,6 @@ import {
   type GraphLayer as GraphLayerEngine,
   type GraphNode,
   isAnnotationElement,
-  selectedElementIds,
   thinsEdges,
   UNKNOWN_TYPE,
 } from '@invana/graph';
@@ -111,7 +112,9 @@ import { AnnotationsProjection } from '../../annotations/AnnotationsProjection';
 import { AnnotationsProvider } from '../../annotations/AnnotationsProvider';
 import type { AnnotationActor, AnnotationDraft, AnnotationPatch, AnnotationView, Annotation } from '../../annotations/types';
 import { AppLayoutPopover } from '../../shell/AppLayoutPopover';
-import { GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../../menus/elementCommands';
+import { newElementId, openAppPanel, openElementEditor } from '../../menus/elementCommands';
+import type { ExpandSource } from '../../expand/types';
+import { ExpandStatus, useExpand } from '../../expand/useExpand';
 import { type DefaultExplorerPanelsOptions, defaultExplorerPanels } from './defaultExplorerPanels';
 import { HAND_TOOL } from '../../toolbar/PointerTools';
 import {
@@ -201,8 +204,15 @@ export interface ExplorerAppProps {
   defaultPanel?: string | null;
   /** Rail panel width, px — each default panel takes it, and the annotations keep clear of it. Default `320`. */
   panelWidth?: number;
-  /** Expand the given nodes' neighbours — registers {@link GRAPH_EXPAND_COMMAND}. */
-  onExpand?: (nodeIds: string[], canvas: GraphCanvas) => void;
+  /**
+   * Where neighbours come from. Given, the board offers Expand · Expand out ·
+   * Expand in · Expand along ▸ · Collapse on a node, Expand along on a
+   * relationship and Expand all · Collapse all on a selection (`graph.expand` /
+   * `graph.collapse`); without it none of those rows show.
+   */
+  expand?: ExpandSource;
+  /** The id `expand` is asked with — the board canvas's. Default `'canvas'`. */
+  canvasId?: string;
   /** The steps Present walks through. */
   playbook?: PlaybookSpec<CanvasConfig>;
   /**
@@ -281,7 +291,8 @@ export function ExplorerApp({
   panelComponents,
   defaultPanel = 'legend',
   panelWidth = 320,
-  onExpand,
+  expand,
+  canvasId,
   playbook,
   annotations,
   onAnnotationCreate,
@@ -526,9 +537,9 @@ export function ExplorerApp({
         />
       )}
 
-      <AppContextMenus menus={explorerMenus} />
+      <ExplorerMenus menus={explorerMenus} expand={expand} canvasId={canvasId} />
       <AppLayoutPopover />
-      <ApplyExplorerPolicies {...(policies ?? {})} onExpand={onExpand} playbook={playbook} />
+      <ApplyExplorerPolicies {...(policies ?? {})} playbook={playbook} />
       <LayoutProgress
         onLayoutStart={onLayoutStart}
         onLayoutEnd={onLayoutEnd}
@@ -543,6 +554,22 @@ export function ExplorerApp({
       </AnnotationsProvider>
     </GraphCanvasApp>
     </AnnotationsBridgeContext.Provider>
+  );
+}
+
+/** The right-click menus, with the expand rows and the expand status line when the board has a source. */
+function ExplorerMenus({ menus, expand, canvasId }: { menus: AppMenus; expand: ExpandSource | undefined; canvasId: string | undefined }) {
+  const canvas = useGraphCanvas();
+  const { controller, slots, version } = useExpand(canvas, expand, {
+    ...(canvasId !== undefined ? { canvasId } : {}),
+    layerId: EXPLORER_IDS.graph,
+    selectId: EXPLORER_IDS.clickSelect,
+  });
+  return (
+    <>
+      <AppContextMenus menus={menus} {...(slots ? { slots, version } : {})} />
+      {controller && <ExpandStatus controller={controller} />}
+    </>
   );
 }
 
@@ -594,39 +621,16 @@ function ApplyExplorerPolicies({
   openElementOnInspect = true,
   unsavedGuard = true,
   modeTidy = true,
-  onExpand,
   playbook,
-}: ExplorerPolicies & Pick<ExplorerAppProps, 'onExpand' | 'playbook'>) {
+}: ExplorerPolicies & Pick<ExplorerAppProps, 'playbook'>) {
   const canvas = useGraphCanvas();
   const mode = useAppMode(canvas);
   useUnsavedGuard({ enabled: unsavedGuard }, canvas);
 
-  const expandRef = useRef(onExpand);
-  expandRef.current = onExpand;
-  const canExpand = onExpand !== undefined;
   useEffect(() => {
-    // The selected records — an annotation card has no neighbours to fetch.
-    const pickedRecords = (c: Canvas) => {
-      const store = c.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph)?.store;
-      return selectedElementIds(c, EXPLORER_IDS.clickSelect).nodeIds.filter((id) => !isAnnotationElement(store?.getNode(id)));
-    };
-    const offs = [
-      ...(canExpand
-        ? [
-            canvas.commands.register(GRAPH_EXPAND_COMMAND, {
-              label: 'Expand neighbours',
-              isEnabled: (c) => pickedRecords(c).length > 0,
-              run: (c) => expandRef.current?.(pickedRecords(c), c as GraphCanvas),
-            }),
-          ]
-        : []),
-    ];
     // A node press either moves the node or draws from it — never both.
     canvas.behaviours.get('drag-node')?.setModes?.(['select', 'add', 'delete']);
-    return () => {
-      for (const off of offs) off?.();
-    };
-  }, [canvas, canExpand]);
+  }, [canvas]);
 
   useEffect(() => {
     if (!openElementOnInspect) return;

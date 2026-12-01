@@ -126,11 +126,19 @@ export const EXPLORER_DOCK_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
 const ERASE: ToolbarItemPatch = { key: 'erase', label: 'Delete', shortcut: '⌫', destructive: true, modes: ['edit'] };
 const line = (key: string, modes?: string[]) => ({ type: 'divider' as const, key, ...(modes ? { modes } : {}) });
 
+/** Expand out · Expand in — `graph.expand` one way; the arrow is the row's aside. */
+const EXPAND_OUT: ToolbarItemSpec = { type: 'command', key: 'expand-out', command: 'graph.expand', args: { direction: 'out' }, label: 'Expand out', shortcut: '→' };
+const EXPAND_IN: ToolbarItemSpec = { type: 'command', key: 'expand-in', command: 'graph.expand', args: { direction: 'in' }, label: 'Expand in', shortcut: '←' };
+/** Rows `ExplorerApp` fills from its `ExpandSource` (`useExpand`'s slots). */
+const slot = (name: string): ToolbarItemSpec => ({ type: 'slot', key: name, slot: name });
+
 /**
  * The board's right-click menus, as item-catalog keys: every verb it offers on
  * its own — layout, fit, history, the minimap and grid, hide, focus, copy, and
- * in Edit add · edit · delete. *Expand* appears once a host registers
- * `graph.expand`. A host changes them by key (`ExplorerApp`'s `menus`).
+ * in Edit add · edit · delete. The expand rows — Expand · out · in · along ▸ ·
+ * Collapse on a node, Expand along on a relationship, Expand all · Collapse all
+ * on a selection — appear once the board has an `ExpandSource` (`ExplorerApp`'s
+ * `expand`). A host changes them by key (`ExplorerApp`'s `menus`).
  */
 export const EXPLORER_MENUS: Required<AppMenus> = {
   canvas: [
@@ -149,7 +157,12 @@ export const EXPLORER_MENUS: Required<AppMenus> = {
     'export',
   ],
   node: [
-    'expand',
+    { key: 'expand', label: 'Expand', shortcut: '25' },
+    EXPAND_OUT,
+    EXPAND_IN,
+    slot('expand-along'),
+    slot('collapse'),
+    line('d-expand'),
     'focus',
     'pin',
     line('d-hide'),
@@ -163,6 +176,8 @@ export const EXPLORER_MENUS: Required<AppMenus> = {
     ERASE,
   ],
   edge: [
+    slot('expand-edge'),
+    line('d-expand'),
     'select-ends',
     line('d-hide'),
     'hide',
@@ -172,7 +187,11 @@ export const EXPLORER_MENUS: Required<AppMenus> = {
     ERASE,
   ],
   selection: [
-    { key: 'expand', label: 'Expand all' },
+    { key: 'expand', label: 'Expand all', shortcut: '25 each' },
+    EXPAND_OUT,
+    EXPAND_IN,
+    slot('collapse'),
+    line('d-expand'),
     { key: 'pin', label: 'Pin all' },
     'hide',
     { key: 'export', label: 'Export the selection…', shortcut: false },
