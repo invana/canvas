@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PanelRendererProps } from '@invana/boards';
+import { PanelHeaderActions, usePanelHeader, type PanelRendererProps } from '@invana/boards';
 import type { PanelSpec } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
 import { Button, cn } from '@invana/ui';
@@ -29,10 +29,11 @@ const NARROW_PX = 480;
  * on this panel and is not written back to the spec.
  *
  * **Density.** An Explorer panel is quiet — the graph and a legend chip — until
- * `density` says more or the viewer asks: a strip above it holds *Controls*
+ * `density` says more or the viewer asks: the panel's header holds *Controls*
  * (the condensed row and the icon rail) and *Maximise* (the app's whole layout
  * over the board, the same engine, so the board's story keeps driving it; Esc
- * returns). `panels` names the rail's panels. Modeller and Visualiser panels
+ * returns). A panel with no title has no header, so they head its body.
+ * `panels` names the rail's panels. Modeller and Visualiser panels
  * draw their whole app, as before.
  */
 export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOptions>) {
@@ -58,6 +59,7 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
   const [controls, setControls] = useState(rest === 'on');
   useEffect(() => setControls(rest === 'on'), [rest]);
   const [maximised, setMaximised] = useState(false);
+  const { hasHeader } = usePanelHeader();
   const [pointerOver, setPointerOver] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const footprint = useRef<HTMLDivElement>(null);
@@ -116,6 +118,39 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
       </div>
     );
   }
+  // Controls and Maximise live in the panel's header; a panel with no title has no header, so they head its body.
+  const actions = (
+    <>
+      {!maximised && (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Controls"
+          aria-pressed={controls && !narrow}
+          title={narrow ? 'Controls — opens the full view' : 'Controls'}
+          onClick={() => (narrow ? setMaximised(true) : setControls((on) => !on))}
+        >
+          <SlidersHorizontal />
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={maximised ? 'Restore' : 'Maximise'}
+        title={maximised ? 'Restore (Esc)' : 'Maximise'}
+        onClick={() => setMaximised((on) => !on)}
+      >
+        {maximised ? <Minimize2 /> : <Maximize2 />}
+      </Button>
+    </>
+  );
+  const headerActions =
+    hasHeader && !maximised ? (
+      <PanelHeaderActions>{actions}</PanelHeaderActions>
+    ) : (
+      <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-1">{actions}</div>
+    );
+
   return (
     <div
       ref={footprint}
@@ -124,29 +159,7 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
       onPointerLeave={() => setPointerOver(false)}
     >
       <div className={cn('flex h-full flex-col', maximised && 'bg-background fixed inset-0 z-50')}>
-        <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-1">
-          {!maximised && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Controls"
-              aria-pressed={controls && !narrow}
-              title={narrow ? 'Controls — opens the full view' : 'Controls'}
-              onClick={() => (narrow ? setMaximised(true) : setControls((on) => !on))}
-            >
-              <SlidersHorizontal />
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={maximised ? 'Restore' : 'Maximise'}
-            title={maximised ? 'Restore (Esc)' : 'Maximise'}
-            onClick={() => setMaximised((on) => !on)}
-          >
-            {maximised ? <Minimize2 /> : <Maximize2 />}
-          </Button>
-        </div>
+        {headerActions}
         <div className="min-h-0 flex-1">
           <CanvasDensityProvider density={density}>
             <ExplorerApp
