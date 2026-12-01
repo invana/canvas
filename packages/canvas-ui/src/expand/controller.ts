@@ -26,6 +26,7 @@ import {
   readableLabel,
 } from '@invana/graph';
 
+import { newestUndoableId } from '../menus/history';
 import { type CollapsePlan, ExpandLedger, newRecords } from './ledger';
 import { EXPAND_PAGE_SIZE, type ExpandDirection, type ExpandOption, type ExpandPage, type ExpandSource } from './types';
 
@@ -222,7 +223,7 @@ export class ExpandController {
     let entryId: string | undefined;
     if (nodes.length + edges.length > 0) {
       live.applyDelta({ added: { nodes, edges } }, { actor: 'engine', title: `expand ${subject}` });
-      entryId = this.newestUndoableId();
+      entryId = newestUndoableId(this.canvas as Canvas);
       this.mark(nodes.map((n) => n.id), edges.map((e) => e.id));
     }
 
@@ -303,7 +304,7 @@ export class ExpandController {
       { actor: 'engine', title: `collapse ${subject}` },
     );
     this.ledger.forget(plan.kept.map((k) => k.id));
-    const step: Step = { kind: 'collapse', entryId: this.newestUndoableId(), nodes, edges };
+    const step: Step = { kind: 'collapse', entryId: newestUndoableId(this.canvas as Canvas), nodes, edges };
     const first = plan.kept[0];
     const kept = !first
       ? ''
@@ -322,7 +323,7 @@ export class ExpandController {
     const store = this.store;
     if (!store) return;
     this.unmark();
-    if (step.entryId !== undefined && this.newestUndoableId() === step.entryId) {
+    if (step.entryId !== undefined && newestUndoableId(this.canvas as Canvas) === step.entryId) {
       this.canvas.history.undo();
     } else if (step.kind === 'expand') {
       store.applyDelta(
@@ -341,17 +342,6 @@ export class ExpandController {
       );
     }
     this.setStatus(null);
-  }
-
-  /** The id of the entry plain undo would revert, or `undefined`. */
-  private newestUndoableId(): string | undefined {
-    const entries = this.canvas.history.entries();
-    for (let i = entries.length - 1; i >= 0; i--) {
-      const e = entries[i]!;
-      if (e.coalesced) continue;
-      if (e.parts.some((p) => p.kind === 'data' || p.undoable)) return e.id;
-    }
-    return undefined;
   }
 
   // ─── Status and marks ───────────────────────────────────────────────────

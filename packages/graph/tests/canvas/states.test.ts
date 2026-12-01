@@ -89,6 +89,17 @@ describe('hidden count and Show all', () => {
     expect(canvas.commands.value('graph.hiddenCount')).toBe('2');
   });
 
+  it('Hide every <type> is one undo step, however many share the type', async () => {
+    const { canvas, store } = makeCanvas();
+    await canvas.commands.run('graph.hideType', { target: { kind: 'node', id: 'a', type: 'airport' } });
+    store.flush();
+    expect(canvas.commands.value('graph.hiddenCount')).toBe('2');
+
+    await canvas.commands.run('history.undo');
+    store.flush();
+    expect(canvas.commands.value('graph.hiddenCount')).toBeNull();
+  });
+
   it('Show all is disabled while nothing is hidden', () => {
     const { canvas } = makeCanvas();
     expect(canvas.commands.isEnabled('graph.showAll')).toBe(false);

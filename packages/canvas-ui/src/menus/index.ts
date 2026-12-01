@@ -19,6 +19,9 @@ export type {
 
 export { commandMenuItems, useCommandMenuItems } from './commandMenuItems';
 export { AppContextMenus, appMenuRows } from './AppContextMenus';
+export { HiddenStatus } from './HiddenStatus';
+export type { HiddenStatusProps } from './HiddenStatus';
+export { newestUndoableId } from './history';
 export type { AppContextMenusProps, AppMenus, AppMenuSlot } from './AppContextMenus';
 export { useElementCommands } from './elementCommands';
 export { CommandPalette } from './CommandPalette';

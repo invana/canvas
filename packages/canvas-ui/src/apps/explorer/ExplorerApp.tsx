@@ -115,6 +115,7 @@ import { AppLayoutPopover } from '../../shell/AppLayoutPopover';
 import { newElementId, openAppPanel, openElementEditor } from '../../menus/elementCommands';
 import type { ExpandSource } from '../../expand/types';
 import { ExpandStatus, useExpand } from '../../expand/useExpand';
+import { HiddenStatus } from '../../menus/HiddenStatus';
 import { type DefaultExplorerPanelsOptions, defaultExplorerPanels } from './defaultExplorerPanels';
 import { HAND_TOOL } from '../../toolbar/PointerTools';
 import {
@@ -582,6 +583,7 @@ function ExplorerMenus({
     <>
       <AppContextMenus menus={menus} {...(slots ? { slots, version } : {})} {...(typeName ? { typeName } : {})} />
       {controller && <ExpandStatus controller={controller} />}
+      <HiddenStatus canvas={canvas} />
     </>
   );
 }

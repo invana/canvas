@@ -18,8 +18,8 @@
  * | `layout.presetRun` | — | button — *Run again*: `GraphCanvas.runLayoutPreset` |
  * | `tool.active` | `{ tools?, value }` — the modeller tool = `view.interaction.viewMode` | choice; also a per-tool toggle (active while the mode is `args.value`) |
  * | `tool.nodeKind` | `{ kinds?, value }` — `viewModeArgs.nodeKind`; `kinds` maps key → label | choice, enabled while the tool is `add` |
- * | `graph.hide` | `{ layerId?, clickSelectId?, target? }` | button — hides the target element, else the selected nodes and edges |
- * | `graph.hideType` | `{ layerId?, target }` | button — hides every element of the target's kind and type |
+ * | `graph.hide` | `{ layerId?, clickSelectId?, target? }` | button — hides the target element, else the selected nodes and edges, in one undoable entry |
+ * | `graph.hideType` | `{ layerId?, target }` | button — hides every element of the target's kind and type, in one undoable entry |
  * | `graph.focus` | `{ layerId?, clickSelectId?, target?, zoom? }` | button — centres on the target node, else the first selected one, zooming to at least `zoom` (default `2`) |
  * | `graph.selectEnds` | `{ layerId?, clickSelectId?, target }` | button — selects the target edge's two nodes |
  * | `graph.copyId` | `{ target }` | button — copies the target's id to the system clipboard |
@@ -509,8 +509,11 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       const store = graphLayer(canvas, args)?.store;
       if (!store) return;
       const { nodeIds, edgeIds } = targetElements(canvas, args);
-      for (const id of nodeIds) store.setNodeHidden(id, true);
-      for (const id of edgeIds) store.setEdgeHidden(id, true);
+      // One undoable step, however many were hidden.
+      store.batch(() => {
+        for (const id of nodeIds) store.setNodeHidden(id, true);
+        for (const id of edgeIds) store.setEdgeHidden(id, true);
+      });
     },
   },
   'graph.hideType': {
@@ -521,11 +524,14 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       const store = graphLayer(canvas, args)?.store;
       const t = targetType(args);
       if (!store || !t) return;
-      if (t.kind === 'node') {
-        for (const n of store.nodes()) if (String(n.type) === t.type) store.setNodeHidden(n.id, true);
-      } else {
-        for (const e of store.edges()) if (String(e.type) === t.type) store.setEdgeHidden(e.id, true);
-      }
+      // One undoable step, however many share the type.
+      store.batch(() => {
+        if (t.kind === 'node') {
+          for (const n of store.nodes()) if (String(n.type) === t.type) store.setNodeHidden(n.id, true);
+        } else {
+          for (const e of store.edges()) if (String(e.type) === t.type) store.setEdgeHidden(e.id, true);
+        }
+      });
     },
   },
   'graph.focus': {

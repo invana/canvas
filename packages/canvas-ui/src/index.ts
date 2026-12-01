@@ -1133,7 +1133,7 @@ export type {
   DagTones,
 } from './apps';
 // The app's right-click menus — item lists merged by key; a menu adds `args.target`.
-export { AppContextMenus, appMenuRows, useElementCommands } from './menus';
+export { AppContextMenus, appMenuRows, HiddenStatus, newestUndoableId, useElementCommands } from './menus';
 
 // Expand · Collapse — the host's ExpandSource contract and the board's side of it.
 export {
@@ -1161,7 +1161,7 @@ export type {
   UseExpandOptions,
   UseExpandResult,
 } from './expand';
-export type { AppContextMenusProps, AppMenus, AppMenuSlot } from './menus';
+export type { AppContextMenusProps, AppMenus, AppMenuSlot, HiddenStatusProps } from './menus';
 export type { MenuHeader } from './components/MenuItemList';
 export { ExportViewPanel, exportGraphData } from './view-panels/export';
 export type { ExportViewPanelProps, ExportedData, ExportedNode, ExportedEdge } from './view-panels/export';
