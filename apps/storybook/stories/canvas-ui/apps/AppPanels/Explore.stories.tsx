@@ -519,26 +519,15 @@ function toKitBoard(
     const state = { footer, reading: !read && p.kind !== "narrative" };
     switch (p.kind) {
       case "narrative": {
-        // References become the kit's `{n}` figures: Studio formats the engine's value, never looks it up.
-        const figures: { value: string | null; source?: string }[] = [];
+        // References become the kit's `**figure**` marks: Studio formats the engine's value, never looks it up.
         const text = read
           ? (p.options?.text ?? "").replace(
               /\{([a-z0-9-]+(?:#\d+)?\.[a-z0-9_]+)\}/g,
               (_, ref: string) => {
                 const found = resolveRef(ref, reads);
-                const from = reads.get(ref.split(/[#.]/)[0] ?? "");
-                figures.push({
-                  value:
-                    found.value === null
-                      ? null
-                      : typeof found.value === "number"
-                        ? fmtInt.format(found.value)
-                        : found.value,
-                  source: from
-                    ? `${from.panel} · ${readLine(from)}`
-                    : undefined,
-                });
-                return `{${figures.length}}`;
+                return found.value === null
+                  ? "—"
+                  : `**${typeof found.value === "number" ? fmtInt.format(found.value) : found.value}**`;
               },
             )
           : "Writing…";
@@ -547,7 +536,7 @@ function toKitBoard(
           kind: "narrative",
           title: p.title,
           grow,
-          options: { text, figures },
+          options: { text },
         };
       }
       case "metric": {
