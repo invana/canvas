@@ -1,12 +1,12 @@
 # Graph canvas apps — one shell, standard apps, one item shape
 
-**Goal.** Every graph tool — explorer, modeller, visualiser, designer, diagram, whiteboard —
+**Goal.** Every graph tool — explorer, modeller, designer, playbook —
 is one customisable shell (`GraphCanvasApp`) plus a small JSON of defaults. A host uses a
 standard app as is, overrides any part of it by JSON or props, or builds its own app the
 same way. No tool re-implements chrome.
 
 > Landing: `rfc:feat-2026-11-29-graph-tools-rebuild-their-chrome-per-app`.
-> Visual reference: the *Canvas tools* page (CT-0 … CT-S1) of the invana-2026.11-new design canvas.
+> Visual reference: the *Canvas apps · Proposal* page of the invana-2026.11-new design canvas (each board carries a status: In code · Changed · New).
 
 ---
 
@@ -15,7 +15,7 @@ same way. No tool re-implements chrome.
 | Layer | Is | Owns | Package |
 |---|---|---|---|
 | **Shell** | `GraphCanvasApp` | Regions, the three layouts, density on a board, the catalog lookup, merge by key | `pkg:@invana/canvas-ui` |
-| **App** | `ExplorerApp`, `ModellerApp`, `VisualiserApp` (later `DiagramApp`, `WhiteboardApp`, `DesignerApp`) | Its toolbar, menu and panel defaults as catalog keys | `pkg:@invana/canvas-ui` (`DesignerApp`: `pkg:@invana/canvas-designer`) |
+| **App** | `ExplorerApp`, `ModellerApp`, `PlaybookApp`, `DesignerApp` | Its toolbar, menu and panel defaults as catalog keys | `pkg:@invana/canvas-ui` (`DesignerApp`: `pkg:@invana/canvas-designer`) |
 | **Catalog** | Panels, tools, commands, menus, element states — each registered by id | The behaviour every app picks from | `pkg:@invana/canvas-ui`, `pkg:@invana/graph`, `pkg:@invana/canvas-core` |
 | **Host** | Studio, a docs page, a third party | Overrides as JSON; its own panels, commands and icons registered by name | outside this repo |
 
@@ -95,6 +95,10 @@ A canvas inside a design-kit `Board` panel (`kind: "canvas"`) shows less until a
 | `hover` | Pointer over the panel | A dock: Fit · − · +; *Undo expand* only after an Expand |
 | `on` | The header's **Controls** toggle | One condensed row top-left, the rail as icons top-right; no minimap, no presenter |
 | `full` | **Maximise** | The app's full layout over the board; Esc returns |
+
+The canvas panel puts Controls and Maximise in the board panel's header itself, through
+`PanelHeaderActions` (`pkg:@invana/boards`); a panel with no title has no header, so they float over
+the top right of its body.
 
 A panel narrower than 480px stays `quiet`; its header offers *Full view*. The board, not the
 canvas, owns the story presenter: the canvas follows each step's focus and camera. Each item's
@@ -208,10 +212,12 @@ is renamed **`locked`** (*Lock position*).
 |---|---|---|---|---|---|---|
 | `ExplorerApp` | floating | Explore · Present (read-only) | Select ▾ · Pan · Find · Annotate | Undo expand | Element · Styling · Legend · Filter · Pinned · Annotations · Layers · Changes | canvas · node · selection |
 | `ModellerApp` | floating | Edit · Present (no picker) | Select ▾ · Pan · Node type · Connect · Find | Undo · Redo · Redraw · Present | Type · Legend · Lens · Pinned · Changes | canvas · type · edge type · selection |
-| `VisualiserApp` | floating | — (read-only) | Select ▾ · Pan · Find | — | Styling · Legend · Layers | canvas · node |
 | `DesignerApp` | floating, `left-section` = template list | — | Select · Box · Text · Icon · Badge | Undo · Redo · Save template | Card · Data | canvas |
-| `DiagramApp` | floating | — | Select · Pan · Rectangle · Ellipse · Decision · Text · Connector | Undo · Redo · Align | Format · Layers | canvas · shape |
-| `WhiteboardApp` | floating | — | Select · Pan · Pen · Highlighter · Eraser · Sticky · Text · Frame | Undo · Redo | Frames | canvas |
+| `PlaybookApp` | floating, `bottom` = the step bar | Present (the story drives it) | Select · Pan | Undo expand | Playbook · Annotations · Element | canvas · node |
+
+Annotations are a panel set (the Annotations panel and the Annotate tool), not an app: Explorer,
+Playbook and a board's canvas panel all use them. Read-only visualising is `ExplorerApp` with the
+panels a host names; there is no separate visualiser.
 
 Every app also renders in `framed` (`<ExplorerApp layout="framed" />`). On a board,
 `kind: "canvas"` names the app: `{ "app": "explorer", "panels": ["styling", "layers"] }`.
@@ -220,7 +226,8 @@ Every app also renders in `framed` (`<ExplorerApp layout="framed" />`). On a boa
 |---|---|---|
 | `sym:ExplorerApp` | `GraphBoard` | Its internals move onto the shell and catalog |
 | `sym:ModellerApp` | `SchemaBoard` | — |
-| `sym:VisualiserApp` | `LayeredDagBoard` | The Flow layout; its `connect` goes to `ModellerApp` |
+| `sym:PlaybookApp` | — | New: Explorer's Present mode with the step bar, as an app of its own |
+| `LayeredDagBoard` | — | Folded into `ExplorerApp`: its Flow layout is an Explorer layout; its `connect` goes to `ModellerApp` |
 | `sym:AppCanvasPanel` (renders `ExplorerApp`) | — | Renders the named app at `quiet` density |
 
 ---
@@ -256,4 +263,4 @@ those that differ by app or dataset.
 
 - No new layout algorithms or renderer primitives.
 - No API-reference pages in `apps/docs/` — TSDoc on the new surface only.
-- `DiagramApp` and `WhiteboardApp` land after the first release of the shell and `ExplorerApp`.
+- A diagram editor and a whiteboard are not apps of this plan; either needs its own plan.
