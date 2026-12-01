@@ -114,9 +114,15 @@ export class ContextMenuBehaviour extends Behaviour {
   /** Element currently carrying `opts.state`, so we can clear it on the next open. */
   private statedTarget: { type: 'node' | 'edge'; id: string } | null = null;
 
+  /**
+   * The gesture is claimed per target (`node+rclick`, `edge+rclick`,
+   * `canvas+rclick`), so one menu per target shares the right-click without a
+   * conflict warning, while two menus on the same target still warn.
+   */
   constructor(opts: ContextMenuBehaviourOptions) {
-    super({ ...opts, shortcuts: opts.shortcuts ?? ['pointer+rclick'] });
-    this.opts = resolveOptions(null, opts);
+    const resolved = resolveOptions(null, opts);
+    super({ ...opts, shortcuts: opts.shortcuts ?? resolved.targets.map((t) => `${t}+rclick`) });
+    this.opts = resolved;
   }
 
   // ─── Lifecycle ──────────────────────────────────────────────────────────
