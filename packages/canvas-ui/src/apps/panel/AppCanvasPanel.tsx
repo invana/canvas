@@ -32,7 +32,8 @@ const NARROW_PX = 480;
  * `density` says more or the viewer asks: the panel's header holds *Controls*
  * (the condensed row and the icon rail) and *Maximise* (the app's whole layout
  * over the board, the same engine, so the board's story keeps driving it; Esc
- * returns). A panel with no title has no header, so they head its body.
+ * returns). A panel with no title has no header, so they float at the top right
+ * of its body instead.
  * `panels` names the rail's panels. Modeller and Visualiser panels
  * draw their whole app, as before.
  */
@@ -118,7 +119,7 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
       </div>
     );
   }
-  // Controls and Maximise live in the panel's header; a panel with no title has no header, so they head its body.
+  // Controls and Maximise live in the panel's header; a panel with no title has no header, so they float over the top right of its body.
   const actions = (
     <>
       {!maximised && (
@@ -148,13 +149,13 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
     hasHeader && !maximised ? (
       <PanelHeaderActions>{actions}</PanelHeaderActions>
     ) : (
-      <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-1">{actions}</div>
+      <div className="absolute top-1 right-1 z-10 flex items-center gap-1">{actions}</div>
     );
 
   return (
     <div
       ref={footprint}
-      className="min-h-0 flex-1"
+      className="relative min-h-0 flex-1"
       onPointerEnter={() => setPointerOver(true)}
       onPointerLeave={() => setPointerOver(false)}
     >
