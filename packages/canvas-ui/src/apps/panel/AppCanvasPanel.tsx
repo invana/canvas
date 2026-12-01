@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanelHeaderActions, usePanelHeader, type PanelRendererProps } from '@invana/boards';
+import { PanelHeaderActions, usePanelExpand, usePanelHeader, type PanelRendererProps } from '@invana/boards';
 import type { PanelSpec } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { Button, cn } from '@invana/ui';
-import { Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
+import { Button } from '@invana/ui';
+import { SlidersHorizontal } from 'lucide-react';
 
 import { ExplorerApp } from '../explorer/ExplorerApp';
 import { ModellerApp } from '../modeller/ModellerApp';
@@ -30,10 +30,11 @@ const NARROW_PX = 480;
  *
  * **Density.** An Explorer panel is quiet — the graph and a legend chip — until
  * `density` says more or the viewer asks: the panel's header holds *Controls*
- * (the condensed row and the icon rail) and *Maximise* (the app's whole layout
- * over the board, the same engine, so the board's story keeps driving it; Esc
- * returns). A panel with no title has no header, so they float at the top right
- * of its body instead.
+ * (the condensed row and the icon rail), and the board's own *Maximise* grows
+ * the panel to the whole screen and draws the app's whole layout — the same engine,
+ * never remounted, so moved nodes and the board's story carry over; Esc
+ * returns. A panel with no title has no header and no Maximise, so Controls
+ * floats at the top right of its body instead.
  * `panels` names the rail's panels. Modeller and Visualiser panels
  * draw their whole app, as before.
  */
@@ -59,8 +60,10 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
   const rest = options.density ?? 'quiet';
   const [controls, setControls] = useState(rest === 'on');
   useEffect(() => setControls(rest === 'on'), [rest]);
-  const [maximised, setMaximised] = useState(false);
+  const { expanded: maximised, setExpanded } = usePanelExpand();
   const { hasHeader } = usePanelHeader();
+  // Maximise is the board's, and needs the header that holds its Restore.
+  const canMaximise = hasHeader && setExpanded != null;
   const [pointerOver, setPointerOver] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const footprint = useRef<HTMLDivElement>(null);
@@ -75,14 +78,6 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  useEffect(() => {
-    if (!maximised) return;
-    const back = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) setMaximised(false);
-    };
-    window.addEventListener('keydown', back);
-    return () => window.removeEventListener('keydown', back);
-  }, [maximised]);
   const density = boardDensity({
     density: controls ? 'on' : rest === 'on' ? 'quiet' : rest,
     maximised,
@@ -119,38 +114,27 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
       </div>
     );
   }
-  // Controls and Maximise live in the panel's header; a panel with no title has no header, so they float over the top right of its body.
-  const actions = (
-    <>
-      {!maximised && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Controls"
-          aria-pressed={controls && !narrow}
-          title={narrow ? 'Controls — opens the full view' : 'Controls'}
-          onClick={() => (narrow ? setMaximised(true) : setControls((on) => !on))}
-        >
-          <SlidersHorizontal />
-        </Button>
-      )}
+  // Controls lives in the panel's header; a panel with no title has no header, so it floats over the top right of
+  // its body. Maximised, the app's own layout has every control, so Controls steps aside. Narrow, Controls opens
+  // the full view — and where the panel cannot be maximised it would do nothing, so it is not drawn.
+  const controlsButton =
+    maximised || (narrow && !canMaximise) ? null : (
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label={maximised ? 'Restore' : 'Maximise'}
-        title={maximised ? 'Restore (Esc)' : 'Maximise'}
-        onClick={() => setMaximised((on) => !on)}
+        aria-label="Controls"
+        aria-pressed={controls && !narrow}
+        title={narrow ? 'Controls — opens the full view' : 'Controls'}
+        onClick={() => (narrow ? setExpanded?.(true) : setControls((on) => !on))}
       >
-        {maximised ? <Minimize2 /> : <Maximize2 />}
+        <SlidersHorizontal />
       </Button>
-    </>
-  );
-  const headerActions =
-    hasHeader && !maximised ? (
-      <PanelHeaderActions>{actions}</PanelHeaderActions>
-    ) : (
-      <div className="absolute top-1 right-1 z-10 flex items-center gap-1">{actions}</div>
     );
+  const headerActions = !controlsButton ? null : hasHeader ? (
+    <PanelHeaderActions>{controlsButton}</PanelHeaderActions>
+  ) : (
+    <div className="absolute top-1 right-1 z-10 flex items-center gap-1">{controlsButton}</div>
+  );
 
   return (
     <div
@@ -159,7 +143,7 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
       onPointerEnter={() => setPointerOver(true)}
       onPointerLeave={() => setPointerOver(false)}
     >
-      <div className={cn('flex h-full flex-col', maximised && 'bg-background fixed inset-0 z-50')}>
+      <div className="flex h-full flex-col">
         {headerActions}
         <div className="min-h-0 flex-1">
           <CanvasDensityProvider density={density}>
@@ -176,3 +160,6 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
     </div>
   );
 }
+
+/** Every canvas panel on a board can be maximised, unless its spec says `expandable: false`. */
+AppCanvasPanel.expandable = true;
