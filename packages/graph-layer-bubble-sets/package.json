@@ -1,7 +1,7 @@
 {
   "name": "@invana/graph-layer-bubble-sets",
-  "version": "0.0.18",
-  "description": "BubbleSets annotation layer for @invana/graph \u2014 smooth contours around named node groups, with edge enclosure and non-member routing.",
+  "version": "0.0.19",
+  "description": "BubbleSets annotation layer for @invana/graph — smooth contours around named node groups, with edge enclosure and non-member routing.",
   "homepage": "https://github.com/invana/canvas#readme",
   "type": "module",
   "sideEffects": false,
