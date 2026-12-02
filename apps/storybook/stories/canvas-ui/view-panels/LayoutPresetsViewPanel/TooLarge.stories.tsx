@@ -10,7 +10,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { Toolbar, ElkLayout } from '@invana/canvas-react';
+import { Toolbar } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import { GraphCanvasApp, graphCanvasAppLayoutPresets } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 

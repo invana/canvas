@@ -30,10 +30,10 @@ import {
   EdgeScaleLODBehaviour,
   GraphLayer,
   HoverActivateBehaviour,
-  MapLayer,
   MiniMapLayer,
   NodeScaleLODBehaviour
 } from '@invana/canvas-react';
+import { MapLayer } from '@invana/canvas-react/maplibre';
 import {
   CanvasMessageBar,
   CanvasSettingsEditorPanel,

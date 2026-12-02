@@ -62,18 +62,13 @@ export type { MiniMapLayerProps } from './layers/MiniMapLayer';
 export { UnsavedGhostLayer } from './layers/UnsavedGhostLayer';
 export type { UnsavedGhostLayerProps } from './layers/UnsavedGhostLayer';
 
-// Overlay layers from the `@invana/graph-layer-*` packages. Each imports its own
-// (optional-peer) package, so a consumer only installs the ones it renders.
-export { DensityContourFillLayer } from './layers/DensityContourFillLayer';
-export type { DensityContourFillLayerProps } from './layers/DensityContourFillLayer';
-
-export { DensityContourStrokeLayer } from './layers/DensityContourStrokeLayer';
-export type { DensityContourStrokeLayerProps } from './layers/DensityContourStrokeLayer';
-
-export { MapLayer } from './layers/MapLayer';
-export type { MapLayerProps } from './layers/MapLayer';
-export { GeoFeaturesLayer } from './layers/GeoFeaturesLayer';
-export type { GeoFeaturesLayerProps } from './layers/GeoFeaturesLayer';
+// Overlay layers and layouts backed by optional peers are NOT exported here — a
+// static import would make every consumer resolve packages it never renders.
+// Import them from their own subpath instead:
+//   `@invana/canvas-react/contour`   DensityContourFillLayer, DensityContourStrokeLayer
+//   `@invana/canvas-react/maplibre`  MapLayer, GeoFeaturesLayer
+//   `@invana/canvas-react/elk`       ElkLayout
+//   `@invana/canvas-react/sankey`    D3SankeyLayout
 
 // ─── Behaviours ──────────────────────────────────────────────────────────
 // Camera / canvas-scoped
@@ -193,12 +188,6 @@ export type { EdgeLODBehaviourProps } from './behaviours/EdgeLODBehaviour';
 // ─── Layouts ─────────────────────────────────────────────────────────────
 export { D3ForceLayout } from './layouts/D3ForceLayout';
 export type { D3ForceLayoutProps } from './layouts/D3ForceLayout';
-
-export { ElkLayout } from './layouts/ElkLayout';
-export type { ElkLayoutProps } from './layouts/ElkLayout';
-
-export { D3SankeyLayout } from './layouts/D3SankeyLayout';
-export type { D3SankeyLayoutProps } from './layouts/D3SankeyLayout';
 
 // ─── Hooks ───────────────────────────────────────────────────────────────
 // Canvas-aware hooks for building custom toolbars / panels. Resolve the engine

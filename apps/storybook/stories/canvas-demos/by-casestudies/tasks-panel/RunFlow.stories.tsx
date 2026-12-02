@@ -9,9 +9,9 @@ import {
   DragNodeBehaviour,
   TextResolutionLODBehaviour,
   EntranceBehaviour,
-  ElkLayout,
   type GraphLayerProps
 } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphData, NodeStructureRegistry, NodeTypeRegistry } from '@invana/graph';
 import type { Meta, StoryObj } from '@storybook/react-vite';

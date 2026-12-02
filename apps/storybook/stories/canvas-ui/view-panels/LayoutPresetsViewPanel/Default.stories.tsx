@@ -17,7 +17,8 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CanvasConfig } from '@invana/canvas';
-import { Toolbar, ElkLayout } from '@invana/canvas-react';
+import { Toolbar } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import { GraphCanvasApp } from '@invana/canvas-ui';
 import { lesMiserables } from '@invana/graph-datasets';
 

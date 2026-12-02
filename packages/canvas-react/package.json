@@ -1,7 +1,7 @@
 {
   "name": "@invana/canvas-react",
   "version": "0.0.19",
-  "description": "React bindings for @invana/canvas — declarative <Canvas> with JSX children mapped to layers, behaviours, and layouts.",
+  "description": "React bindings for @invana/canvas \u2014 declarative <Canvas> with JSX children mapped to layers, behaviours, and layouts.",
   "homepage": "https://github.com/invana/canvas#readme",
   "type": "module",
   "sideEffects": false,
@@ -93,6 +93,26 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./contour": {
+      "types": "./dist/contour.d.ts",
+      "import": "./dist/contour.js",
+      "default": "./dist/contour.js"
+    },
+    "./maplibre": {
+      "types": "./dist/maplibre.d.ts",
+      "import": "./dist/maplibre.js",
+      "default": "./dist/maplibre.js"
+    },
+    "./elk": {
+      "types": "./dist/elk.d.ts",
+      "import": "./dist/elk.js",
+      "default": "./dist/elk.js"
+    },
+    "./sankey": {
+      "types": "./dist/sankey.d.ts",
+      "import": "./dist/sankey.js",
+      "default": "./dist/sankey.js"
     }
   },
   "files": [

@@ -20,7 +20,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphCanvas } from '@invana/graph';
-import { Toolbar, ElkLayout, MiniMapLayer } from '@invana/canvas-react';
+import { Toolbar, MiniMapLayer } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import {
   GraphCanvasApp,
   HISTORY_TOOLBAR_ITEMS,

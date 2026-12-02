@@ -56,7 +56,6 @@ import {
   DragPanBehaviour,
   DrawEdgeBehaviour,
   EdgeLODBehaviour,
-  ElkLayout,
   FocusBehaviour,
   GraphLayer,
   HoverActivateBehaviour,
@@ -77,6 +76,7 @@ import {
   useViewContext,
   WheelZoomBehaviour,
 } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import {
   type ClickInspectBehaviour as ClickInspect,
   DEFAULT_EDGE_STATES,

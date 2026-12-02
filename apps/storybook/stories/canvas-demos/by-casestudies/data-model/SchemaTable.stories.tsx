@@ -32,7 +32,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ElkLayout, TextResolutionLODBehaviour } from '@invana/canvas-react';
+import { TextResolutionLODBehaviour } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import {
   CanvasMessageBar,
   CanvasSettingsEditorPanel,

@@ -33,7 +33,6 @@ import {
   DragNodeBehaviour,
   DragPanBehaviour,
   DrawEdgeBehaviour,
-  ElkLayout,
   GraphLayer,
   HoverActivateBehaviour,
   HoverElementPreviewBehaviour,
@@ -42,6 +41,7 @@ import {
   ThemeBehaviour,
   WheelZoomBehaviour,
 } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import type { ClickSelectBehaviour as ClickSelect, GraphCanvas, GraphData, GraphEdge, GraphNode } from '@invana/graph';
 import { MousePointer2, Settings, Spline } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';

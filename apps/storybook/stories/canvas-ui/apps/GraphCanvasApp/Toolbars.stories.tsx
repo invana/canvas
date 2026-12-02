@@ -20,7 +20,8 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Toolbar, ElkLayout, GraphClipboardProvider } from '@invana/canvas-react';
+import { Toolbar, GraphClipboardProvider } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import {
   EDIT_TOOLBAR_ITEMS,
   GRAPH_TOOLBAR_ITEMS,

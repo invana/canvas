@@ -17,7 +17,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useState } from 'react';
 import type { CanvasConfig } from '@invana/canvas';
-import { ClickSelectBehaviour, DragNodeBehaviour, ElkLayout, GraphLayer } from '@invana/canvas-react';
+import { ClickSelectBehaviour, DragNodeBehaviour, GraphLayer } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import { GraphCanvasApp, ToolbarControls, useDetailTemplates, type DetailTemplates } from '@invana/canvas-ui';
 import type { FreeformStructure, GraphCanvas, GraphData } from '@invana/graph';
 import { lesMiserables } from '@invana/graph-datasets';

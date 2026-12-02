@@ -1,13 +1,20 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    contour: 'src/entries/contour.ts',
+    maplibre: 'src/entries/maplibre.ts',
+    elk: 'src/entries/elk.ts',
+    sankey: 'src/entries/sankey.ts',
+  },
   format: ['esm'],
   dts: true,
   clean: true,
   sourcemap: true,
   treeshake: true,
-  splitting: false,
+  // Shared chunks keep one CanvasContext across the main and subpath entries.
+  splitting: true,
   minify: false,
   external: [
     'react',

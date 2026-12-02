@@ -40,7 +40,6 @@ import {
   DragNodeBehaviour,
   DragPanBehaviour,
   DrawEdgeBehaviour,
-  ElkLayout,
   GraphLayer,
   HoverActivateBehaviour,
   HoverElementPreviewBehaviour,
@@ -50,6 +49,7 @@ import {
   ThemeBehaviour,
   WheelZoomBehaviour,
 } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import {
   type ClickSelectBehaviour as ClickSelect,
   type GraphCanvas,

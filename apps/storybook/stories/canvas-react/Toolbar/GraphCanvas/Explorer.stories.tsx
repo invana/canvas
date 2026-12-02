@@ -11,9 +11,9 @@ import {
   BrushSelectBehaviour,
   LassoSelectBehaviour,
   D3ForceLayout,
-  ElkLayout,
   type GraphLayerProps
 } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import { Toolbars, EXPLORER_TOOLBAR_ITEMS, ZOOM_TOOLBAR_ITEMS } from '@invana/canvas-ui';
 import type { CanvasConfig } from '@invana/canvas';
 import type { GraphData } from '@invana/graph';

@@ -20,7 +20,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import type { CanvasConfig, ToolbarItemPatch } from '@invana/canvas';
-import { AppModes, ElkLayout, MiniMapLayer, Toolbar, type AppModeSpec } from '@invana/canvas-react';
+import { AppModes, MiniMapLayer, Toolbar, type AppModeSpec } from '@invana/canvas-react';
+import { ElkLayout } from '@invana/canvas-react/elk';
 import { AppLayoutPopover, GraphCanvasApp, type AppSpec } from '@invana/canvas-ui';
 import { twitterActivity } from '@invana/graph-datasets';
 

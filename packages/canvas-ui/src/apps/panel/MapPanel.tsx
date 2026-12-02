@@ -9,11 +9,11 @@ import {
   GraphCanvas as GraphCanvasRoot,
   GraphLayer,
   HoverActivateBehaviour,
-  MapLayer,
   NodeScaleLODBehaviour,
   ThemeBehaviour,
   useGraphCanvas,
 } from '@invana/canvas-react';
+import { MapLayer } from '@invana/canvas-react/maplibre';
 import type { GraphCanvas, GraphData } from '@invana/graph';
 import { projectLngLat } from '@invana/graph-layer-maplibre';
 
