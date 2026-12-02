@@ -1,6 +1,6 @@
 {
   "name": "@invana/graph-layout-elkjs",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "ELK.js Layout for @invana/graph.",
   "homepage": "https://github.com/invana/canvas#readme",
   "type": "module",
