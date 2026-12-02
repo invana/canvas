@@ -477,6 +477,9 @@ importers:
       '@invana/graph-layout-d3-force':
         specifier: workspace:*
         version: link:../graph-layout-d3-force
+      '@invana/graph-layout-elkjs':
+        specifier: workspace:*
+        version: link:../graph-layout-elkjs
       '@invana/styling':
         specifier: ^0.0.37
         version: 0.0.37(tailwindcss@4.3.2)

@@ -22,6 +22,7 @@ export default defineConfig({
     '@invana/canvas-react',
     '@invana/graph',
     '@invana/graph-layer-maplibre',
+    '@invana/graph-layout-elkjs',
     '@invana/ui',
     '@invana/themes',
     '@invana/styling',
