@@ -58,6 +58,7 @@ import {
   collectLayoutEdges,
   collectPlaceableNodes,
   groupInsets,
+  resolveLookup,
   groupSizeFloor,
   isMergedEdgeId,
   resolveLayoutRoot,
@@ -103,6 +104,9 @@ const ROUTE_PATH_TYPE: Record<NonNullable<ElkLayoutOptions['edgeRouting']>, Edge
   SPLINES: 'spline',
   POLYLINE: 'straight',
 };
+
+/** Prefix of the box that holds an empty `partition` column open; never written back. */
+const PARTITION_STAND_IN = '__partition:';
 
 /** Prefix of the edges `radialTree` adds to hang a component off the centre. */
 const RADIAL_LINK_PREFIX = '__radial:';
@@ -270,7 +274,32 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
       algorithm === 'radial' && rootId !== undefined
         ? radialTree(topLevel, forward, rootId)
         : forward.map((e) => ({ id: e.id, sources: [e.source], targets: [e.target] }));
-    if (algorithm === 'layered' && rootId !== undefined) {
+    // 3c. Columns. A partitioned run pins every top-level node to its column,
+    //     which already says where each one starts, so the root pin is skipped.
+    //     A column the lookup's `map` names but no node fills still keeps its
+    //     place: ELK closes an empty partition up, so it gets a stand-in box
+    //     (`PARTITION_STAND_IN`), dropped again before any position is written.
+    const partition = algorithm === 'layered' ? this.opts.partition : undefined;
+    if (partition) {
+      const used = new Set<number>();
+      for (const child of children) {
+        const node = store.getNode(child.id);
+        const column = Math.max(0, Math.round(node ? (resolveLookup(partition, node) ?? 0) : 0));
+        used.add(column);
+        child.layoutOptions = { ...child.layoutOptions, 'elk.partitioning.partition': String(column) };
+      }
+      const named = Object.values(partition.map ?? {}).map((c) => Math.max(0, Math.round(c)));
+      const last = Math.max(...used);
+      for (const column of new Set(named)) {
+        if (used.has(column) || column > last) continue;
+        children.push({
+          id: `${PARTITION_STAND_IN}${column}`,
+          width: fallback.width,
+          height: 1,
+          layoutOptions: { 'elk.partitioning.partition': String(column) },
+        });
+      }
+    } else if (algorithm === 'layered' && rootId !== undefined) {
       const root = children.find((c) => c.id === rootId);
       if (root) root.layoutOptions = { ...root.layoutOptions, 'elk.layered.layering.layerConstraint': 'FIRST' };
     }
@@ -278,6 +307,12 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
     // 4. Build the ELK graph + merge convenience options with the free-form
     //    passthrough (passthrough wins).
     const graph: ElkNode = { id: 'root', layoutOptions: buildLayoutOptions(this.opts, nests), children, edges };
+    // ELK lays each connected component out on its own, numbering its columns
+    // from its own first partition; one problem keeps every column shared.
+    if (partition) {
+      graph.layoutOptions!['elk.partitioning.activate'] = 'true';
+      graph.layoutOptions!['elk.separateConnectedComponents'] = 'false';
+    }
     if (algorithm === 'radial') graph.layoutOptions!['elk.radial.centerOnRoot'] = 'true';
 
     // 4b. A re-flow (an anchored run — e.g. after a group frame toggles) keeps
@@ -306,7 +341,7 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
     const walk = (node: ElkNode, parentX: number, parentY: number): void => {
       const absX = parentX + (node.x ?? 0);
       const absY = parentY + (node.y ?? 0);
-      if (node.id !== 'root') {
+      if (node.id !== 'root' && !node.id.startsWith(PARTITION_STAND_IN)) {
         const w = node.width ?? 0;
         const h = node.height ?? 0;
         const cx = absX + w / 2;

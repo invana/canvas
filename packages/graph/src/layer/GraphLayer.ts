@@ -374,6 +374,8 @@ export class GraphLayer extends WorldLayer<
   private nodeStructures: NodeStructureRegistry;
   private nodeStylings: NodeStylingRegistry;
   private nodeTypes: NodeTypeRegistry | undefined;
+  /** Per-edge-type styles — see {@link GraphLayerOptions.edgeTypes}. */
+  private edgeTypes: Readonly<Record<string, Partial<EdgeStyle>>> = {};
   /** Icons by name (name → SVG markup) — see {@link GraphLayerOptions.iconSet}. */
   private iconSet: Readonly<Record<string, string>> = {};
   /** `data:` URL per icon name, built lazily; cleared when {@link iconSet} changes. */
@@ -432,6 +434,7 @@ export class GraphLayer extends WorldLayer<
     this.nodeStructures = { ...BUILT_IN_STRUCTURES, ...opts.options.nodeStructureTemplates };
     this.nodeStylings = { ...BUILT_IN_STYLINGS, ...opts.options.nodeStylingTemplates };
     this.nodeTypes = opts.options.nodeTypes;
+    if (opts.options.edgeTypes) this.edgeTypes = { ...opts.options.edgeTypes };
     if (opts.options.iconSet) this.iconSet = { ...opts.options.iconSet };
   }
 
@@ -1277,6 +1280,10 @@ export class GraphLayer extends WorldLayer<
       this.nodeTypes = { ...this.nodeTypes, ...patch.nodeTypes };
       templatesChanged = true;
     }
+    if (patch.edgeTypes) {
+      this.edgeTypes = { ...this.edgeTypes, ...patch.edgeTypes };
+      templatesChanged = true;
+    }
     if (patch.iconSet) {
       this.iconSet = { ...this.iconSet, ...patch.iconSet };
       this.iconUrls.clear();
@@ -1444,10 +1451,11 @@ export class GraphLayer extends WorldLayer<
 
   /** Sibling of {@link resolveNodeStyle} for edges. Public for the same reason. */
   /**
-   * Order: layer template → layout geometry → the edge's own `style` → active
-   * states. Every field merges shallowly except `shape`, which merges field by
-   * field, so an edge that sets only `shape.waypoints` keeps the layer's
-   * `pathType`. See {@link setLayoutGeometry} for when a route applies.
+   * Order: layer template → the edge's type ({@link GraphLayerOptions.edgeTypes})
+   * → layout geometry → the edge's own `style` → active states. Every field
+   * merges shallowly except `shape`, which merges field by field, so an edge
+   * that sets only `shape.waypoints` keeps the layer's `pathType`. See
+   * {@link setLayoutGeometry} for when a route applies.
    */
   resolveEdgeStyle(edge: GraphEdge): Partial<EdgeStyle> {
     const merged: { -readonly [K in keyof EdgeStyle]?: EdgeStyle[K] } = { ...this.themeEdgeDefaults };
@@ -1455,9 +1463,12 @@ export class GraphLayer extends WorldLayer<
       ? resolveEdgeStyleFields(this.edgeOption.style, edge)
       : undefined;
     if (template) Object.assign(merged, template);
+    const typed = this.edgeTypeStyle(edge);
+    if (typed) Object.assign(merged, typed);
     const own = edge.style as Partial<EdgeStyle> | undefined;
     if (own) Object.assign(merged, own);
-    const shape = this.resolveEdgeShape(edge.id, template?.shape, own?.shape);
+    const base = typed?.shape ? { ...template?.shape, ...typed.shape } : template?.shape;
+    const shape = this.resolveEdgeShape(edge.id, base, own?.shape);
     if (shape) merged.shape = shape;
 
     const activeStates = this.store.edgeStatesOf(edge.id);
@@ -1476,6 +1487,11 @@ export class GraphLayer extends WorldLayer<
       }
     }
     return merged;
+  }
+
+  /** The style {@link GraphLayerOptions.edgeTypes} keys to this edge's `type`, if any. */
+  private edgeTypeStyle(edge: GraphEdge): Partial<EdgeStyle> | undefined {
+    return edge.type === undefined ? undefined : this.edgeTypes[edge.type];
   }
 
   /**
@@ -2436,6 +2452,7 @@ export class GraphLayer extends WorldLayer<
     if (this.edgeOption?.style) {
       pushFrom(resolveEdgeStyleFields(this.edgeOption.style, edge));
     }
+    pushFrom(this.edgeTypeStyle(edge));
     pushFrom(edge.style as Partial<EdgeStyle> | undefined);
 
     const activeStates = this.store.edgeStatesOf(edge.id);
@@ -2753,6 +2770,7 @@ export class GraphLayer extends WorldLayer<
     if (this.edgeOption?.style) {
       pushFrom(resolveEdgeStyleFields(this.edgeOption.style, edge));
     }
+    pushFrom(this.edgeTypeStyle(edge));
     pushFrom(edge.style as Partial<EdgeStyle> | undefined);
 
     const activeStates = this.store.edgeStatesOf(edge.id);

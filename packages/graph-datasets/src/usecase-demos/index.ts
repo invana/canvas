@@ -24,6 +24,7 @@
 //  - modellerSeed        → usecases/tools/GraphModeller
 //  - paperCitations      → usecases/by-casestudies/paper-citations/{CitationNetwork,SubjectBundle}
 //  - airwaysGlobalModel  → usecases/by-casestudies/global-model/GlobalModel
+//  - accessMap          → canvas-ui/apps/LaneMapApp/*, graph/Layer/Lanes, graph/Edges/Types/EdgeTypes, graph-layouts/elkjs/Partition
 
 // ── settings — one recommended look per dataset ──────────────────────────────
 export { settings as agentTraceSettings } from './agent-trace/data';
@@ -37,6 +38,7 @@ export { settings as invanaArchitectureSettings } from './invana-architecture/da
 export { settings as modellerSeedSettings } from './modeller-seed/data';
 export { settings as starSchemaSettings } from './star-schema/data';
 export { settings as invanaCodeKgSettings } from './invana-code-kg/data';
+export { settings as accessMapSettings } from './access-map/data';
 
 // ── data ─────────────────────────────────────────────────────────────────────
 
@@ -53,3 +55,4 @@ export { modellerSeed } from './modeller-seed/data';
 export { starSchema } from './star-schema/data';
 export { invanaCodeKg } from './invana-code-kg/data';
 export { airwaysGlobalModel } from './airways-global-model/data';
+export { accessMap, accessMapLanes } from './access-map/data';

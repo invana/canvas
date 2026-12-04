@@ -96,6 +96,11 @@ const GROUP_FIELDS: FieldConfig[] = [
   { name: 'includeGroups', type: 'boolean', label: 'Nest groups', description: 'Default on. Groups become nested containers with their members packed inside the frame; plain parent/child trees are unaffected.' },
 ];
 
+const COLUMN_FIELDS: FieldConfig[] = [
+  { name: 'partitionBy', type: 'text', label: 'Column from', placeholder: 'e.g. data.lane', description: 'Pin each node to a column read off this field (layered only).' },
+  { name: 'partitionOrder', type: 'text', label: 'Column order', placeholder: 'e.g. source, step, sink', description: 'The field\'s values, comma-separated, left to right.' },
+];
+
 const TRANSITION_FIELDS: FieldConfig[] = [
   { name: 'transition', type: 'boolean', label: 'Animate', description: 'Glide nodes to their new positions instead of snapping.' },
   { name: 'transitionEase', type: 'text', label: 'Ease', placeholder: 'e.g. cubic-in-out' },
@@ -117,6 +122,7 @@ export function elkLayoutFields(values: ElkLayoutFields = {}): FieldConfig[] {
     ...EDGE_FIELDS.map(withGroup('Edges')),
     ...NODE_SIZE_FIELDS.map(withGroup('Node size')),
     ...GROUP_FIELDS.map(withGroup('Groups')),
+    ...(values.algorithm === 'layered' ? COLUMN_FIELDS.map(withGroup('Columns')) : []),
     ...TRANSITION_FIELDS.map(withGroup('Transition')),
   ];
 }

@@ -52,6 +52,12 @@ export interface ElkLayoutOptions {
   defaultNodeSize?: { width?: number; height?: number };
   /** Lay out `parentId` groups as nested containers (compound layout). */
   includeGroups?: boolean;
+  /**
+   * Pins each node to a column: the value at `bind`, looked up in `map`
+   * (value → column). Mirrors the layout's `ValueLookup<number>`; the editor
+   * round-trips `bind` and `map` only.
+   */
+  partition?: { bind?: string; map?: Readonly<Record<string, number>> };
   transition?: boolean;
   transitionEase?: string;
 }
@@ -73,6 +79,10 @@ export interface ElkLayoutFields {
   defaultNodeWidth?: number;
   defaultNodeHeight?: number;
   includeGroups?: boolean;
+  /** Dotted path the column is read from (`data.lane`). */
+  partitionBy?: string;
+  /** The values in column order, comma-separated (`source, step, sink`). */
+  partitionOrder?: string;
   transition?: boolean;
   transitionEase?: string;
 }

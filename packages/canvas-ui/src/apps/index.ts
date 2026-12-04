@@ -47,6 +47,17 @@ export {
   SCHEMA_WILDCARD,
 } from './modeller';
 export { DesignerApp, DESIGNER_APP, DESIGNER_FLOATING } from './designer';
+export {
+  LaneMapApp,
+  LANE_CARD,
+  LANE_CARD_STRUCTURE,
+  LANE_MAP_EDGE_STYLE,
+  LANE_MAP_LAYER,
+  LANE_MAP_LAYOUT,
+  LANE_MAP_NODE_TYPES,
+  laneMapConfig,
+} from './lanemap';
+export type { LaneMapAppProps, LaneMapEdge, LaneMapLegendKey, LaneMapNode } from './lanemap';
 export type { DesignerAppProps } from './designer';
 export {
   VisualiserApp,

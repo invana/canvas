@@ -1653,6 +1653,20 @@ export interface GraphLayerOptions {
   nodeTypes?: NodeTypeRegistry;
 
   /**
+   * Per-edge-**type** styles — `{ read: { strokeColor: 0x2563eb, strokeWidth: 1.25 } }`.
+   * An edge whose `type` is a key here takes that style on top of the layer
+   * template ({@link edge}) and under its own `style` and active states:
+   * template → edge type → layout geometry → per-edge `style` → states. `shape`
+   * merges field by field; decorations and badges concatenate, as everywhere else.
+   *
+   * Plain data, so a saved visualisation carries it, and `GraphLegendLayer`'s
+   * edge rows draw each type's swatch from it with no second palette. Merged by
+   * `setOptions` — `canvas.update({ layers: { graph: { edgeTypes } } })` adds or
+   * replaces a type live.
+   */
+  edgeTypes?: Readonly<Record<string, Partial<EdgeStyle>>>;
+
+  /**
    * Icons by **name** — `{ waves: '<svg …>…</svg>' }`, name → SVG markup. A
    * node's `icon: { kind: 'named', name: 'waves' }` (set in a styling template,
    * the layer template, per node or in a state overlay) is looked up here and

@@ -254,6 +254,11 @@ import {
   optionsToForm as trailsLayerToForm,
   formToOptions as trailsLayerToOptions,
 } from '../../editors/layers/trails-layer/mapping';
+import { lanesLayerFields } from '../../editors/layers/lanes-layer/fields';
+import {
+  optionsToForm as lanesLayerToForm,
+  formToOptions as lanesLayerToOptions,
+} from '../../editors/layers/lanes-layer/mapping';
 import { labelCollisionFields } from '../../editors/behaviours/label-collision/fields';
 import {
   optionsToForm as labelCollisionToForm,
@@ -371,6 +376,7 @@ export const DEFAULT_CANVAS_SETTINGS_SCHEMAS: Record<string, SettingsSchemaEntry
   'tracking': { section: 'behaviours', typeLabel: 'Tracking', fields: trackingFields, toForm: trackingToForm, toOptions: trackingToOptions },
   'geo-features-layer': { section: 'layers', typeLabel: 'Geo Features Layer', fields: geoFeaturesLayerFields, toForm: geoFeaturesLayerToForm, toOptions: geoFeaturesLayerToOptions },
   'trails-layer': { section: 'layers', typeLabel: 'Trails Layer', fields: trailsLayerFields, toForm: trailsLayerToForm, toOptions: trailsLayerToOptions },
+  'lanes-layer': { section: 'layers', typeLabel: 'Lanes Layer', fields: lanesLayerFields, toForm: lanesLayerToForm, toOptions: lanesLayerToOptions },
   'label-collision': { section: 'behaviours', typeLabel: 'Label Collision', fields: labelCollisionFields, toForm: labelCollisionToForm, toOptions: labelCollisionToOptions },
   'entrance': { section: 'behaviours', typeLabel: 'Entrance', fields: entranceFields, toForm: entranceToForm, toOptions: entranceToOptions },
 

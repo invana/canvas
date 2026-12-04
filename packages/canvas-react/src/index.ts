@@ -59,6 +59,8 @@ export type { DevInfoLayerProps } from './layers/DevInfoLayer';
 
 export { MiniMapLayer } from './layers/MiniMapLayer';
 export type { MiniMapLayerProps } from './layers/MiniMapLayer';
+export { LanesLayer } from './layers/LanesLayer';
+export type { LanesLayerProps } from './layers/LanesLayer';
 export { UnsavedGhostLayer } from './layers/UnsavedGhostLayer';
 export type { UnsavedGhostLayerProps } from './layers/UnsavedGhostLayer';
 

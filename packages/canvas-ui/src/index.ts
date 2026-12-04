@@ -775,6 +775,19 @@ export type {
   TrailsLayerOptions,
 } from './editors/layers/trails-layer';
 
+// LanesLayer
+export { LanesLayerEditorPanel, lanesLayerFields } from './editors/layers/lanes-layer';
+export {
+  optionsToForm as lanesLayerOptionsToForm,
+  formToOptions as lanesLayerFormToOptions,
+} from './editors/layers/lanes-layer';
+export type {
+  LanesLayerEditorPanelProps,
+  LanesLayerFields,
+  LanesLayerFormState,
+  LanesLayerOptions,
+} from './editors/layers/lanes-layer';
+
 // LabelCollisionBehaviour
 export { LabelCollisionEditorPanel, labelCollisionFields } from './editors/behaviours/label-collision';
 export {
@@ -1079,6 +1092,17 @@ export type {
 // The node-template designer: the types on the left, the Template panel on the right.
 export { DesignerApp, DESIGNER_APP, DESIGNER_FLOATING } from './apps';
 export type { DesignerAppProps } from './apps';
+export {
+  LaneMapApp,
+  LANE_CARD,
+  LANE_CARD_STRUCTURE,
+  LANE_MAP_EDGE_STYLE,
+  LANE_MAP_LAYER,
+  LANE_MAP_LAYOUT,
+  LANE_MAP_NODE_TYPES,
+  laneMapConfig,
+} from './apps';
+export type { LaneMapAppProps, LaneMapEdge, LaneMapLegendKey, LaneMapNode } from './apps';
 // The schema (ER) board: frames of types, ELK, Detail levels as config patches,
 // connect with the host's veto. `detailConfig` / `useDetailTemplates` are the
 // Detail mechanism any board reuses.

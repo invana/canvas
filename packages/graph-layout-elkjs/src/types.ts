@@ -17,7 +17,7 @@
  * });
  */
 
-import type { OneShotLayoutOptions } from '@invana/graph';
+import type { OneShotLayoutOptions, ValueLookup } from '@invana/graph';
 import type { GraphEdge, GraphNode } from '@invana/graph';
 
 /**
@@ -155,6 +155,23 @@ export interface ElkLayoutOptions extends OneShotLayoutOptions {
    * nothing is selected.
    */
   root?: 'auto' | 'selection';
+  /**
+   * Pins every node to a numbered **column** — ELK's partitioning
+   * (`elk.partitioning.activate`, per node `elk.partitioning.partition`). The
+   * lookup reads the column off the record, as data, so a saved config carries
+   * it: `{ bind: 'data.lane', map: { source: 0, step: 1, sink: 2 } }`.
+   *
+   * Columns run along {@link direction} in ascending order; an edge from a
+   * higher column to a lower one is drawn backwards rather than moving a node.
+   * A node the lookup matches nothing for gets {@link ValueLookup.fallback},
+   * else column `0`. A column `map` names that no node fills keeps its place
+   * (one {@link defaultNodeSize} wide) when a filled column lies beyond it, so
+   * the columns after it do not close up. Setting it drops the `layered` root pin
+   * ({@link rootNodeId}): the columns already say where each node starts.
+   *
+   * Honoured by `layered` only; other algorithms ignore it.
+   */
+  partition?: ValueLookup<number>;
   /** `elk.radial.radius` — the gap between a `radial` layout's rings. ELK's default is small (about 60). */
   ringSpacing?: number;
   /** `elk.padding` — graph-level padding. */

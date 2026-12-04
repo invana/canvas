@@ -21,6 +21,13 @@ export function optionsToForm(o: ElkLayoutOptions = {}): ElkLayoutFields {
     // Defaults to on in the layout, so an untouched config must show checked —
     // `undefined` would render the toggle off and misreport what ELK will do.
     includeGroups: o.includeGroups ?? true,
+    partitionBy: o.partition?.bind,
+    partitionOrder: o.partition?.map
+      ? Object.entries(o.partition.map)
+          .sort(([, a], [, b]) => a - b)
+          .map(([value]) => value)
+          .join(', ')
+      : undefined,
     transition: o.transition,
     transitionEase: o.transitionEase,
   };
@@ -43,6 +50,13 @@ export function formToOptions(f: ElkLayoutFields): ElkLayoutOptions {
   if (f.edgeRouting !== undefined) out.edgeRouting = f.edgeRouting;
   if (f.padding !== undefined) out.padding = f.padding;
   if (f.includeGroups !== undefined) out.includeGroups = f.includeGroups;
+  if (f.partitionBy) {
+    const order = (f.partitionOrder ?? '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter(Boolean);
+    out.partition = { bind: f.partitionBy, map: Object.fromEntries(order.map((v, i) => [v, i])) };
+  }
   if (f.transition !== undefined) out.transition = f.transition;
   if (f.transitionEase) out.transitionEase = f.transitionEase;
   if (f.defaultNodeWidth !== undefined || f.defaultNodeHeight !== undefined) {
