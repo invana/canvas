@@ -1,6 +1,6 @@
 {
   "name": "@invana/canvas-react",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "description": "React bindings for @invana/canvas — declarative <Canvas> with JSX children mapped to layers, behaviours, and layouts.",
   "homepage": "https://github.com/invana/canvas#readme",
   "type": "module",
