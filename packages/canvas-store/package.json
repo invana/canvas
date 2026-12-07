@@ -43,9 +43,6 @@
     "typescript": "5.9.2",
     "vitest": "^3.2.6"
   },
-  "peerDependencies": {
-    "typescript": ">=5.0.0"
-  },
   "keywords": [
     "state",
     "reactive",
