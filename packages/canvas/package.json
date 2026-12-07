@@ -36,10 +36,10 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "tsup": "^8.3.5",
     "typescript": "5.9.2",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

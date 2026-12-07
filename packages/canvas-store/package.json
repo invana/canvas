@@ -41,7 +41,7 @@
     "@types/rbush": "^4.0.0",
     "tsup": "^8.3.5",
     "typescript": "5.9.2",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
