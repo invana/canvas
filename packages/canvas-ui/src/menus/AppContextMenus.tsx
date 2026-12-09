@@ -14,7 +14,8 @@
  *   (rows whose content is live, or fetched) — none when nothing provides it.
  *   A change of `version` builds an open menu again, so a slot's rows can fill
  *   in after the menu opened.
- * - `{type}` and `{id}` in a label are the target's.
+ * - `{type}`, `{id}` and `{label}` in a label are the target's; `{label}` is a
+ *   node's label as the canvas draws it, its id elsewhere.
  * - `modes`, `hidden`, `when`, `hiddenWhen`, `disabled` and `disabledWhen` apply
  *   as in a toolbar; `destructive` draws a row in the destructive colour.
  *
@@ -25,7 +26,7 @@
 
 import { useCallback, useMemo } from 'react';
 import type { Canvas, ToolbarItemEntry, ToolbarItemSpec } from '@invana/canvas';
-import type { ClickSelectBehaviour, CommandTarget, ContextMenuEvent, GraphLayer } from '@invana/graph';
+import { readableLabel, type ClickSelectBehaviour, type CommandTarget, type ContextMenuEvent, type GraphLayer } from '@invana/graph';
 import { inAppMode, useAppMode, useCanvas } from '@invana/canvas-react';
 import type { MenuItem } from '@invana/ui';
 
@@ -77,9 +78,10 @@ const DISABLED_CLASS = 'pointer-events-none opacity-50';
 const truthy = (v: unknown): boolean => v !== null && v !== undefined && v !== false && v !== '' && v !== 0;
 
 /** `{type}` and `{id}` in a label, filled from the target; `typeName` names the type. */
-function fill(label: string, target: CommandTarget, typeName?: (type: string) => string): string {
+function fill(label: string, target: CommandTarget, typeName?: (type: string) => string, named?: string): string {
   const type = target.type ? (typeName?.(target.type) ?? target.type) : '';
-  return label.replace(/\{type\}/g, type).replace(/\{id\}/g, target.id ?? '');
+  const id = target.id ?? '';
+  return label.replace(/\{type\}/g, type).replace(/\{id\}/g, id).replace(/\{label\}/g, named ?? id);
 }
 
 /** Items → kit `MenuItem`s for the current mode and target, dividers tidied. `slots` provide `slot` rows. */
@@ -90,6 +92,8 @@ export function appMenuRows(
   target: CommandTarget,
   slots?: { rows: Readonly<Record<string, AppMenuSlot>>; opening: boolean },
   typeName?: (type: string) => string,
+  /** What `{label}` reads; the target's id when absent. */
+  named?: string,
 ): MenuItem[] {
   const on = (name: string | undefined): boolean => !!name && canvas.commands.has(name) && truthy(canvas.commands.value(name));
   const out: MenuItem[] = [];
@@ -112,7 +116,7 @@ export function appMenuRows(
           args,
           // The row's key, so two rows on one command (Expand · Expand out) keep apart.
           ...(item.key ? { id: item.key } : {}),
-          ...(item.label ? { label: fill(item.label, target, typeName) } : {}),
+          ...(item.label ? { label: fill(item.label, target, typeName, named) } : {}),
           ...(shortcut ? { shortcut } : {}),
         },
       ]);
@@ -129,7 +133,7 @@ export function appMenuRows(
     if (item.type === 'panel') {
       out.push({
         id: item.key ?? `panel-${item.panel}`,
-        label: fill(item.label, target, typeName),
+        label: fill(item.label, target, typeName, named),
         ...(shortcut ? { shortcut } : {}),
         ...(disabled ? { className: DISABLED_CLASS } : { onClick: () => openAppPanel(canvas, item.panel) }),
       });
@@ -143,7 +147,7 @@ export function appMenuRows(
     if (item.type === 'link') {
       out.push({
         id: item.key ?? item.href,
-        label: fill(item.label, target, typeName),
+        label: fill(item.label, target, typeName, named),
         ...(disabled ? { className: DISABLED_CLASS } : { href: item.href }),
       });
     }
@@ -214,7 +218,8 @@ export function AppContextMenus({ menus, slots, version, typeName, layerId = 'gr
       const type = n?.type ?? '';
       const swatch = n && layer ? nodeSwatchColor(layer.resolveNodeStyle(n)) : undefined;
       const header: MenuHeader = { title: id, sub: type && (typeName?.(type) ?? type), ...(swatch ? { swatch } : {}) };
-      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }, slotsFor(base), typeName), header };
+      const named = n ? readableLabel(n) : undefined;
+      return { items: appMenuRows(canvas, lists.node, mode, { kind: 'node', id, type, ...at(base) }, slotsFor(base), typeName, named), header };
     },
     [canvas, layerId, selectBehaviourId, lists, mode, slotsFor, typeName],
   );
