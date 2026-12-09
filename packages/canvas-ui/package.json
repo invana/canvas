@@ -1,6 +1,6 @@
 {
   "name": "@invana/canvas-ui",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "description": "The React UI kit for @invana/canvas — the GraphCanvasApp shell, ready-made Explorer, Modeller and Visualiser apps, toolbars, menus, panels and schema-driven style editors, built on @invana/canvas-react.",
   "homepage": "https://github.com/invana/canvas#readme",
   "type": "module",
