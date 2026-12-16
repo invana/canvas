@@ -21,7 +21,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "d3-force": "^3.0.0"
+    "d3-force": "^3.0.1"
   },
   "peerDependencies": {
     "@invana/canvas-core": "workspace:*",

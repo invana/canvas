@@ -20,6 +20,8 @@ overrides:
   "@docsearch/react>@types/react": "^19.2.17"
   # Single-major in the tree — plain range, no consumer crosses a major.
   ws: ">=8.21.1"
+  # zod memory-exhaustion fix (GHSA-mrhx-c7xc-m3w5); arrives via @invana/ui in Storybook.
+  zod: ">=4.6.6 <5"
   "@xmldom/xmldom": ">=0.8.15 <0.9.0"
   flatted: ">=3.4.2"
   linkify-it: ">=5.0.1 <6"
