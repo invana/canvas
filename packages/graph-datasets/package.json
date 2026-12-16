@@ -48,7 +48,7 @@
     "@repo/typescript-config": "workspace:*",
     "tsup": "^8.3.5",
     "typescript": "5.9.2",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   },
   "keywords": [
     "canvas",
