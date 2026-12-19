@@ -6,8 +6,8 @@
 
 import type { ReactNode } from 'react';
 
-/** The four shapes a preset card can draw as its picture. */
-export type LayoutPresetPicture = 'network' | 'tree' | 'flow' | 'radial';
+/** The shapes a preset card can draw as its picture — `packed` is groups in a block, no flow. */
+export type LayoutPresetPicture = 'network' | 'tree' | 'flow' | 'radial' | 'packed';
 
 /** One card in the picker. */
 export interface LayoutPresetCard {

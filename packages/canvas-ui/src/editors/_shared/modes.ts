@@ -14,6 +14,9 @@ export const MODELLER_MODES: readonly { value: string; label: string }[] = [
 /**
  * A multi-select checkbox group for `BehaviourOptions.modes` — the interaction
  * modes a behaviour is live in. No box ticked means every mode.
+ *
+ * It spans one column: the behaviour editors lay out in one column, where a
+ * `colSpan: 2` adds an implicit second column and squeezes every other field.
  */
 export function modesField(): FieldConfig {
   return {
@@ -23,7 +26,6 @@ export function modesField(): FieldConfig {
     description: 'Only run while the modeller tool is one of these. None ticked = always.',
     options: [...MODELLER_MODES],
     orientation: 'horizontal',
-    colSpan: 2,
   };
 }
 

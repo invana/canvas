@@ -305,8 +305,14 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
     }
 
     // 4. Build the ELK graph + merge convenience options with the free-form
-    //    passthrough (passthrough wins).
-    const graph: ElkNode = { id: 'root', layoutOptions: buildLayoutOptions(this.opts, nests), children, edges };
+    //    passthrough (passthrough wins). With `packGroups`, the frames are
+    //    packed in a block and each frame lays its own members out — so the
+    //    edges move into the frame that holds both ends (see `packEdges`).
+    const containers = children.filter((c) => (c.children?.length ?? 0) > 0).length;
+    const pack = this.opts.packGroups === true && algorithm === 'layered' && !partition && containers >= 2;
+    const graph: ElkNode = pack
+      ? { id: 'root', layoutOptions: packLayoutOptions(this.opts), children, edges: packEdges(children, edges) }
+      : { id: 'root', layoutOptions: buildLayoutOptions(this.opts, nests), children, edges };
     // ELK lays each connected component out on its own, numbering its columns
     // from its own first partition; one problem keeps every column shared.
     if (partition) {
@@ -338,9 +344,15 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
     // Node rects come along so the feedback router can place its lane clear of
     // every box rather than guessing an offset.
     const rects = new Map<string, ElkNodeRect>();
+    // A packed run's edges sit in the frame that holds both ends, their
+    // sections relative to that frame; gathered here in absolute coordinates.
+    const nestedEdges: ElkExtendedEdge[] = [];
     const walk = (node: ElkNode, parentX: number, parentY: number): void => {
       const absX = parentX + (node.x ?? 0);
       const absY = parentY + (node.y ?? 0);
+      if (pack && node.id !== 'root') {
+        for (const e of (node.edges ?? []) as ElkExtendedEdge[]) nestedEdges.push(offsetEdge(e, absX, absY));
+      }
       if (node.id !== 'root' && !node.id.startsWith(PARTITION_STAND_IN)) {
         const w = node.width ?? 0;
         const h = node.height ?? 0;
@@ -365,7 +377,7 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
         : null;
     const centre = algorithm === 'radial' && rootId !== undefined ? rects.get(rootId) : undefined;
     const meta: ElkRouteMeta = {
-      edges: routePathType ? ((result.edges ?? []) as ElkExtendedEdge[]) : [],
+      edges: routePathType ? [...((result.edges ?? []) as ElkExtendedEdge[]), ...nestedEdges] : [],
       routePathType,
       rects,
       feedbackIds,
@@ -753,6 +765,69 @@ function buildLayoutOptions(opts: ElkLayoutOptions, nests = false): LayoutOption
   if (opts.padding !== undefined) out['elk.padding'] = formatPadding(opts.padding);
   if (opts.layoutOptions) Object.assign(out, opts.layoutOptions);
   return out;
+}
+
+/**
+ * The root's options when {@link ElkLayoutOptions.packGroups} packs the
+ * frames: `rectpacking` at the requested aspect ratio, the frame gap and the
+ * graph padding. No `hierarchyHandling` — each frame is its own problem, laid
+ * out by the options every container re-declares ({@link nestedLayoutOptions}).
+ */
+function packLayoutOptions(opts: ElkLayoutOptions): LayoutOptions {
+  const out: LayoutOptions = {
+    'elk.algorithm': 'rectpacking',
+    'elk.aspectRatio': String(opts.packAspectRatio ?? 1.6),
+    'elk.spacing.nodeNode': String(opts.packSpacing ?? opts.nodeSpacing ?? 40),
+  };
+  if (opts.padding !== undefined) out['elk.padding'] = formatPadding(opts.padding);
+  return out;
+}
+
+/**
+ * A packed run's edges, each moved into the container that holds both of its
+ * ends — the only place a container solved on its own (`SEPARATE_CHILDREN`)
+ * reads edges. Returns the edges left at the root (between two top-level
+ * nodes, or across frames), which `rectpacking` places nothing by.
+ */
+function packEdges(children: ElkNode[], edges: ElkExtendedEdge[]): ElkExtendedEdge[] {
+  const parent = new Map<string, ElkNode | null>();
+  const index = (nodes: ElkNode[], owner: ElkNode | null): void => {
+    for (const n of nodes) {
+      parent.set(n.id, owner);
+      if (n.children?.length) index(n.children, n);
+    }
+  };
+  index(children, null);
+  const chain = (id: string): ElkNode[] => {
+    const out: ElkNode[] = [];
+    for (let p = parent.get(id) ?? null; p; p = parent.get(p.id) ?? null) out.push(p);
+    return out;
+  };
+  const root: ElkExtendedEdge[] = [];
+  for (const e of edges) {
+    const fromChain = chain(e.sources[0]!);
+    const to = new Set(chain(e.targets[0]!));
+    const holder = fromChain.find((c) => to.has(c));
+    if (holder) (holder.edges ??= []).push(e);
+    else root.push(e);
+  }
+  return root;
+}
+
+/** `e` with its sections moved by `(dx, dy)` — a nested edge's container-relative points made absolute. */
+function offsetEdge(e: ElkExtendedEdge, dx: number, dy: number): ElkExtendedEdge {
+  const shift = (p: { x: number; y: number }) => ({ ...p, x: p.x + dx, y: p.y + dy });
+  return e.sections
+    ? {
+        ...e,
+        sections: e.sections.map((sec) => ({
+          ...sec,
+          startPoint: shift(sec.startPoint),
+          endPoint: shift(sec.endPoint),
+          ...(sec.bendPoints ? { bendPoints: sec.bendPoints.map(shift) } : {}),
+        })),
+      }
+    : e;
 }
 
 /**

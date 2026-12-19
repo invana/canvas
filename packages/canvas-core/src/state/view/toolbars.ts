@@ -158,6 +158,11 @@ export interface ToolbarChoiceOption {
   label: string;
   /** Icon name, resolved by the UI kit's icon registry. */
   icon?: string;
+  /**
+   * One line under the label in the open dropdown or submenu — what picking it
+   * does (`Cards` · "A card per type (the default)"). The trigger never shows it.
+   */
+  description?: string;
 }
 
 /**
@@ -240,6 +245,12 @@ export interface ToolbarDividerItemSpec extends ToolbarItemBase {
 export interface ToolbarTextItemSpec extends ToolbarItemBase {
   type: 'text';
   text: string;
+  /**
+   * Draw it as a secondary fact — regular weight in the muted colour — beside
+   * a bold title (`AirRoutes · Board` then `v1 → v2 draft`). Default `false`:
+   * the foreground colour, semibold.
+   */
+  muted?: boolean;
 }
 
 /**

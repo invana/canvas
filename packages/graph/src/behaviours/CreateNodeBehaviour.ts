@@ -16,6 +16,22 @@
  * `view.interaction.viewMode` is `'add'` (the `tool.active` command / `useTool`),
  * with no host-side gating. The Add tool's node kind is
  * `viewModeArgs.nodeKind` — read it in `createNode`.
+ *
+ * **Placing inside a group.** By default a click on any shape — an expanded
+ * group frame included — is an element hit and creates nothing. With
+ * `throughGroups: true` a click on an *expanded* group frame passes through it
+ * (a collapsed group still reads as a node and blocks); the node is placed at
+ * the point and `createNode(world, { parentId })` names the innermost expanded
+ * group whose drawn bounds hold the point (`null` outside every frame). The
+ * built-in factory sets that `parentId` on the record it makes.
+ *
+ * **Placing on a named node type.** Some frames are drawn as ordinary nodes,
+ * not groups — the Modeller draws a model with no types as one sized node
+ * (`schema.frame.empty`), since a group with no members has nothing to size
+ * it. List such node types in `throughTypes`: a click on a node of a listed
+ * type passes through it like an expanded frame, and that node is a
+ * placement target — `placement.parentId` names it. With both options set,
+ * the smallest target whose drawn bounds hold the point wins.
  */
 
 import { Behaviour, type BehaviourOptions, type CanvasContext } from '@invana/canvas';
@@ -26,16 +42,52 @@ import type {
   GraphNode,
 } from '../store/types';
 
+/**
+ * Where a click is placing a node — the second argument of
+ * {@link CreateNodeBehaviourOptions.createNode}.
+ */
+export interface CreateNodePlacement {
+  /**
+   * The placement target under the click — the innermost expanded group frame
+   * (with `throughGroups`) or node of a `throughTypes` type whose drawn bounds
+   * hold it — or `null` outside every target. Only ever non-null with one of
+   * those options: without them a click on a frame creates nothing.
+   */
+  parentId: string | null;
+}
+
 /** Constructor options for `CreateNodeBehaviour`. */
 export interface CreateNodeBehaviourOptions extends BehaviourOptions {
   /** Required — the `GraphLayer` id this behaviour adds nodes to. */
   targetLayerId: string;
 
   /**
-   * Build the node to insert from the click's world position. Return `null`
-   * to veto creation. Default: `{ id: <generated>, position }`.
+   * Build the node to insert from the click's world position and the group
+   * frame under it ({@link CreateNodePlacement}). Return `null` to veto
+   * creation. Default: `{ id: <generated>, position, parentId? }`.
    */
-  createNode?: (world: { x: number; y: number }) => GraphNode | null;
+  createNode?: (world: { x: number; y: number }, placement: CreateNodePlacement) => GraphNode | null;
+
+  /**
+   * Let a click on an **expanded group frame** place a node inside it instead
+   * of counting as an element hit. The frame under the point reaches
+   * `createNode` as `placement.parentId`. Collapsed groups, ordinary nodes and
+   * edges still block. Default `false` — a click on any shape creates nothing.
+   * Read at click time, so `setOptions({ throughGroups })` applies live.
+   */
+  throughGroups?: boolean;
+
+  /**
+   * Node types (`GraphNode.type`) that stand for a frame: a click on a node of
+   * a listed type places a node there instead of counting as an element hit,
+   * and that node reaches `createNode` as `placement.parentId`. For a frame
+   * drawn as an ordinary node rather than a group (an empty model's frame).
+   * Nodes of other types still block. Default `[]` — no type passes. Works
+   * with or without `throughGroups`; with both, the smallest target under the
+   * point wins. Read at click time, so `setOptions({ throughTypes })` applies
+   * live.
+   */
+  throughTypes?: readonly string[];
 
   /** Fired after a node is added to the store. */
   onNodeCreate?: (node: GraphNode) => void;
@@ -51,15 +103,16 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
 
   // Both live-read from `_options` (consumed at click-time) so `setOptions`
   // applies. `makeNode` falls back to the built-in id/position factory.
-  private get makeNode(): (world: { x: number; y: number }) => GraphNode | null {
+  private get makeNode(): (world: { x: number; y: number }, placement: CreateNodePlacement) => GraphNode | null {
     return (
       this._options.createNode ??
-      ((world) => ({
+      ((world, { parentId }) => ({
         id: `n-${Date.now().toString(36)}-${(createNodeSeq++).toString(36)}`,
         // The built-in factory knows nothing about the domain, so the record it
         // makes has no meaningful kind. Supply `createNode` to give one.
         type: UNKNOWN_TYPE,
         position: { x: world.x, y: world.y },
+        ...(parentId !== null ? { parentId } : {}),
       }))
     );
   }
@@ -69,6 +122,8 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
 
   /** Subscription disposers. */
   private subs: Array<() => void> = [];
+  /** The placement target the in-flight click passed through, if any. */
+  private passedThrough: string | null = null;
   /** True when the in-flight click already landed on a node/edge. */
   private clickConsumedByElement = false;
   /** Pointerdown screen-position — used to distinguish a click from a drag/pan. */
@@ -94,6 +149,16 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
       throw new Error(`CreateNodeBehaviour "${this.id}": target layer is not mounted.`);
     }
 
+    // With `throughGroups`, an expanded frame is not an element hit: the click
+    // falls through to the background handler, which finds the frame by bounds.
+    // With `throughTypes`, a node of a listed type passes the same way.
+    const consumeShape = ({ id }: { id: string }): void => {
+      if (this.isTarget(id)) {
+        this.passedThrough = id;
+        return;
+      }
+      this.clickConsumedByElement = true;
+    };
     const consume = (): void => {
       this.clickConsumedByElement = true;
     };
@@ -104,6 +169,8 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
     const onClick = (e: MouseEvent): void => {
       const down = this.pointerDownScreen;
       this.pointerDownScreen = null;
+      const passed = this.passedThrough;
+      this.passedThrough = null;
       if (this.clickConsumedByElement) {
         this.clickConsumedByElement = false;
         return;
@@ -113,7 +180,9 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
 
       const { screenX, screenY } = this.clientToScreen(e.clientX, e.clientY);
       const world = this.ctxRef.camera.toWorld(screenX, screenY);
-      const node = this.makeNode({ x: world.x, y: world.y });
+      // The target the click passed through stands in when it has no drawn bounds.
+      const parentId = this.targetAt(world) ?? passed;
+      const node = this.makeNode({ x: world.x, y: world.y }, { parentId });
       if (!node) return;
       this.layer.store.addNode(node);
       // Hand back the *stored* record: the store normalises `type`, and a
@@ -122,7 +191,7 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
       this.onNodeCreate?.(this.layer.store.getNode(node.id) ?? { ...node, type: node.type || UNKNOWN_TYPE });
     };
 
-    renderer.events.on('shape:click', consume);
+    renderer.events.on('shape:click', consumeShape);
     renderer.events.on('connector:click', consume);
     const el = ctx.canvasElement;
     if (el) {
@@ -131,7 +200,7 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
     }
 
     this.subs.push(
-      () => renderer.events.off('shape:click', consume),
+      () => renderer.events.off('shape:click', consumeShape),
       () => renderer.events.off('connector:click', consume),
       () => {
         if (el) {
@@ -148,6 +217,41 @@ export class CreateNodeBehaviour extends Behaviour<CreateNodeBehaviourOptions> {
     this.layer = null;
     this.ctxRef = null;
     this.canvasEl = null;
+  }
+
+  /**
+   * True when node `id` is a placement target under the current options: an
+   * expanded group frame (`throughGroups`) or a node of a `throughTypes` type.
+   */
+  private isTarget(id: string): boolean {
+    const layer = this.layer;
+    if (!layer) return false;
+    if (this._options.throughGroups && layer.getGroupRole(id) === 'expanded') return true;
+    const types = this._options.throughTypes;
+    if (!types?.length) return false;
+    const type = layer.store.getNode(id)?.type;
+    return type !== undefined && types.includes(type);
+  }
+
+  /**
+   * The innermost visible placement target ({@link isTarget}) whose drawn
+   * bounds hold `world` — the smallest such, since a nested frame sits inside
+   * its parent — or `null` when the point is outside every target.
+   */
+  private targetAt(world: { x: number; y: number }): string | null {
+    const layer = this.layer;
+    const renderer = layer?.getRenderer();
+    if (!layer || !renderer) return null;
+    if (!this._options.throughGroups && !this._options.throughTypes?.length) return null;
+    let best: { id: string; area: number } | null = null;
+    for (const node of layer.store.nodes()) {
+      if (!layer.store.isNodeVisible(node.id) || !this.isTarget(node.id)) continue;
+      const b = renderer.getShapeWorldBounds(node.id);
+      if (!b || world.x < b.x || world.y < b.y || world.x > b.x + b.width || world.y > b.y + b.height) continue;
+      const area = b.width * b.height;
+      if (!best || area < best.area) best = { id: node.id, area };
+    }
+    return best?.id ?? null;
   }
 
   private clientToScreen(clientX: number, clientY: number): { screenX: number; screenY: number } {

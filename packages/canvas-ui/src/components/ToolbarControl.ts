@@ -89,6 +89,8 @@ export interface ToolbarSelectControl extends ToolbarControlBase {
   options: Record<string, string>;
   /** Optional option key → icon, surfaced on the trigger + beside each option. */
   icons?: Record<string, ToolbarIcon>;
+  /** Optional option key → one muted line under the option in the open dropdown. Never on the trigger. */
+  descriptions?: Record<string, string>;
   /** Optional className applied to the trigger icon. */
   iconClass?: string;
   onChange: (value: string) => void;

@@ -70,7 +70,6 @@ import {
   UnsavedGhostLayer,
   useAppMode,
   useCanvasEvent,
-  useCommandStates,
   useGraphCanvas,
   useUnsavedGuard,
   useViewContext,
@@ -117,13 +116,11 @@ import type { ExpandSource } from '../../expand/types';
 import { ExpandStatus, useExpand } from '../../expand/useExpand';
 import { HiddenStatus } from '../../menus/HiddenStatus';
 import { type DefaultExplorerPanelsOptions, defaultExplorerPanels } from './defaultExplorerPanels';
-import { HAND_TOOL } from '../../toolbar/PointerTools';
+import { HandCursor, NOT_HAND, SPACE_HAND } from '../tools';
 import {
   ANNOTATE_TOOL_KEYS,
   EXPLORER_CENTRALITY,
-  EXPLORER_DOCK,
   EXPLORER_DOCK_ITEMS,
-  EXPLORER_EDGE,
   EXPLORER_IDS,
   EXPLORER_LAYOUT_PRESETS,
   EXPLORER_APP,
@@ -135,6 +132,7 @@ import {
   VIEW_MODES,
   WORK_MODES,
 } from './presets';
+import { APP_DOCK, APP_EDGE } from '../dock';
 
 /** What the board does on its own; every one on by default. */
 export interface ExplorerPolicies {
@@ -490,15 +488,15 @@ export function ExplorerApp({
         id={EXPLORER_IDS.minimap}
         backgroundLayerId={EXPLORER_IDS.background}
         position="bottom-left"
-        width={EXPLORER_DOCK.width}
-        height={EXPLORER_DOCK.minimapHeight}
-        margin={{ x: EXPLORER_EDGE, y: EXPLORER_EDGE + (framed ? 0 : EXPLORER_DOCK.barHeight) }}
+        width={APP_DOCK.width}
+        height={APP_DOCK.minimapHeight}
+        margin={{ x: APP_EDGE, y: APP_EDGE + (framed ? 0 : APP_DOCK.barHeight) }}
       />
 
       <Toolbar
         id="row"
         region={framed ? 'header-left' : 'top-left'}
-        offset={EXPLORER_EDGE}
+        offset={APP_EDGE}
         surface="hairline"
         modes={[...WORK_MODES]}
         items={[...EXPLORER_ROW_ITEMS]}
@@ -506,7 +504,7 @@ export function ExplorerApp({
       <Toolbar
         id="row-view"
         region={framed ? 'header-left' : 'top-left'}
-        offset={EXPLORER_EDGE}
+        offset={APP_EDGE}
         surface="hairline"
         modes={[...VIEW_MODES]}
         fade="idle"
@@ -515,8 +513,8 @@ export function ExplorerApp({
       <Toolbar
         id="dock"
         region={framed ? 'footer-center' : 'bottom-left'}
-        offset={EXPLORER_EDGE}
-        {...(framed ? {} : { width: EXPLORER_DOCK.width })}
+        offset={APP_EDGE}
+        {...(framed ? {} : { width: APP_DOCK.width })}
         surface="hairline"
         modes={[...WORK_MODES]}
         items={[...EXPLORER_DOCK_ITEMS]}
@@ -524,7 +522,7 @@ export function ExplorerApp({
       <Toolbar
         id="presenter"
         region="bottom"
-        offset={EXPLORER_EDGE}
+        offset={APP_EDGE}
         surface={false}
         modes={['present']}
         items={[{ type: 'widget', widget: 'presenter', density: 'full' }]}
@@ -534,7 +532,7 @@ export function ExplorerApp({
         <Toolbar
           id="legend-chip"
           region="bottom-right"
-          offset={EXPLORER_EDGE}
+          offset={APP_EDGE}
           surface="hairline"
           modes={[...WORK_MODES]}
           items={[{ type: 'panel', key: 'legend-chip', panel: 'legend', icon: 'legend', label: 'Legend', text: 'Legend', density: 'quiet' }]}
@@ -700,29 +698,8 @@ function ExplorerHoverCard(): ReactNode {
   );
 }
 
-/** Live in every tool but Hand: in Hand a drag only pans. */
-const NOT_HAND = [`!${HAND_TOOL}`];
-const NO_KEYS = {};
-/** Holding Space borrows Hand from whatever tool is in hand. */
-const SPACE_HAND = { key: ' ', tool: HAND_TOOL };
 
-/** The open hand over the board while Hand is in hand; the pan shows the closed one. */
-function HandCursor() {
-  const canvas = useGraphCanvas();
-  const { states } = useCommandStates(TOOL_REFS, canvas);
-  const panning = states[0]?.value === HAND_TOOL;
-  useEffect(() => {
-    const el = canvas.renderer?.canvasElement;
-    if (!el || !panning) return;
-    const before = el.style.cursor;
-    el.style.cursor = 'grab';
-    return () => {
-      el.style.cursor = before;
-    };
-  }, [canvas, panning]);
-  return null;
-}
-const TOOL_REFS = [{ command: 'tool.active' }] as const;
+const NO_KEYS = {};
 
 /** Leaving a mode puts its tools down: back to Select, the minimap only where there are tools, Present on step 1. */
 function tidyForMode(canvas: Canvas, mode: string): void {

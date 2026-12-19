@@ -21,6 +21,9 @@ export function optionsToForm(o: ElkLayoutOptions = {}): ElkLayoutFields {
     // Defaults to on in the layout, so an untouched config must show checked —
     // `undefined` would render the toggle off and misreport what ELK will do.
     includeGroups: o.includeGroups ?? true,
+    packGroups: o.packGroups ?? false,
+    packAspectRatio: o.packAspectRatio,
+    packSpacing: o.packSpacing,
     partitionBy: o.partition?.bind,
     partitionOrder: o.partition?.map
       ? Object.entries(o.partition.map)
@@ -50,6 +53,9 @@ export function formToOptions(f: ElkLayoutFields): ElkLayoutOptions {
   if (f.edgeRouting !== undefined) out.edgeRouting = f.edgeRouting;
   if (f.padding !== undefined) out.padding = f.padding;
   if (f.includeGroups !== undefined) out.includeGroups = f.includeGroups;
+  if (f.packGroups !== undefined) out.packGroups = f.packGroups;
+  if (f.packAspectRatio !== undefined) out.packAspectRatio = f.packAspectRatio;
+  if (f.packSpacing !== undefined) out.packSpacing = f.packSpacing;
   if (f.partitionBy) {
     const order = (f.partitionOrder ?? '')
       .split(',')

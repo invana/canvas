@@ -222,3 +222,51 @@ describe('graph commands', () => {
     canvas.destroy();
   });
 });
+
+describe('graph.collapseAll / graph.expandAll', () => {
+  function withGroups() {
+    const { canvas, layer } = makeCanvas();
+    layer.store.addData({
+      nodes: [
+        { id: 'f1', type: 'frame', style: { group: { autoFit: true } } },
+        { id: 'f2', type: 'frame', style: { group: { autoFit: true } }, states: ['collapsed'] },
+        { id: 'a', type: 'n', parentId: 'f1', position: { x: 0, y: 0 } },
+        { id: 'b', type: 'n', parentId: 'f2', position: { x: 50, y: 0 } },
+        { id: 'loose', type: 'n', position: { x: 100, y: 0 } },
+      ],
+      edges: [],
+    });
+    return { canvas, layer };
+  }
+
+  it('collapses every expanded group in one write and is disabled once none is', () => {
+    const { canvas, layer } = withGroups();
+    const c = canvas.commands;
+    expect(c.isEnabled('graph.collapseAll')).toBe(true);
+    expect(c.isEnabled('graph.expandAll')).toBe(true);
+    c.run('graph.collapseAll');
+    expect(layer.getGroupRole('f1')).toBe('collapsed');
+    expect(layer.getGroupRole('f2')).toBe('collapsed');
+    expect(layer.getGroupRole('loose')).toBe('none');
+    expect(c.isEnabled('graph.collapseAll')).toBe(false);
+    canvas.destroy();
+  });
+
+  it('expands every collapsed group, a document `collapsed` state included', () => {
+    const { canvas, layer } = withGroups();
+    const c = canvas.commands;
+    c.run('graph.expandAll');
+    expect(layer.getGroupRole('f1')).toBe('expanded');
+    expect(layer.getGroupRole('f2')).toBe('expanded');
+    expect(layer.store.getNode('f2')?.states ?? []).not.toContain('collapsed');
+    expect(c.isEnabled('graph.expandAll')).toBe(false);
+    canvas.destroy();
+  });
+
+  it('is disabled on a layer with no groups, and without its layer', () => {
+    const { canvas } = makeCanvas();
+    expect(canvas.commands.isEnabled('graph.collapseAll')).toBe(false);
+    expect(canvas.commands.isEnabled('graph.expandAll', { layerId: 'missing' })).toBe(false);
+    canvas.destroy();
+  });
+});

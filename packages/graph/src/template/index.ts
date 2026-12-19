@@ -5,6 +5,7 @@ export type {
   CardRow,
   CardSlot,
   FreeformStructure,
+  FreeformStrokeMark,
   CardElement,
   CardElementCommon,
   NodeStylingTemplate,

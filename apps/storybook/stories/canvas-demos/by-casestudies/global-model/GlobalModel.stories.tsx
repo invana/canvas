@@ -27,7 +27,7 @@ export const GlobalModelStory: Story = {
     return (
       <ModellerApp
         data={data}
-        title="Global model — airways"
+        summary={{ title: 'Global model — airways' }}
         message="Hover an edge for its stitch rule — only stitches cross a model frame"
         dockSection={{ defaultSize: '380px', maxSize: '520px' }}
       />

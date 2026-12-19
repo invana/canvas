@@ -403,7 +403,13 @@ export interface CompositeShapeOption {
   readonly root?: CompositeRootSpec;
   readonly fill?: number;
   readonly fillAlpha?: number;
-  readonly stroke?: { readonly color: number; readonly width?: number; readonly alpha?: number };
+  /** The silhouette's border; `dashArray` (`[dash, gap]`) draws it dashed — a staged card's `added` mark. */
+  readonly stroke?: {
+    readonly color: number;
+    readonly width?: number;
+    readonly alpha?: number;
+    readonly dashArray?: readonly [number, number];
+  };
   readonly parts: readonly CompositePart[];
   /** Clip parts to the root silhouette so edge-touching parts follow the rounded corners. */
   readonly clip?: boolean;
@@ -828,6 +834,14 @@ export interface DecorationSpecCommon {
    * temporarily remove a base-level decoration while the state is active.
    */
   readonly remove?: boolean;
+  /**
+   * The decoration's colour from the layer's active theme palette — a
+   * selection ring in the theme's `accent` (`'accent'`, `'selectionRing'`, …).
+   * Wins over the style's own `color` whenever the palette has the role, and
+   * follows a theme switch. Any palette key resolves, so a categorical slot
+   * (`'categorical.3'`) does too.
+   */
+  readonly colorRole?: string;
 }
 
 /**
@@ -1080,6 +1094,18 @@ export interface GroupOptions {
    * tab never squeezes the text.
    */
   readonly tabSkew?: number;
+  /**
+   * A second, muted run after the title in a `tabbed-rect` frame's tab — a
+   * version, a count: `AirRoutes  v1 · v2 draft`. A template over the frame
+   * node, `{data.path}` filled from it (`'{data.version}'`); a frame whose
+   * note comes out empty draws its title alone. The note is the title's colour
+   * at reduced alpha, {@link tabNoteFontSize} px, regular weight, and the
+   * auto-sized tab widens to hold both. Ignored by other shape kinds and when
+   * {@link tabWidth} pins the tab. Default: none.
+   */
+  readonly tabNote?: string;
+  /** Font size of {@link tabNote}, in px. Default: the title's size minus 2. */
+  readonly tabNoteFontSize?: number;
   /**
    * Floor (with `autoFit`) or fixed (without) width. Rect frames only.
    * Ignored for circle frames.
@@ -1493,11 +1519,21 @@ export const DEFAULT_NODE_STATES: Readonly<Record<CanonicalStateName, NodeStyle>
   // extra prominence. Ring sits at `gap: 7` with `width: 3`; halo extends
   // a further ~10px outward with quadratic alpha falloff (built into
   // `glow`). `id`s scope the slots so per-layer overlays can swap or
-  // remove either independently.
+  // remove either independently. Both wear the theme's `selectionRing` role
+  // (`colorRole`), so a selection has one colour per theme and follows a theme
+  // switch; `color` is only the fallback for a palette without the role.
   selected: {
     decorations: [
-      { kind: 'ring', id: 'canonical-select-ring', color: 0xfacc15, width: 3, gap: 7, alpha: 1 },
-      { kind: 'glow', id: 'canonical-select-halo', color: 0xfacc15, strokeWidth: 30, innerAlpha: 0.4, layers: 4 },
+      { kind: 'ring', id: 'canonical-select-ring', colorRole: 'selectionRing', color: 0xfacc15, width: 3, gap: 7, alpha: 1 },
+      {
+        kind: 'glow',
+        id: 'canonical-select-halo',
+        colorRole: 'selectionRing',
+        color: 0xfacc15,
+        strokeWidth: 30,
+        innerAlpha: 0.4,
+        layers: 4,
+      },
     ],
   },
   highlighted: {

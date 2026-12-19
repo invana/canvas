@@ -131,11 +131,12 @@ function renderLink(key: string, item: ToolbarLinkControl, tooltipSide: TooltipS
 
 /** Render a `select` item as a design-kit `RichSelect` (was `OptionPicker`). */
 function renderSelect(key: string, item: ToolbarSelectControl, tipSide: TooltipSide, inline: boolean): ReactNode {
-  const { label, value, options, icons, onChange, align = 'start', tooltip, renderTrigger, triggerLabelOnly, disabled } = item;
+  const { label, value, options, icons, descriptions, onChange, align = 'start', tooltip, renderTrigger, triggerLabelOnly, disabled } = item;
   const richOptions: RichSelectOption[] = Object.keys(options).map((k) => ({
     value: k,
     label: options[k] ?? k,
     icon: icons?.[k],
+    ...(descriptions?.[k] ? { description: descriptions[k] } : {}),
   }));
   return (
     <RichSelect
@@ -168,7 +169,14 @@ function renderSelect(key: string, item: ToolbarSelectControl, tipSide: TooltipS
         return (
           <span className={cn('flex items-center gap-1.5', selected && ACTIVE_MENU_ITEM_CLASS)}>
             {Icon && <Icon size={14} />}
-            {option.label}
+            {option.description ? (
+              <span className="flex flex-col">
+                <span>{option.label}</span>
+                <span className="text-muted-foreground text-xs font-normal">{option.description}</span>
+              </span>
+            ) : (
+              option.label
+            )}
           </span>
         );
       }}

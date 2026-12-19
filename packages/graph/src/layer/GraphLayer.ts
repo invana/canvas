@@ -17,7 +17,7 @@ import { SpecProjector } from '@invana/canvas';
 import type { SpecStore } from '@invana/canvas';
 import { WorldLayer, jsonSafe, type IElementRenderer, type SurfaceOptions } from '@invana/canvas';
 import type { CanvasContext, LayerOptions, WorldLayerHit } from '@invana/canvas';
-import type { BaseConnectorSpec, BaseShapeSpec, ConnectorLabelStyle, MarkerShapeSpec, ShapeLabelStyle } from '@invana/canvas';
+import type { BaseConnectorSpec, BaseShapeSpec, ConnectorLabelStyle, LabelContent, MarkerShapeSpec, ShapeLabelStyle } from '@invana/canvas';
 import type { BadgeOptions } from '@invana/canvas';
 import type { DecorationSpec, EffectSpec, Rect, ShapeFillLayer } from '@invana/canvas';
 
@@ -242,6 +242,17 @@ export class GraphLayer extends WorldLayer<
    * a connected canvas, a superset of what's loaded. `undefined` when none is set;
    * resolve `layer.schema ?? deriveSchema(layer.store)` for authoritative-else-observed.
    */
+  /**
+   * A colour of the layer's active theme palette, by role (`'accent'`,
+   * `'cardBg'`, `'surface'`, …) or categorical key (`'categorical.3'`) —
+   * `undefined` for a key the palette lacks. Before any theme is published it
+   * answers from the default theme. What a behaviour reads to draw its
+   * transient chrome (a connect drag's line and pill) in the board's colours.
+   */
+  roleColor(role: string): number | undefined {
+    return (this.themePalette as Readonly<Record<string, number>>)[role];
+  }
+
   get schema(): GraphSchema | undefined {
     return this.store.schema;
   }
@@ -1952,7 +1963,7 @@ export class GraphLayer extends WorldLayer<
     // Fit the silhouette around its own title — a folder frame widens its tab
     // to the text it carries. The layer measures (it owns the label + font);
     // the shape decides what the measurement does to its geometry.
-    shape = this.fitShapeToLabel(shape, style);
+    shape = this.fitShapeToLabel(shape, style, node);
 
     // Visibility — a node is culled when any ancestor is a collapsed group, or
     // when it is explicitly hidden (first-class per-element visibility). We
@@ -2150,10 +2161,12 @@ export class GraphLayer extends WorldLayer<
     // Collapse-induced self-loop: an intra-group edge whose both endpoints
     // now resolve to the same collapsed group. Rendering it would produce
     // a degenerate stub at the group's silhouette — visible as a stray
-    // segment near the super-node. Hide it. Always emit `visible` so the
-    // renderer's partial-merge restores the field on re-expand.
+    // segment near the super-node, its label over the frame's tab. Hide it.
+    // A member's own self-loop (`airport → airport`) is one too once it is
+    // re-routed: only a self-loop drawn on its own node stays. Always emit
+    // `visible` so the renderer's partial-merge restores the field on re-expand.
     const isCollapseSelfLoop =
-      sourceShapeId === targetShapeId && edge.source !== edge.target;
+      sourceShapeId === targetShapeId && (sourceShapeId !== edge.source || targetShapeId !== edge.target);
 
     // First-class visibility: an edge is culled when it is a collapse self-loop
     // OR effectively hidden — explicitly hidden, or either endpoint is hidden
@@ -2373,7 +2386,46 @@ export class GraphLayer extends WorldLayer<
       this._renderer.setDecoration(id, 'label', null);
       return;
     }
-    this._renderer.setDecoration(id, 'label', { kind: 'label', style: labelStyle });
+    // A frame tab with a note: the tab is centred on title + note, so the title
+    // moves left by the note's share and the note (`group-tab-note`) sits right.
+    const note = this.tabNoteRun(node, style);
+    const shifted: ShapeLabelStyle = note
+      ? { ...labelStyle, offset: { ...labelStyle.offset, x: (labelStyle.offset?.x ?? 0) - (note.gap + note.noteWidth) / 2 } }
+      : labelStyle;
+    this._renderer.setDecoration(id, 'label', { kind: 'label', style: shifted });
+  }
+
+  /**
+   * A frame tab's second run (`GroupOptions.tabNote`), measured — or `null`
+   * when this node draws none: not a `tabbed-rect` group, a pinned `tabWidth`,
+   * no title to sit beside, an empty note, or no renderer to measure with yet.
+   * Title and note are centred on the tab together, `gap` apart; the tab
+   * itself is widened by {@link fitShapeToLabel}.
+   */
+  private tabNoteRun(
+    node: GraphNode,
+    style: NodeStyle,
+  ): { content: LabelContent; titleWidth: number; noteWidth: number; height: number; gap: number } | null {
+    const renderer = this._renderer;
+    const group = style.group;
+    if (!renderer || !group?.tabNote || group.tabWidth !== undefined || style.shape?.kind !== 'tabbed-rect') return null;
+    const text = interpolate(group.tabNote, node).trim();
+    if (!text) return null;
+    const title = style.labelStyle ?? buildShapeLabelStyle(style);
+    if (!title || title.content.kind !== 'text') return null;
+    const titleSize = title.content.fontSize ?? 12;
+    const content: LabelContent = {
+      kind: 'text',
+      text,
+      fontSize: group.tabNoteFontSize ?? Math.max(8, titleSize - 2),
+      fontWeight: 400,
+      ...(title.content.fill !== undefined ? { fill: title.content.fill } : {}),
+      ...(title.content.fontFamily !== undefined ? { fontFamily: title.content.fontFamily } : {}),
+    };
+    const t = renderer.measureLabel(title.content, title.wrap);
+    const n = renderer.measureLabel(content);
+    if (!t || !n) return null;
+    return { content, titleWidth: t.width, noteWidth: n.width, height: Math.max(t.height, n.height), gap: Math.round(titleSize * 0.6) };
   }
 
   private syncEdgeLabel(id: string): void {
@@ -2500,7 +2552,7 @@ export class GraphLayer extends WorldLayer<
       }
     }
     for (const [slotId, spec] of next) {
-      const { kind, style } = splitDecorationSpec(spec);
+      const { kind, style } = splitDecorationSpec(spec, this.themePalette);
       this._renderer.setDecoration(id, slotId, { kind, style });
     }
 
@@ -2522,7 +2574,7 @@ export class GraphLayer extends WorldLayer<
       }
     }
     for (const [slotId, spec] of next) {
-      const { kind, style } = splitDecorationSpec(spec);
+      const { kind, style } = splitDecorationSpec(spec, this.themePalette);
       this._renderer.setDecoration(id, slotId, { kind, style });
     }
 
@@ -3352,12 +3404,16 @@ export class GraphLayer extends WorldLayer<
    * numbers in the data. Pre-mount there's no renderer to measure with, so the
    * declared geometry stands and the first post-mount render re-projects.
    */
-  private fitShapeToLabel(shape: NodeShapeOptions, style: NodeStyle): NodeShapeOptions {
+  private fitShapeToLabel(shape: NodeShapeOptions, style: NodeStyle, node: GraphNode): NodeShapeOptions {
     const renderer = this._renderer;
     if (!renderer) return shape;
     const labelStyle = style.labelStyle ?? buildShapeLabelStyle(style);
     if (!labelStyle) return shape;
-    const measured = renderer.measureLabel(labelStyle.content, labelStyle.wrap);
+    // A tab note widens the content the tab fits: title, gap, note.
+    const note = this.tabNoteRun(node, style);
+    const measured = note
+      ? { width: note.titleWidth + note.gap + note.noteWidth, height: note.height }
+      : renderer.measureLabel(labelStyle.content, labelStyle.wrap);
     if (!measured) return shape;
     const fitted = renderer.fitShapeSpecToContent(shape, measured);
     return fitted ? ({ ...shape, ...fitted } as NodeShapeOptions) : shape;
@@ -3467,9 +3523,27 @@ export class GraphLayer extends WorldLayer<
     if (!group) {
       this._renderer.setDecoration(id, 'group-toggle', null);
       this._renderer.setDecoration(id, 'group-count', null);
+      this._renderer.setDecoration(id, 'group-tab-note', null);
       this.lastCollapsedByGroup.delete(id);
       return;
     }
+    // The tab's muted second run, right of the title (which `syncNodeLabel` shifts left).
+    const note = this.tabNoteRun(node, style);
+    this._renderer.setDecoration(
+      id,
+      'group-tab-note',
+      note
+        ? {
+            kind: 'label',
+            style: {
+              content: note.content,
+              placement: 'inside-center',
+              alpha: 0.6,
+              offset: { x: (note.titleWidth + note.gap) / 2, y: style.labelOffsetY ?? 0 },
+            },
+          }
+        : null,
+    );
     // Read-only on the collapsed state: recording it in `lastCollapsedByGroup`
     // is `syncGroupCollapse`'s job alone. A re-render that ran first (a style
     // patch in the same flush as the flip) would otherwise mark the flip as
@@ -3791,12 +3865,16 @@ function effectStyleEquals(a: unknown, b: unknown): boolean {
 
 function splitDecorationSpec(
   spec: NodeDecorationSpec | EdgeDecorationSpec,
+  palette?: Readonly<Record<string, number>>,
 ): { kind: string; style: Record<string, unknown> } {
-  const { kind, id: _id, remove: _remove, ...style } = spec as NodeDecorationSpec & {
+  const { kind, id: _id, remove: _remove, colorRole, ...style } = spec as NodeDecorationSpec & {
     id?: string;
     remove?: boolean;
+    colorRole?: string;
   };
-  return { kind, style: style as Record<string, unknown> };
+  // A themed decoration: its role's colour, when the palette has it, wins over `color`.
+  const themed = colorRole !== undefined ? palette?.[colorRole] : undefined;
+  return { kind, style: (themed !== undefined ? { ...style, color: themed } : style) as Record<string, unknown> };
 }
 
 /**

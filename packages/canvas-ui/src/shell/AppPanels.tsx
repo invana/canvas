@@ -84,13 +84,34 @@ const BESIDE_RAIL: Partial<Record<ToolbarRegion, string>> = {
   'bottom-left': 'bottom-2 left-12',
 };
 
-/** The open panel floating beside the rail — drawn over the canvas, in its main cell. */
-export function FloatingAppPanel({ canvas, panel, rail }: { canvas: Canvas; panel: PanelSpec; rail: ToolbarRegion }): ReactNode {
+/** Where a card sits on a board with no rail: the canvas's top right. */
+const AT_EDGE = 'top-2 right-2';
+
+/**
+ * The open panel floating beside the rail — drawn over the canvas, in its main
+ * cell. With `card`, the host's card is drawn there instead of the panel (it
+ * brings its own chrome and width); `edge` puts it at the canvas's top right,
+ * for a board with no rail.
+ */
+export function FloatingAppPanel({
+  canvas,
+  panel,
+  rail,
+  card,
+  edge = false,
+}: {
+  canvas: Canvas;
+  panel: PanelSpec;
+  rail: ToolbarRegion;
+  card?: ReactNode;
+  edge?: boolean;
+}): ReactNode {
+  const at = edge ? AT_EDGE : (BESIDE_RAIL[rail] ?? BESIDE_RAIL['top-right']);
+  if (card != null) {
+    return <div className={cn('pointer-events-auto absolute z-[6] flex max-h-[calc(100%-1rem)]', at)}>{card}</div>;
+  }
   return (
-    <div
-      className={cn('pointer-events-auto absolute z-[6] flex max-h-[calc(100%-1rem)]', BESIDE_RAIL[rail] ?? BESIDE_RAIL['top-right'])}
-      style={{ width: panel.width ?? 300 }}
-    >
+    <div className={cn('pointer-events-auto absolute z-[6] flex max-h-[calc(100%-1rem)]', at)} style={{ width: panel.width ?? 300 }}>
       <AppPanel spec={panel} canvas={canvas} onClose={() => void canvas.commands.run(APP_PANEL_COMMAND, { value: panel.id })} className="w-full" />
     </div>
   );

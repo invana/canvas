@@ -19,6 +19,6 @@ export const LowDetailStory: Story = {
   name: 'LowDetail',
   render: function Render() {
     const data = useMemo(airwaysSchema, []);
-    return <ModellerApp data={data} title="Airways — schema cards" initialDetail="low" />;
+    return <ModellerApp data={data} summary={{ title: 'Airways — schema cards' }} initialDetail="low" />;
   }
 };

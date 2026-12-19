@@ -10,7 +10,8 @@
 
 /**
  * The serialisable subset of `DrawEdgeBehaviourOptions` this editor produces.
- * The `createEdge` / `onEdgeCreate` **callbacks** and the base
+ * The `createEdge` / `onEdgeCreate` / `draftLabel` / `describeDrop` / `canDrop`
+ * **callbacks** and the base
  * `targetLayerId` / `enabled` / `shortcuts` are out of scope. `draftStyle` (the
  * rubber-band preview stroke) keeps its nested structure here; the flat form
  * splits it into prefixed scalars — see {@link DrawEdgeFields}. `draftStyle.color`
@@ -18,9 +19,17 @@
  */
 export interface DrawEdgeOptions {
   allowSelfLoop?: boolean;
+  /** A node state the source wears while a line is drawn (and while one is pending). */
+  sourceState?: string;
+  /** A node state the valid target under the cursor wears. */
+  targetState?: string;
+  /** The state targets `canDrop` refuses wear while a line is drawn; `null` dims none. */
+  dimState?: string | null;
   draftStyle?: {
     /** Preview stroke colour as an engine `0xRRGGBB` number. */
     color?: number;
+    /** Theme palette role for the line, pill and tooltip border (`accent`); wins over `color`. */
+    colorRole?: string;
     width?: number;
     alpha?: number;
     /** `[dash, gap]` dash pattern. */
@@ -38,6 +47,12 @@ export interface DrawEdgeOptions {
  */
 export interface DrawEdgeFields {
   allowSelfLoop?: boolean;
+  sourceState?: string;
+  targetState?: string;
+  /** The dim state; `''` dims none (`dimState: null`). */
+  dimState?: string;
+  /** Theme role of the preview (`draftStyle.colorRole`); `'none'` = use the colour. */
+  draftColorRole?: string;
   /** Preview stroke colour as a `#rrggbb` hex string (the swatch's format). */
   draftColor?: string;
   draftWidth?: number;

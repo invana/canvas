@@ -197,6 +197,29 @@ export interface CardElementCommon {
    * with `p.lineRange ? … : ''`; this says it as data.
    */
   requires?: string;
+  /**
+   * The inverse of {@link requires}: draw this element only when this dotted
+   * path resolves to a **nullish** value. Pair two variants of one element —
+   * a card's name runs full width `unless: 'data.change'`, and narrower
+   * `requires: 'data.change'`, leaving room for the change chip.
+   */
+  unless?: string;
+}
+
+/**
+ * A record-driven mark on a {@link FreeformStructure}'s silhouette — a staged
+ * type's `added` / `changed` border. While {@link lookup} resolves, its colour
+ * wins over the structure's own stroke, drawn {@link width} wide and dashed by
+ * whatever {@link dash} resolves to on the same record (solid when it resolves
+ * to nothing). A record the lookup does not match keeps the structure's stroke.
+ */
+export interface FreeformStrokeMark {
+  /** The mark's colour, read off the record — `{ bind: 'data.change', map: { added: 0x22c55e } }`. */
+  lookup: ValueLookup<TemplateColor>;
+  /** Stroke width while marked. Default the structure's `strokeWidth`. */
+  width?: number;
+  /** `[dash, gap]` while marked, read off the record — `{ bind: 'data.change', map: { added: [5, 4] } }`. */
+  dash?: ValueLookup<readonly [number, number]>;
 }
 
 /**
@@ -258,6 +281,8 @@ export type CardElement =
       /** Outline colour pair — an outlined glyph (a hollow key square, a chip). */
       strokeRole?: ColorRole;
       stroke?: number;
+      /** Outline read off the record; wins over the pair above. A chip whose border follows its value. */
+      strokeLookup?: ValueLookup<TemplateColor>;
       strokeWidth?: number;
     })
   | (CardElementCommon & {
@@ -345,6 +370,12 @@ export interface FreeformStructure {
    */
   strokeLookup?: ValueLookup<TemplateColor>;
   strokeWidth?: number;
+  /**
+   * A mark on the silhouette read off the record, over every stroke above — a
+   * staged type's green dashed `added` / amber `changed` border. See
+   * {@link FreeformStrokeMark}.
+   */
+  strokeMark?: FreeformStrokeMark;
   elements: CardElement[];
 }
 

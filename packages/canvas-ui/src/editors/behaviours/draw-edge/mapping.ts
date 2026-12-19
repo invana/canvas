@@ -13,6 +13,10 @@ export function optionsToForm(o: DrawEdgeOptions = {}): DrawEdgeFields {
   const d = o.draftStyle;
   return {
     allowSelfLoop: o.allowSelfLoop,
+    sourceState: o.sourceState,
+    targetState: o.targetState,
+    dimState: o.dimState === null ? '' : o.dimState,
+    draftColorRole: d?.colorRole,
     draftColor: d?.color !== undefined ? numberToHex(d.color) : undefined,
     draftWidth: d?.width,
     draftAlpha: d?.alpha,
@@ -33,8 +37,12 @@ export function optionsToForm(o: DrawEdgeOptions = {}): DrawEdgeFields {
 export function formToOptions(f: DrawEdgeFields): DrawEdgeOptions {
   const out: DrawEdgeOptions = {};
   if (f.allowSelfLoop !== undefined) out.allowSelfLoop = f.allowSelfLoop;
+  if (f.sourceState !== undefined) out.sourceState = f.sourceState || undefined;
+  if (f.targetState !== undefined) out.targetState = f.targetState || undefined;
+  if (f.dimState !== undefined) out.dimState = f.dimState === '' ? null : f.dimState;
 
   const draftStyle: NonNullable<DrawEdgeOptions['draftStyle']> = {};
+  if (f.draftColorRole && f.draftColorRole !== 'none') draftStyle.colorRole = f.draftColorRole;
   if (f.draftColor !== undefined) draftStyle.color = hexToNumber(f.draftColor);
   if (f.draftWidth !== undefined) draftStyle.width = f.draftWidth;
   if (f.draftAlpha !== undefined) draftStyle.alpha = f.draftAlpha;

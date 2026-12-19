@@ -185,7 +185,7 @@ export function LaneMapApp({
   useEffect(() => {
     if (!canvas) return;
     return canvas.events.on('layout:run:end', ({ reason }) => {
-      if (reason === 'settled') requestAnimationFrame(() => canvas.fitView(FIT.padding, FIT.maxZoom));
+      if (reason === 'settled') requestAnimationFrame(() => canvas.fitView(FIT.padding, { maxZoom: FIT.maxZoom }));
     });
   }, [canvas]);
 

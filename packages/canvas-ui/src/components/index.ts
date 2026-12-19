@@ -79,5 +79,7 @@ export type { MenuItemListProps } from './MenuItemList';
 export type { ContextMenuOverlayProps } from './ContextMenuOverlay';
 export { HoverElementPreviewCard } from './HoverElementPreviewCard';
 export type { HoverElementPreviewCardProps } from './HoverElementPreviewCard';
+export { InlineNameField } from './InlineNameField';
+export type { InlineNameFieldProps, InlineNameFieldRect } from './InlineNameField';
 
 export type { ToolbarIcon, PanelPosition, TooltipSide } from './types';

@@ -67,6 +67,9 @@ import {
   ZoomIn,
   ZoomOut,
   Diff,
+  Globe,
+  Hexagon,
+  Share2,
 } from 'lucide-react';
 
 import { createElement } from 'react';
@@ -164,4 +167,9 @@ export const DEFAULT_TOOLBAR_ICONS: Readonly<Record<string, ToolbarIcon>> = {
   highlight: Highlighter,
   'size-by-connections': CircleDot,
   versions: GitCommitVertical,
+  // The Modeller's board chrome: a node type, two types linked, a lens, a list.
+  hexagon: Hexagon,
+  share: Share2,
+  globe: Globe,
+  list: List,
 };

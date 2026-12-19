@@ -11,6 +11,7 @@ export const DEFAULT_LAYOUT_PRESET_CARDS: readonly LayoutPresetCard[] = [
   { id: 'tree', label: 'Tree ↓', description: 'What sits under what', picture: 'tree' },
   { id: 'flow', label: 'Flow →', description: 'What leads to what', picture: 'flow' },
   { id: 'radial', label: 'Radial', description: 'One node and its rings', picture: 'radial' },
+  { id: 'packed', label: 'Packed', description: 'Groups in a block, no flow', picture: 'packed' },
 ];
 
 const DIRECTION: LayoutPresetOption = {

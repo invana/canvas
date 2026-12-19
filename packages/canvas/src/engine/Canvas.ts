@@ -63,7 +63,7 @@ import { LayoutRegistry } from '@invana/canvas-core';
 import { CommandRegistry } from '@invana/canvas-core';
 import { registerBuiltinCommands, type EngineCommandMap } from './builtinCommands';
 import { canvasPlaybookEnv, describeViewParts } from './playbook';
-import type { CanvasContext, LayoutRunOptions } from '@invana/canvas-core';
+import type { CanvasContext, FitViewOptions, LayoutRunOptions } from '@invana/canvas-core';
 import type { ISurface } from '@invana/canvas-core';
 import { Tween, resolveEasing, type EasingName } from '@invana/canvas-core';
 import { type CanvasConfig, configurable, currentOption, deepMerge } from './CanvasConfig';
@@ -741,14 +741,23 @@ export class Canvas {
    * No-op when there's nothing with real extent to fit.
    *
    * @param padding Screen-px margin around the content. Default `80`.
-   * @param maxZoom  The fit never zooms in past this — a small graph keeps its
-   *                 drawn size instead of filling the viewport. Default: no cap.
+   * @param opts     `maxZoom` caps the zoom (a small graph keeps its drawn
+   *                 size); `minZoom` floors it, and content that would need
+   *                 less is shown at the floor, placed by `align` — `'start'`
+   *                 puts its top-left at the padding on the axes it overflows.
+   *                 See {@link FitViewOptions}. Default: neither.
+   *
+   * @example
+   * ```ts
+   * canvas.fitView(60, { minZoom: 0.75, align: 'start' }); // readable, first frame top-left
+   * canvas.fitView(80, { maxZoom: 1 });                     // never blow a small graph up
+   * ```
    */
-  fitView(padding = 80, maxZoom?: number): void {
+  fitView(padding = 80, opts: FitViewOptions = {}): void {
     const rect = this._contentBounds();
     if (!rect) return;
-    if (maxZoom === undefined) this.camera.fitContent(rect, padding);
-    else this.camera.setTransform(this._fitTransform(rect, padding, maxZoom));
+    if (opts.maxZoom === undefined && opts.minZoom === undefined) this.camera.fitContent(rect, padding);
+    else this.camera.setTransform(this._fitTransform(rect, padding, opts));
   }
 
   /**
@@ -776,17 +785,28 @@ export class Canvas {
 
   /**
    * The camera transform `Camera.fitContent(rect, padding)` would write:
-   * the zoom that fits `rect` inside the padded viewport, centred on it. Not
-   * clamped — `Camera.setTransform` / `animateTo` clamp on write.
+   * the zoom that fits `rect` inside the padded viewport, centred on it —
+   * capped at `maxZoom`, floored at `minZoom`. Below the floor the content no
+   * longer fits: on each axis it overflows, `align: 'start'` puts its near edge
+   * at the padding (the reading start of a wide board) instead of centring it.
+   * Not clamped to the camera's own limits — `Camera.setTransform` /
+   * `animateTo` clamp on write.
    */
-  private _fitTransform(rect: Rect, padding: number, maxZoom = Infinity): { x: number; y: number; zoom: number } {
+  private _fitTransform(
+    rect: Rect,
+    padding: number,
+    { maxZoom = Infinity, minZoom = 0, align = 'center' }: FitViewOptions = {},
+  ): { x: number; y: number; zoom: number } {
     const cam = this.camera;
-    const availW = Math.max(1, cam.screenWidth - padding * 2);
-    const availH = Math.max(1, cam.screenHeight - padding * 2);
-    const zoom = Math.min(maxZoom, availW / Math.max(1, rect.width), availH / Math.max(1, rect.height));
-    const cx = rect.x + rect.width / 2;
-    const cy = rect.y + rect.height / 2;
-    return { x: cam.screenWidth / 2 - cx * zoom, y: cam.screenHeight / 2 - cy * zoom, zoom };
+    const W = cam.screenWidth;
+    const H = cam.screenHeight;
+    const availW = Math.max(1, W - padding * 2);
+    const availH = Math.max(1, H - padding * 2);
+    const zoom = Math.max(minZoom, Math.min(maxZoom, availW / Math.max(1, rect.width), availH / Math.max(1, rect.height)));
+    const start = align === 'start';
+    const x = start && rect.width * zoom > availW ? padding - rect.x * zoom : W / 2 - (rect.x + rect.width / 2) * zoom;
+    const y = start && rect.height * zoom > availH ? padding - rect.y * zoom : H / 2 - (rect.y + rect.height / 2) * zoom;
+    return { x, y, zoom };
   }
 
   /**
@@ -809,7 +829,7 @@ export class Canvas {
    * one this follow last wrote, the follow stands down for the rest of the
    * run and `settle` does nothing.
    */
-  private _followRun(padding: number, maxZoom?: number): {
+  private _followRun(padding: number, fit: FitViewOptions = {}): {
     step: (progress: number) => void;
     settle: () => void;
   } {
@@ -843,11 +863,11 @@ export class Canvas {
       const rect = this._contentBounds();
       if (!rect) return;
       stepped = true;
-      const fit = this._fitTransform(rect, padding, maxZoom);
+      const target = this._fitTransform(rect, padding, fit);
       const p = Math.min(1, Math.max(0, progress));
-      const zoom = Math.exp(Math.log(z0) + (Math.log(Math.max(1e-9, fit.zoom)) - Math.log(z0)) * p);
-      const c1x = (W / 2 - fit.x) / fit.zoom;
-      const c1y = (H / 2 - fit.y) / fit.zoom;
+      const zoom = Math.exp(Math.log(z0) + (Math.log(Math.max(1e-9, target.zoom)) - Math.log(z0)) * p);
+      const c1x = (W / 2 - target.x) / target.zoom;
+      const c1y = (H / 2 - target.y) / target.zoom;
       const cx = c0x + (c1x - c0x) * p;
       const cy = c0y + (c1y - c0y) * p;
       cam.setTransform({ x: W / 2 - cx * zoom, y: H / 2 - cy * zoom, zoom });
@@ -864,7 +884,7 @@ export class Canvas {
       // the positions are written, and edge geometry reaches the renderer on
       // the next flush.
       if (stepped) return;
-      requestAnimationFrame(() => this.fitView(padding, maxZoom));
+      requestAnimationFrame(() => this.fitView(padding, fit));
     };
 
     return { step, settle };
@@ -1486,7 +1506,13 @@ export class Canvas {
       typeof run?.fitCamera === 'object' && run.fitCamera.padding !== undefined
         ? run.fitCamera.padding
         : 80;
-    const fitMaxZoom = typeof run?.fitCamera === 'object' ? run.fitCamera.maxZoom : undefined;
+    const fitOpts: FitViewOptions = {};
+    if (typeof run?.fitCamera === 'object') {
+      const { maxZoom, minZoom, align } = run.fitCamera;
+      if (maxZoom !== undefined) fitOpts.maxZoom = maxZoom;
+      if (minZoom !== undefined) fitOpts.minZoom = minZoom;
+      if (align !== undefined) fitOpts.align = align;
+    }
     const cameraFlags = {
       ...(preserveCamera ? { preserveCamera } : {}),
       ...(fitCamera ? { fitCamera } : {}),
@@ -1494,7 +1520,7 @@ export class Canvas {
     let follow: ReturnType<Canvas['_followRun']> | null = null;
     const offStart = layout.events.on('start', ({ nodeCount, edgeCount, animate }) => {
       // Capture the camera the follow blends *from* at the moment the run starts.
-      if (fitCamera) follow = this._followRun(fitPadding, fitMaxZoom);
+      if (fitCamera) follow = this._followRun(fitPadding, fitOpts);
       // Reactive run-status (source of truth for any "is a layout running?" UI —
       // toolbars read `runtime.layout.running`), then the bus event.
       this.store.actions.layoutStatus.begin(layout.id, animate ?? false);

@@ -96,10 +96,10 @@ export type {
 } from './ContextMenuBehaviour';
 
 export { CreateNodeBehaviour } from './CreateNodeBehaviour';
-export type { CreateNodeBehaviourOptions } from './CreateNodeBehaviour';
+export type { CreateNodeBehaviourOptions, CreateNodePlacement } from './CreateNodeBehaviour';
 
 export { DrawEdgeBehaviour } from './DrawEdgeBehaviour';
-export type { DrawEdgeBehaviourOptions } from './DrawEdgeBehaviour';
+export type { DrawEdgeBehaviourOptions, DrawEdgeDropDescription, DrawEdgePending } from './DrawEdgeBehaviour';
 
 export { EraseBehaviour } from './EraseBehaviour';
 export type { EraseBehaviourOptions, EraseTargetKind, ErasedElement } from './EraseBehaviour';

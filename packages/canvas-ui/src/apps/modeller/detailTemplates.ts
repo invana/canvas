@@ -30,6 +30,8 @@ export interface DetailTemplates<L extends string = string> {
   templates: Record<L, Partial<CanvasConfig>>;
   /** The switcher's label per level, in the order it lists them. */
   options: Record<L, string>;
+  /** One line under a level in the switcher's dropdown and the Detail submenu — what it draws. */
+  descriptions?: Partial<Record<L, string>>;
   initial: L;
 }
 
@@ -98,6 +100,12 @@ export interface UseDetailTemplatesOptions<L extends string> extends DetailConfi
   fitPadding?: number;
   /** The re-run's fit never zooms in past this. */
   fitMaxZoom?: number;
+  /**
+   * The re-run's fit never zooms out past this: a board too wide to read is
+   * shown at this zoom, its top-left at the padding (`align: 'start'`), the
+   * rest a pan or the minimap away. Default: no floor.
+   */
+  fitMinZoom?: number;
   /** Opens on this level instead of `detail.initial`. */
   initial?: L;
 }
@@ -122,6 +130,7 @@ export function useDetailTemplates<L extends string>({
   layout,
   fitPadding = 60,
   fitMaxZoom,
+  fitMinZoom,
   initial,
   ...opts
 }: UseDetailTemplatesOptions<L>): DetailTemplatesState<L> {
@@ -137,9 +146,13 @@ export function useDetailTemplates<L extends string>({
     canvas.stopLayout();
     canvas.update({ ...detailConfig(config, detail.templates[level], data, optsRef.current), activeLayout: layout });
     void canvas.runLayout(layout, {
-      fitCamera: { padding: fitPadding, ...(fitMaxZoom !== undefined ? { maxZoom: fitMaxZoom } : {}) },
+      fitCamera: {
+        padding: fitPadding,
+        ...(fitMaxZoom !== undefined ? { maxZoom: fitMaxZoom } : {}),
+        ...(fitMinZoom !== undefined ? { minZoom: fitMinZoom, align: 'start' as const } : {}),
+      },
     });
-  }, [canvas, config, detail, level, data, layout, fitPadding, fitMaxZoom]);
+  }, [canvas, config, detail, level, data, layout, fitPadding, fitMaxZoom, fitMinZoom]);
 
   return { level, setLevel, initialConfig };
 }

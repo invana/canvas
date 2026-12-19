@@ -35,7 +35,7 @@ import type {
 } from './types';
 
 /** Solid stroke payload for a composite root shape. */
-type RootStroke = { color: number; width: number };
+type RootStroke = { color: number; width: number; dashArray?: readonly [number, number] };
 
 /**
  * Map an authoring {@link CompositeFrame} (+ the card box, corner radius, and
@@ -695,8 +695,21 @@ export function compileFreeform(
     parts.push(...elementToParts(el, node, palette));
   }
 
+  // A record-driven mark (a staged type's `added` / `changed`) wins over the
+  // structure's own stroke, with its own width and dash.
+  const mark = struct.strokeMark;
+  const markColor = mark ? resolveColorLookup(mark.lookup, node, palette) : undefined;
+  const markDash = markColor !== undefined && mark?.dash ? resolveLookup(mark.dash, node) : undefined;
   const rootStroke: RootStroke | undefined =
-    strokeColor !== undefined ? { color: strokeColor, width: struct.strokeWidth ?? 1 } : undefined;
+    markColor !== undefined
+      ? {
+          color: markColor,
+          width: mark?.width ?? struct.strokeWidth ?? 1,
+          ...(markDash ? { dashArray: [markDash[0], markDash[1]] as const } : {}),
+        }
+      : strokeColor !== undefined
+        ? { color: strokeColor, width: struct.strokeWidth ?? 1 }
+        : undefined;
   const shape: CompositeShapeOption = {
     kind: 'composite',
     width: struct.width,
@@ -723,6 +736,10 @@ function elementToParts(el: CardElement, node: GraphNode, palette: RolePalette):
   if (el.requires !== undefined) {
     const present = resolvePath(node, el.requires);
     if (present === undefined || present === null) return [];
+  }
+  if (el.unless !== undefined) {
+    const present = resolvePath(node, el.unless);
+    if (present !== undefined && present !== null) return [];
   }
   switch (el.type) {
     case 'text': {
@@ -764,7 +781,7 @@ function elementToParts(el: CardElement, node: GraphNode, palette: RolePalette):
     }
     case 'rect': {
       const fill = lookupColor(el.fillLookup, el.fillRole, el.fill, node, palette);
-      const stroke = color(el.strokeRole, el.stroke, palette);
+      const stroke = lookupColor(el.strokeLookup, el.strokeRole, el.stroke, node, palette);
       return [
         {
           part: 'rect',

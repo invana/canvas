@@ -304,6 +304,14 @@ export interface GraphCanvasAppProps {
   icons?: GraphCanvasAppRootProps['icons'];
   /** Toolbar widgets the app's items may name, merged by name over the default widgets. */
   widgets?: GraphCanvasAppRootProps['widgets'];
+  /**
+   * A host's own card drawn **in place of** panel `panel` while that panel is
+   * open: its rail icon stays lit, but the panel's registered body is not drawn —
+   * `content` is, beside the rail (floating) or over the canvas's top right
+   * (framed, where it replaces the panel's tab). `content` brings its own chrome
+   * and width, as a `FloatingPanel` does. `null` draws the panel as usual.
+   */
+  panelCard?: { panel: string; content: ReactNode } | null;
 }
 
 /**
@@ -335,10 +343,11 @@ function GraphCanvasAppLayout({
   right,
   bottom,
   bottomSpan,
+  panelCard,
   children,
 }: Pick<
   GraphCanvasAppProps,
-  'showHeader' | 'showFooter' | 'header' | 'footer' | 'left' | 'right' | 'bottom' | 'bottomSpan' | 'children'
+  'showHeader' | 'showFooter' | 'header' | 'footer' | 'left' | 'right' | 'bottom' | 'bottomSpan' | 'panelCard' | 'children'
 >) {
   const ctx = useGraphCanvasApp();
   const hasFooterPanels = useHasFooterPanels(ctx.canvas);
@@ -350,9 +359,14 @@ function GraphCanvasAppLayout({
   const [open] = useAppPanel(ctx.canvas, panels, spec.defaultPanel);
   const shown = useShownPanel(ctx.canvas, panels, open);
   const rail = railRegion(spec);
-  const floatingPanel = shown && rail && ctx.canvas ? <FloatingAppPanel canvas={ctx.canvas} panel={shown} rail={rail} /> : null;
+  // A host's card stands in for the open panel it names (`panelCard`).
+  const card = panelCard && shown?.id === panelCard.panel ? panelCard.content : null;
+  const floatingPanel =
+    shown && ctx.canvas && (rail || card != null) ? (
+      <FloatingAppPanel canvas={ctx.canvas} panel={shown} rail={rail ?? 'top-right'} card={card} edge={!rail} />
+    ) : null;
   const framedPanels =
-    shown && !rail && ctx.canvas ? <FramedAppPanels canvas={ctx.canvas} panels={panels} open={shown.id} /> : null;
+    shown && !rail && card == null && ctx.canvas ? <FramedAppPanels canvas={ctx.canvas} panels={panels} open={shown.id} /> : null;
 
   // `AppLayoutV2.header` is required — when hidden, hand it a display-`hidden`
   // bar rather than omitting it. When shown, the header builder folds the slot
@@ -452,6 +466,7 @@ export function GraphCanvasApp({
   commands,
   icons,
   widgets,
+  panelCard,
   children,
 }: GraphCanvasAppProps) {
   return (
@@ -486,6 +501,7 @@ export function GraphCanvasApp({
         right={right}
         bottom={bottom}
         bottomSpan={bottomSpan}
+        panelCard={panelCard}
       >
         {children}
       </GraphCanvasAppLayout>

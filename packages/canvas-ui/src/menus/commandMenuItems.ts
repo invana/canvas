@@ -21,6 +21,12 @@ export interface CommandMenuRef {
   shortcut?: string;
   /** Stable item id. Default: the command name (+ `#<n>` when repeated). */
   id?: string;
+  /**
+   * A two-state row — checked while the command is active for `args` — never
+   * a submenu, even on a pick-one command (`app.mode` with `args.value`:
+   * *Present*). Default `false`: a command with options is a submenu of them.
+   */
+  toggle?: boolean;
 }
 
 /** Options for {@link commandMenuItems} / {@link useCommandMenuItems}. */
@@ -62,7 +68,7 @@ function buildItems(
       ...(icon ? { icon } : {}),
       ...(ref.shortcut ? { shortcut: ref.shortcut } : {}),
     };
-    if (state.options.length > 0) {
+    if (state.options.length > 0 && !ref.toggle) {
       const bag = ref.args && typeof ref.args === 'object' ? (ref.args as Record<string, unknown>) : {};
       items.push({
         ...base,

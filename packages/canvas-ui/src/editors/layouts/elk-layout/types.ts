@@ -52,6 +52,12 @@ export interface ElkLayoutOptions {
   defaultNodeSize?: { width?: number; height?: number };
   /** Lay out `parentId` groups as nested containers (compound layout). */
   includeGroups?: boolean;
+  /** Pack the group frames in a block (`rectpacking`) instead of one layered problem. */
+  packGroups?: boolean;
+  /** The packed block's target width : height. */
+  packAspectRatio?: number;
+  /** The gap between packed frames, px. */
+  packSpacing?: number;
   /**
    * Pins each node to a column: the value at `bind`, looked up in `map`
    * (value → column). Mirrors the layout's `ValueLookup<number>`; the editor
@@ -79,6 +85,9 @@ export interface ElkLayoutFields {
   defaultNodeWidth?: number;
   defaultNodeHeight?: number;
   includeGroups?: boolean;
+  packGroups?: boolean;
+  packAspectRatio?: number;
+  packSpacing?: number;
   /** Dotted path the column is read from (`data.lane`). */
   partitionBy?: string;
   /** The values in column order, comma-separated (`source, step, sink`). */

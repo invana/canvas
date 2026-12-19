@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import type { Canvas, ToolbarItemSpec, ToolbarSpec } from '@invana/canvas';
 import { useCommandStates, useToolbarSlot, useResolvedCanvas, type CommandRef } from '@invana/canvas-react';
+import { cn } from '@invana/ui';
 
 import { ToolbarControls, type ToolbarIcon, type ToolbarControl, type TooltipSide } from '../components';
 import { APP_PANEL_COMMAND } from './commands';
@@ -229,6 +230,9 @@ export function useToolbarItems(
           label: it.label,
           value: (st?.value as string | undefined) ?? options[0]!.value,
           options: Object.fromEntries(options.map((o) => [o.value, o.label])),
+          ...(options.some((o) => o.description)
+            ? { descriptions: Object.fromEntries(options.flatMap((o) => (o.description ? [[o.value, o.description]] : []))) }
+            : {}),
           ...(Object.keys(optionIcons).length > 0 ? { icons: optionIcons, triggerLabelOnly: true } : {}),
           ...(it.display ? { display: it.display } : {}),
           ...extras,
@@ -241,7 +245,16 @@ export function useToolbarItems(
         return [{
           type: 'custom',
           key,
-          render: () => <span className="px-2 text-sm font-semibold whitespace-nowrap text-foreground">{it.text}</span>,
+          render: () => (
+            <span
+              className={cn(
+                'px-2 text-sm whitespace-nowrap',
+                it.muted ? 'text-muted-foreground font-normal' : 'text-foreground font-semibold',
+              )}
+            >
+              {it.text}
+            </span>
+          ),
         }];
       case 'widget': {
         const Widget = widgetMap[it.widget];

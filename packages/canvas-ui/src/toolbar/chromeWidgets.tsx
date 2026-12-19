@@ -10,7 +10,7 @@
 import { select, type Canvas, type CanvasLayoutPreset } from '@invana/canvas';
 import { useCommandStates, usePlaybook } from '@invana/canvas-react';
 import { Button, FloatingPanel, Popover, PopoverContent, PopoverTrigger } from '@invana/ui';
-import { ChevronDown, EyeOff, Expand, Network, Shrink, Presentation, Workflow, Orbit, Share2 } from 'lucide-react';
+import { ChevronDown, EyeOff, Expand, Network, Shrink, Presentation, Workflow, Orbit, Share2, LayoutGrid } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
 
 import { ToolbarControls, Tooltipped } from '../components';
@@ -31,6 +31,7 @@ const PRESET_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   tree: Network,
   flow: Workflow,
   radial: Orbit,
+  packed: LayoutGrid,
 };
 
 /**

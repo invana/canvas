@@ -1,5 +1,5 @@
 /**
- * **Modeller — shape the model, with the draft in view.** `<ModellerApp>` framed on
+ * **Modeller — shape the model, with the draft in view.** `<ModellerApp>` on
  * the airways global model: the Type card, Legend, Find, the **Changes** panel, the
  * **Template** editor and a host's **Lens**, all on the rail.
  *
@@ -73,7 +73,7 @@ export const Modeller: Story = {
     );
     return (
       <div className="h-screen">
-        <ModellerApp data={data} title="Airways model" overrides={overrides} panels={panels} onReady={onReady}>
+        <ModellerApp data={data} summary={{ title: 'Airways model' }} overrides={overrides} panels={panels} onReady={onReady}>
           <UnsavedChangesBehaviour />
         </ModellerApp>
       </div>

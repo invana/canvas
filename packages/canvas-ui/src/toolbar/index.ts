@@ -14,7 +14,7 @@ export type { PlaybookPresentButtonProps } from './chromeWidgets';
 export { defineToolbarItems } from './defineToolbarItems';
 export { TOOLBAR_ITEM_CATALOG, resolveToolbarItem, catalogItems } from './catalog';
 export type { AuthoredToolbarItemSpec, ToolbarCommandName } from './defineToolbarItems';
-export type { ToolbarWidget, ToolbarWidgetOptionsSpec, ToolbarWidgetProps } from './widgets';
+export type { ToolHint, ToolHintOptions, ToolbarWidget, ToolbarWidgetOptionsSpec, ToolbarWidgetProps } from './widgets';
 export {
   CANVAS_TOOLBAR_ITEMS,
   EDGE_TYPE_TOOLBAR_ITEMS,

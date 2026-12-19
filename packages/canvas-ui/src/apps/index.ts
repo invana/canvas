@@ -6,6 +6,7 @@ export type { PointerToolsProps, PointerSelectOption } from '../toolbar/PointerT
 export { AppLayoutPopover, APP_LAYOUT_COMMAND } from '../shell/AppLayoutPopover';
 export { ZoomField } from '../toolbar/ZoomField';
 export type { ZoomFieldProps } from '../toolbar/ZoomField';
+export { APP_DOCK, APP_EDGE } from './dock';
 export { ExplorerApp } from './explorer/ExplorerApp';
 export type { ExplorerLayoutRun, ExplorerPolicies, ExplorerAppProps } from './explorer/ExplorerApp';
 export { GRAPH_COLLAPSE_COMMAND, GRAPH_EXPAND_COMMAND, newElementId, openAppPanel, openElementEditor } from '../menus/elementCommands';
@@ -17,9 +18,7 @@ export {
   EXPLORER_APP,
   EXPLORER_MENUS,
   EXPLORER_CENTRALITY,
-  EXPLORER_DOCK,
   EXPLORER_DOCK_ITEMS,
-  EXPLORER_EDGE,
   EXPLORER_IDS,
   EXPLORER_LAYOUT_PRESETS,
   EXPLORER_MODES,
@@ -40,8 +39,17 @@ export {
   MODELLER_CONFIG,
   MODELLER_MENUS,
   MODELLER_DETAIL_COMMAND,
+  MODELLER_NODE_TOOL_ITEM,
+  MODELLER_CONNECT_TOOL_ITEM,
+  MODELLER_STAGED_COMMAND,
+  MODELLER_ADD_TYPE_COMMAND,
+  MODELLER_MODES,
+  MODELLER_WORK_MODES,
+  MODELLER_LAYOUT_PRESETS,
+  SCHEMA_DEFAULT_ICON,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,
+  MODELLER_CONNECT_END_STATE,
   SCHEMA_FRAME_TYPE,
   SCHEMA_LAYER,
   SCHEMA_WILDCARD,
@@ -83,9 +91,16 @@ export type {
   DagTones,
 } from './visualiser';
 export type {
+  ModellerCard,
   ModellerConnect,
+  ModellerPendingConnect,
+  ModellerAddType,
+  ModellerPlaced,
+  ModellerRailSlot,
+  ModellerChangesSlot,
   ModellerAppProps,
   ModellerSelection,
+  ModellerSummary,
   DetailConfigOptions,
   DetailStructureBuilder,
   DetailTemplates,

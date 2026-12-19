@@ -135,8 +135,11 @@ function ToolbarView({
   folded,
   onFold,
   mode,
+  grouped = false,
 }: {
   spec: ToolbarSpec;
+  /** Drawn inside a shared positioner with other toolbars on its anchor ({@link Toolbars}) — no positioner of its own. */
+  grouped?: boolean;
   /** The board's mode; items limited to other modes are left out. */
   mode: string | null;
   canvas: Canvas;
@@ -181,9 +184,7 @@ function ToolbarView({
   const fill = stretches(spec);
   const width = spec.width;
 
-  return (
-    // The positioner lets the canvas keep every pointer event its content doesn't claim.
-    <div style={{ ...placement(spec), zIndex, pointerEvents: 'none' }}>
+  const panel = (
       <div
         style={width !== undefined ? { width } : undefined}
         className={cn(
@@ -212,8 +213,23 @@ function ToolbarView({
           </ToolbarSizeContext.Provider>
         </div>
       </div>
-    </div>
   );
+  if (grouped) return panel;
+  return (
+    // The positioner lets the canvas keep every pointer event its content doesn't claim.
+    <div style={{ ...placement(spec), zIndex, pointerEvents: 'none' }}>{panel}</div>
+  );
+}
+
+/**
+ * The positioner key of a toolbar over the canvas: toolbars that share an
+ * anchor and offset share one, so they sit **side by side** instead of on top
+ * of each other — a tool pill and a summary chip both at `top-left`. A toolbar
+ * with `insets` or `stretch` places itself, alone.
+ */
+function placementKey(id: string, spec: ToolbarSpec): string {
+  if (spec.insets || stretches(spec)) return `own:${id}`;
+  return `${anchorOf(spec)}|${JSON.stringify(spec.offset ?? 8)}`;
 }
 
 /**
@@ -223,6 +239,11 @@ function ToolbarView({
  * an imported state, the Studio). Toolbars in a `header-*` / `footer-*` region
  * are left to {@link RegionToolbars}; a custom shell that doesn't mount it won't
  * show them.
+ *
+ * Toolbars that share an anchor and offset (no `insets`, no `stretch`) sit
+ * **side by side** in one positioner — the app's own toolbar for that region
+ * (saved under the region's name) first, then the rest in definition order: a tool pill and a
+ * summary chip both `top-left` read as two bars, not one on top of the other.
  *
  * Mount it once **inside** the `<Canvas>` / `<GraphCanvas>` (whose host is the
  * positioned ancestor the panels pin to). `GraphCanvasApp` mounts it for you.
@@ -243,21 +264,43 @@ export function Toolbars({ zIndex = 5, canvas }: ToolbarsProps): ReactNode {
     if (spec.collapsible && isFolded(id, spec)) for (const other of spec.collapsible.hides ?? []) hidden.add(other);
   }
 
+  // Shown toolbars, grouped by where they sit; a group of one draws as before.
+  const groups = new Map<string, [string, ToolbarSpec][]>();
+  for (const [id, spec] of Object.entries(panels)) {
+    if (spec.visible === false || hidden.has(id) || !inAppMode(spec.modes, mode) || rowOf(spec.region) !== null) continue;
+    const key = placementKey(id, spec);
+    groups.set(key, [...(groups.get(key) ?? []), [id, spec]]);
+  }
+  const view = ([id, spec]: [string, ToolbarSpec], grouped: boolean) => (
+    <ToolbarView
+      key={id}
+      spec={spec}
+      canvas={resolved}
+      zIndex={zIndex}
+      folded={isFolded(id, spec)}
+      mode={mode}
+      grouped={grouped}
+      onFold={(next) => setFolded((f) => ({ ...f, [id]: next }))}
+    />
+  );
+
   return (
     <>
-      {Object.entries(panels).map(([id, spec]) =>
-        spec.visible === false || hidden.has(id) || !inAppMode(spec.modes, mode) || rowOf(spec.region) !== null ? null : (
-          <ToolbarView
-            key={id}
-            spec={spec}
-            canvas={resolved}
-            zIndex={zIndex}
-            folded={isFolded(id, spec)}
-            mode={mode}
-            onFold={(next) => setFolded((f) => ({ ...f, [id]: next }))}
-          />
-        ),
-      )}
+      {[...groups.entries()].map(([key, members]) => {
+        if (members.length === 1) return view(members[0]!, false);
+        const first = members[0]![1];
+        const anchor = anchorOf(first);
+        const column = anchor === 'left' || anchor === 'right';
+        return (
+          // One positioner for the anchor; the toolbars flow along its free edge, 8 px apart.
+          <div key={key} style={{ ...placement(first), zIndex, pointerEvents: 'none' }}>
+            <div className={cn('flex gap-2', column ? 'flex-col' : 'items-start', anchor.startsWith('bottom') && 'items-end')}>
+              {/* An app's own toolbar for the region (saved under the region's name) leads; the rest follow in definition order. */}
+              {[...members].sort(([a], [b]) => Number(b === anchor) - Number(a === anchor)).map((m) => view(m, true))}
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }

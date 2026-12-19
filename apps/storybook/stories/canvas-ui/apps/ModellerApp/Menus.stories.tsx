@@ -7,7 +7,10 @@
  * | a type | Inspect · Centre on it · Pin · Hide · Copy id |
  * | an edge | Inspect · Select its two ends · Hide |
  * | two or more selected | Pin all · Hide · Clear selection |
- * | the canvas | **Detail** ▸ (circles · cards · schema) · **Edges** ▸ (straight · orthogonal · curved · rounded) · Fit · Lock |
+ * | the canvas | Layout… · **Detail** ▸ (circles · cards · schema) · **Edges** ▸ (straight · orthogonal · curved · rounded) · Fit to screen │ Collapse every model · Expand every model │ Undo · Redo │ Present · Minimap ✓ · Background grid ✓ · Highlight neighbours ✓ · Lock the view │ Export… |
+ *
+ * *Node type here* (N) heads the canvas menu when the host passes `addType`
+ * (see `NodeTool`); this host passes none, so the row is left out.
  *
  * The board writes nothing to the schema — the host's `data` does — so the verbs
  * that write are the host's, added by key. This story adds **Delete from the
@@ -48,7 +51,7 @@ export const Menus: Story = {
     return (
       <div className="flex h-screen">
         <div className="min-w-0 flex-1">
-          <ModellerApp data={data} title="Right-click a type, an edge or the canvas" overrides={overrides} onReady={onReady} />
+          <ModellerApp data={data} summary={{ title: 'Right-click a type, an edge or the canvas' }} overrides={overrides} onReady={onReady} />
         </div>
         <PanelBox title="Host commands" className="w-64 shrink-0">
           {log.length ? log.map((line, i) => <Eyebrow key={`${i}-${line}`}>{line}</Eyebrow>) : <Eyebrow>nothing yet</Eyebrow>}

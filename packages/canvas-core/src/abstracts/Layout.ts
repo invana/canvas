@@ -40,6 +40,7 @@
 
 import { EventEmitter } from '../state/events/EventEmitter';
 import type { Layer } from './Layer';
+import type { FitViewOptions } from './Camera';
 
 /**
  * Why the run ended.
@@ -127,11 +128,12 @@ export interface LayoutRunOptions {
    *
    * `true` fits with the default padding (80 screen px); `{ padding }` sets
    * it, and `{ maxZoom }` stops the fit zooming in past that scale (`1` keeps
-   * a small graph at its drawn size). Fitters that would otherwise frame on `end` (the `fitOnLoad`
+   * a small graph at its drawn size); `{ minZoom, align }` floor the zoom and
+   * place what no longer fits (see `FitViewOptions`). Fitters that would otherwise frame on `end` (the `fitOnLoad`
    * auto-fitter, the React layout wrappers' `fitPadding`) skip such a run —
    * it already owns the camera. Ignored when {@link preserveCamera} is set.
    */
-  fitCamera?: boolean | { padding?: number; maxZoom?: number };
+  fitCamera?: boolean | ({ padding?: number } & FitViewOptions);
   /**
    * Solve from scratch: ignore the nodes' stored positions as starting points
    * (pinned nodes still hold). For an iterative layout that settles from where

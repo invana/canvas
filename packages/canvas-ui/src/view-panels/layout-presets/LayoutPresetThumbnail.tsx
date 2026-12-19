@@ -13,7 +13,15 @@ export interface LayoutPresetThumbnailProps {
 
 const RING_ANGLES = [0, 1, 2, 3, 4].map((i) => (i * 2 * Math.PI) / 5 - Math.PI / 2);
 
-/** The layout's shape in a 120 × 64 box: a network, a tree, a flow or rings. */
+/** Packed: four group frames in a 2 × 2 block, x · y · width · height. */
+const PACKED_FRAMES: ReadonlyArray<readonly [number, number, number, number]> = [
+  [14, 6, 52, 24],
+  [72, 6, 34, 24],
+  [14, 36, 34, 22],
+  [54, 36, 52, 22],
+];
+
+/** The layout's shape in a 120 × 64 box: a network, a tree, a flow, rings or packed frames. */
 export function LayoutPresetThumbnail({ picture, className }: LayoutPresetThumbnailProps) {
   return (
     <svg viewBox="0 0 120 64" aria-hidden="true" className={cn('h-16 w-full text-muted-foreground', className)}>
@@ -27,6 +35,8 @@ export function LayoutPresetThumbnail({ picture, className }: LayoutPresetThumbn
               <path d={`M74 ${y}C88 ${y} 88 ${y - 6} 102 ${y - 6}M74 ${y}C88 ${y} 88 ${y + 6} 102 ${y + 6}`} />
             </g>
           ))}
+        {picture === 'packed' &&
+          PACKED_FRAMES.map(([x, y, w, h]) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx={3} />)}
         {picture === 'radial' && (
           <>
             <circle cx={60} cy={32} r={14} strokeDasharray="2 3" />
@@ -62,6 +72,13 @@ export function LayoutPresetThumbnail({ picture, className }: LayoutPresetThumbn
             ))}
           </>
         )}
+        {picture === 'packed' &&
+          PACKED_FRAMES.map(([x, y, w, h]) => (
+            <g key={`${x}-${y}`}>
+              <circle cx={x + 9} cy={y + h / 2 + 2} r={2.5} />
+              <circle cx={x + w - 9} cy={y + h / 2 + 2} r={2.5} />
+            </g>
+          ))}
         {picture === 'radial' && (
           <>
             <circle cx={60} cy={32} r={5} />

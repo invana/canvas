@@ -47,9 +47,6 @@ export const WORK_MODES: readonly string[] = ['explore', 'edit', 'annotate'];
 /** The modes that yield the board to the drawing. */
 export const VIEW_MODES: readonly string[] = ['focus', 'present'];
 
-/** The board's edge margin and its view dock: the minimap over a bar, one width. */
-export const EXPLORER_EDGE = 12;
-export const EXPLORER_DOCK = { width: 232, minimapHeight: 116, barHeight: 32 } as const;
 
 /** Ids the board registers its pieces under — config and commands key on them. */
 export const EXPLORER_IDS = {

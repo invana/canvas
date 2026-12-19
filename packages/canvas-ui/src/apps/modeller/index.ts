@@ -1,5 +1,6 @@
 export { ModellerApp } from './ModellerApp';
-export type { ModellerConnect, ModellerAppProps, ModellerSelection } from './ModellerApp';
+export type { ModellerCard } from './ModellerCard';
+export type { ModellerAddType, ModellerPlaced, ModellerChangesSlot, ModellerRailSlot, ModellerConnect, ModellerPendingConnect, ModellerAppProps, ModellerSelection, ModellerSummary } from './ModellerApp';
 export { detailConfig, useDetailTemplates } from './detailTemplates';
 export type {
   DetailConfigOptions,
@@ -16,8 +17,17 @@ export {
   MODELLER_CONFIG,
   MODELLER_MENUS,
   MODELLER_DETAIL_COMMAND,
+  MODELLER_NODE_TOOL_ITEM,
+  MODELLER_CONNECT_TOOL_ITEM,
+  MODELLER_STAGED_COMMAND,
+  MODELLER_ADD_TYPE_COMMAND,
+  MODELLER_MODES,
+  MODELLER_WORK_MODES,
+  MODELLER_LAYOUT_PRESETS,
+  SCHEMA_DEFAULT_ICON,
   SCHEMA_DETAIL,
   SCHEMA_FRAME_EMPTY_TYPE,
+  MODELLER_CONNECT_END_STATE,
   SCHEMA_FRAME_TYPE,
   SCHEMA_LAYER,
   SCHEMA_WILDCARD,

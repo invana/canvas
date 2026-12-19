@@ -5,15 +5,26 @@
  * type's card, dot and icon wear its own `data.hue` — slots of the theme's
  * categorical ramp, so the whole board follows the theme.
  *
- * | Level | A type is drawn as | Structure |
- * |---|---|---|
- * | `high` | an icon circle ringed in its hue | `labelDot` |
- * | `medium` | a card: icon, name, frame, description, key, badge | `labelCard` |
- * | `low` | its schema card, one row per property | `schema:<type>` from `schemaCardStructure` |
+ * | Level | Menu label | A type is drawn as | Structure |
+ * |---|---|---|---|
+ * | `high` | Circles | an icon circle ringed in its hue, its name bold under it | `labelDot` |
+ * | `medium` | Cards | a card: icon, name, frame, description, `n properties · key x`, badge | `labelCard` |
+ * | `low` | Schema | its schema card, one row per property | `schema:<type>` from `schemaCardStructure` |
+ *
+ * A type with no `data.icon` draws `lucide/hexagon`. A host-passed
+ * `data.change` marks a staged type on the card and schema levels: `added` a
+ * green chip and dashed green border, `changed` an amber chip and border. The
+ * selection is an outline in the theme's accent. A frame's tab is rounded
+ * and carries its record's `data.version` as a muted second run
+ * (`AirRoutes  v1 · v2 draft`). Edges are labelled with `data.label`, else
+ * their `type`.
  */
 
 import type { CanvasConfig } from '@invana/canvas';
+import type { AppModeSpec } from '@invana/canvas-react';
+import type { GraphEdge, LayoutPresetSpec } from '@invana/graph';
 import type { AppMenus } from '../../menus/AppContextMenus';
+import { APP_DOCK, APP_EDGE } from '../dock';
 import type { AppSpec } from '../../shell/appSpec';
 import type { DetailTemplates } from './detailTemplates';
 
@@ -33,8 +44,23 @@ export const SCHEMA_LAYER = 'graph';
 export type SchemaDetailLevel = 'high' | 'medium' | 'low';
 
 const HUE = { bind: 'data.hue', categorical: true } as const;
+/** A staged type's mark colour, host-passed `data.change`: `added` green, `changed` amber (the design's success / warning). */
+const CHANGE = { bind: 'data.change', map: { added: 0x22c55e, changed: 0xf59e0b } } as const;
+/** An `added` type's border is dashed; a `changed` one solid. */
+const CHANGE_DASH = { bind: 'data.change', map: { added: [5, 4] } } as const;
 
-const frameLabel = { fontSize: 13, fontWeight: 700, colorRole: 'heading', placement: 'inside-center' } as const;
+/**
+ * The node state a connect drag's two ends wear — the source and the type
+ * under the cursor (and a pending line's ends): an outline in the theme's accent.
+ */
+export const MODELLER_CONNECT_END_STATE = 'connect-end';
+
+/** An outline in the theme's accent, a hair off the card — the selection, and a connect drag's ends. */
+const accentRing = (id: string) => ({ kind: 'ring', id, colorRole: 'accent', color: 0x52e086, width: 2, gap: 2, alpha: 1 }) as const;
+
+const frameLabel = { fontSize: 12, fontWeight: 700, colorRole: 'heading', placement: 'inside-center' } as const;
+/** The glyph a type without `data.icon` draws. */
+export const SCHEMA_DEFAULT_ICON = 'lucide/hexagon';
 const frameStyling = (name: string) => ({
   name,
   fillRole: 'muted',
@@ -46,7 +72,15 @@ const frameStyling = (name: string) => ({
   strokeWidth: 1.5,
   label: frameLabel,
 });
-const frameGroup = (padding: number) => ({ autoFit: true, padding, headerHeight: 28, tabSkew: 12, showToggle: false });
+/** A frame: fitted round its types, a rounded tab with the name and the host's `data.version` beside it. */
+const frameGroup = (padding: number) => ({
+  autoFit: true,
+  padding,
+  headerHeight: 28,
+  tabSkew: 0,
+  tabNote: '{data.version}',
+  showToggle: false,
+});
 
 /** The config `<ModellerApp>` mounts on, Detail `medium` merged in by the board. */
 export const MODELLER_CONFIG = {
@@ -59,7 +93,8 @@ export const MODELLER_CONFIG = {
         frame: {
           name: 'frame',
           kind: 'simple',
-          shape: { kind: 'tabbed-rect', width: 220, height: 80, tabWidth: 120, tabHeight: 28, cornerRadius: 10 },
+          // No `tabWidth`: the tab fits its title and `data.version` note, open or collapsed.
+          shape: { kind: 'tabbed-rect', width: 220, height: 80, tabHeight: 28, cornerRadius: 10, tabCornerRadius: 6 },
           slots: { label: true },
         },
         labelDot: {
@@ -71,8 +106,9 @@ export const MODELLER_CONFIG = {
           bgRole: 'cardBg',
           strokeLookup: HUE,
           strokeWidth: 3,
+          strokeMark: { lookup: CHANGE, dash: CHANGE_DASH },
           elements: [
-            { id: 'icon', type: 'icon', x: 16, y: 16, size: 28, bind: 'data.icon', colorLookup: HUE, strokeWidth: 2 },
+            { id: 'icon', type: 'icon', x: 16, y: 16, size: 28, bind: 'data.icon', icon: SCHEMA_DEFAULT_ICON, colorLookup: HUE, strokeWidth: 2 },
             {
               id: 'name',
               type: 'text',
@@ -80,8 +116,8 @@ export const MODELLER_CONFIG = {
               y: 54,
               bind: 'data.label',
               anchor: 'center',
-              fontSize: 12,
-              fontWeight: 600,
+              fontSize: 13,
+              fontWeight: 700,
               colorRole: 'heading',
               maxWidth: 140,
             },
@@ -96,10 +132,52 @@ export const MODELLER_CONFIG = {
           bgRole: 'cardBg',
           strokeRole: 'stroke',
           strokeWidth: 1,
+          // A staged type: green dashed when `added`, amber when `changed`.
+          strokeMark: { lookup: CHANGE, width: 1.5, dash: CHANGE_DASH },
           elements: [
             { id: 'tile', type: 'rect', x: 14, y: 14, width: 36, height: 36, cornerRadius: 8, fillLookup: HUE, fillAlpha: 0.16 },
-            { id: 'icon', type: 'icon', x: 22, y: 22, size: 20, bind: 'data.icon', colorLookup: HUE, strokeWidth: 2 },
-            { id: 'name', type: 'text', x: 60, y: 0, bind: 'data.label', fontSize: 15, fontWeight: 700, colorRole: 'heading', maxWidth: 190 },
+            { id: 'icon', type: 'icon', x: 22, y: 22, size: 20, bind: 'data.icon', icon: SCHEMA_DEFAULT_ICON, colorLookup: HUE, strokeWidth: 2 },
+            // The name runs the card's width, or stops short of the change chip.
+            { id: 'name', type: 'text', x: 60, y: 0, bind: 'data.label', unless: 'data.change', fontSize: 15, fontWeight: 700, colorRole: 'heading', maxWidth: 190 },
+            {
+              id: 'name-changed',
+              type: 'text',
+              x: 60,
+              y: 0,
+              bind: 'data.label',
+              requires: 'data.change',
+              fontSize: 15,
+              fontWeight: 700,
+              colorRole: 'heading',
+              maxWidth: 124,
+            },
+            // `added` / `changed`: a tinted chip outlined in the change's colour, top right.
+            {
+              id: 'change-chip',
+              type: 'rect',
+              x: 196,
+              y: 12,
+              width: 54,
+              height: 18,
+              cornerRadius: 5,
+              fillLookup: CHANGE,
+              fillAlpha: 0.14,
+              strokeLookup: CHANGE,
+              strokeWidth: 1,
+              requires: 'data.change',
+            },
+            {
+              id: 'change-text',
+              type: 'text',
+              x: 223,
+              y: 7,
+              bind: 'data.change',
+              requires: 'data.change',
+              anchor: 'center',
+              fontSize: 10,
+              fontWeight: 600,
+              colorLookup: CHANGE,
+            },
             {
               id: 'frame',
               type: 'text',
@@ -173,7 +251,30 @@ export const MODELLER_CONFIG = {
         [SCHEMA_FRAME_EMPTY_TYPE]: { structure: 'frame', styling: 'frameEmpty', bindings: { label: 'data.name' } },
         [SCHEMA_WILDCARD]: { structure: 'labelCard', styling: 'label', bindings: {} },
       },
-      edge: { style: { strokeWidth: 1.5, strokeAlpha: 0.85, arrowTargetShape: 'triangle', arrowTargetSize: 6 } },
+      node: {
+        state: {
+          // The selection is an accent outline — not the canonical yellow ring and halo, and unlike a staged type's mark.
+          selected: { decorations: [accentRing('canonical-select-ring')] },
+          [MODELLER_CONNECT_END_STATE]: { decorations: [accentRing('modeller-connect-end')] },
+          // A type a connect drag cannot land on (the host's `connect.canDrop`).
+          dimmed: { bgAlpha: 0.35 },
+        },
+      },
+      edge: {
+        style: {
+          strokeWidth: 1.5,
+          strokeAlpha: 0.85,
+          arrowTargetShape: 'triangle',
+          arrowTargetSize: 6,
+          // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
+          labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
+          labelFontSize: 10,
+          labelFontWeight: 600,
+          labelAlpha: 0.85,
+          // Circles pack edges tight; the names come in once the board is readable.
+          labelMinZoom: 0.5,
+        },
+      },
     },
   },
   layouts: {
@@ -184,10 +285,17 @@ export const MODELLER_CONFIG = {
       defaultNodeSize: { width: 264, height: 116 },
       nodeSpacing: 90,
       layerSpacing: 200,
+      // Each model's types flow right inside its frame; the frames pack in a block.
+      packGroups: true,
+      packAspectRatio: 1.6,
+      packSpacing: 80,
     },
   },
   behaviours: {
     hover: { enabled: true, state: 'highlighted', degree: 1, direction: 'both' },
+    // Select ▾'s Lasso and Box kinds switch these on through `select.mode`.
+    'brush-select': { enabled: false },
+    'lasso-select': { enabled: false },
     pan: { enabled: true },
     wheel: { enabled: true },
     'drag-node': { enabled: true },
@@ -225,19 +333,74 @@ export const SCHEMA_DETAIL: DetailTemplates<SchemaDetailLevel> = {
     medium: level('labelCard', 30, { width: 264, height: 116 }, 90, 200),
     low: level('schema:*', 32, { width: 300, height: 240 }, 110, 240),
   },
-  options: { high: 'High — circles', medium: 'Medium — cards', low: 'Low — schema cards' },
+  options: { high: 'Circles', medium: 'Cards', low: 'Schema' },
+  descriptions: {
+    high: 'A model folds to one node',
+    medium: 'A card per type (the default)',
+    low: 'Every property with its type and key',
+  },
   initial: 'medium',
 };
 
-/** The panels a Modeller opens: the clicked element, Legend, Find. */
+/**
+ * The panels a Modeller opens, in rail order: the clicked type (info), Find
+ * (list), then Export apart. `<ModellerApp>` adds the host's Lens (globe) and
+ * Changes (±, with the staged badge) between Find and Export when the host
+ * passes them.
+ */
 const MODELLER_PANELS: NonNullable<AppSpec['panels']> = [
-  { id: 'element', component: 'element', title: 'Type', icon: 'properties' },
-  { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend' },
-  { id: 'find', component: 'find', title: 'Find', icon: 'search' },
+  { id: 'element', component: 'element', title: 'Type', icon: 'info' },
+  { id: 'find', component: 'find', title: 'Find', icon: 'list' },
+  { id: 'export', component: 'export', title: 'Export', icon: 'download', separatorBefore: true },
+];
+
+/** The board's modes: Model (the tools) and Present (the chrome steps aside; Esc or ⌘\ returns). */
+export const MODELLER_MODES: readonly AppModeSpec[] = [
+  { id: 'model', label: 'Model', icon: 'pencil', description: 'Arrange, connect and add types' },
+  {
+    id: 'present',
+    label: 'Present',
+    icon: 'presentation',
+    description: 'Just the model — no tools',
+    group: 'view',
+    shortcut: { key: '\\', mod: true },
+  },
+];
+
+/** The modes with chrome: the pill, the chip, the rail and the dock show only in these. */
+export const MODELLER_WORK_MODES: string[] = ['model'];
+
+/**
+ * The board's layout presets, all on its `elk` layout — what *Layout…* offers.
+ *
+ * | Preset | A model's types | The models |
+ * |---|---|---|
+ * | Flow → | layered, left to right | packed in a block |
+ * | Tree ↓ | layered, top to bottom | packed in a block |
+ * | Packed | packed, no flow | packed in a block |
+ */
+export const MODELLER_LAYOUT_PRESETS: readonly LayoutPresetSpec[] = [
+  { id: 'flow', label: 'Flow →', layoutId: 'elk', layout: { algorithm: 'layered', direction: 'RIGHT', packGroups: true }, defaults: {}, options: {} },
+  { id: 'tree', label: 'Tree ↓', layoutId: 'elk', layout: { algorithm: 'layered', direction: 'DOWN', packGroups: true }, defaults: {}, options: {} },
+  { id: 'packed', label: 'Packed', layoutId: 'elk', layout: { algorithm: 'rectpacking' }, defaults: {}, options: {} },
 ];
 
 /** The command `<ModellerApp>` registers while mounted: the Detail level, as a choice. Its menu row is a submenu of the levels. */
 export const MODELLER_DETAIL_COMMAND = 'modeller.detail';
+
+/**
+ * The command `<ModellerApp>` registers when the host passes `changes`: the
+ * host's staged count as text (`3`), `null` when nothing is staged — the
+ * Changes rail icon's badge.
+ */
+export const MODELLER_STAGED_COMMAND = 'modeller.staged';
+
+/**
+ * The command `<ModellerApp>` registers when the host passes `addType`: place a
+ * type at the right-click point (`args.target.world`), naming the frame under
+ * it — the board menu's *Node type here*.
+ */
+export const MODELLER_ADD_TYPE_COMMAND = 'modeller.addType';
 
 /**
  * The board's right-click menus, as item-catalog keys: a type, an edge type, a
@@ -251,15 +414,32 @@ export const MODELLER_DETAIL_COMMAND = 'modeller.detail';
  * | type | Inspect · Centre on it · Pin · Hide · Copy id |
  * | edge type | Inspect · Select its two ends · Hide |
  * | selection | Pin all · Hide · Clear selection |
- * | canvas | Detail ▸ (circles · cards · schema) · Edges ▸ (four routings) · Fit · Lock the view |
+ * | canvas | Node type here (with `addType`) · Layout… · Detail ▸ · Edges ▸ · Fit to screen · Collapse / Expand every model · Undo · Redo · Present · Minimap · Background grid · Highlight neighbours · Lock the view · Export… |
+ *
+ * A row whose command is not registered is left out: *Node type here* shows
+ * only when the host passes `addType`, *Present* only on the floating board.
  */
 export const MODELLER_MENUS: Required<AppMenus> = {
   canvas: [
+    { type: 'command', key: 'add-here', command: MODELLER_ADD_TYPE_COMMAND, label: 'Node type here', shortcut: 'N' },
+    'layout-menu',
     { type: 'choice', key: 'detail', command: MODELLER_DETAIL_COMMAND, label: 'Detail' },
     { key: 'edge-type', args: { types: ['straight', 'orth', 'bezier', 'rounded'] } },
-    { type: 'divider', key: 'd-view' },
     { key: 'fit', label: 'Fit to screen', shortcut: '⇧1' },
+    { type: 'divider', key: 'd-models' },
+    { key: 'collapse-all', label: 'Collapse every model' },
+    { key: 'expand-all', label: 'Expand every model' },
+    { type: 'divider', key: 'd-history' },
+    { key: 'undo', shortcut: '⌘Z' },
+    { key: 'redo', shortcut: '⇧⌘Z' },
+    { type: 'divider', key: 'd-view' },
+    'present',
+    'show-minimap',
+    'show-background',
+    'highlight-neighbours',
     { key: 'lock', label: 'Lock the view' },
+    { type: 'divider', key: 'd-export' },
+    'export',
   ],
   node: [
     { type: 'panel', key: 'inspect', panel: 'element', label: 'Inspect', shortcut: '↵' },
@@ -282,7 +462,14 @@ export const MODELLER_MENUS: Required<AppMenus> = {
  */
 export const MODELLER_APP: AppSpec = { layout: 'framed', panels: MODELLER_PANELS, menus: MODELLER_MENUS };
 
-/** The app's JSON, floating: tools and history top left, the view dock bottom left, the panel rail top right. */
+/**
+ * The app's JSON, floating — `<ModellerApp>`'s default: the tool pill top left
+ * (Select ▾ · Hand | node type · connect, added by the app when the host passes
+ * `addType` / `connect` | undo · redo · redraw | Present), the summary chip
+ * beside it (drawn by the app), the minimap over `zoom · fit · lock` bottom
+ * left, the panel rail top right. All of it shows in Model mode only: Present
+ * clears the board.
+ */
 export const MODELLER_FLOATING: AppSpec = {
   layout: 'floating',
   panels: MODELLER_PANELS,
@@ -290,8 +477,40 @@ export const MODELLER_FLOATING: AppSpec = {
   regions: {
     'top-left': {
       surface: 'hairline',
-      items: ['pointer-tools', { type: 'divider', key: 'd-history' }, 'undo', 'redo', 'redraw'],
+      offset: APP_EDGE,
+      modes: MODELLER_WORK_MODES,
+      items: [
+        'pointer-tools',
+        { type: 'divider', key: 'd-tools' },
+        { type: 'divider', key: 'd-history' },
+        'undo',
+        'redo',
+        'redraw',
+        { type: 'divider', key: 'd-present' },
+        'present',
+      ],
     },
-    'bottom-left': { surface: 'hairline', items: ['zoom-field', 'fit', 'lock'] },
+    'top-right': { rail: true, orientation: 'vertical', surface: 'hairline', modes: MODELLER_WORK_MODES },
+    'bottom-left': {
+      surface: 'hairline',
+      offset: APP_EDGE,
+      width: APP_DOCK.width,
+      modes: MODELLER_WORK_MODES,
+      items: ['zoom-field', 'fit', 'lock'],
+    },
   },
 };
+
+/**
+ * The pill's node tool, placed after the pointer tools when the host passes
+ * `addType` — the catalog's `node-tool` (`tool.active` → `add`) with the
+ * board's hexagon.
+ */
+export const MODELLER_NODE_TOOL_ITEM = { key: 'node-tool', icon: 'hexagon', label: 'Node type (N)', after: 'd-tools' } as const;
+
+/**
+ * The pill's connect tool, after the node tool when the host passes `connect`
+ * — the catalog's `connect-tool` (`tool.active` → `connect`); the label is the
+ * host's `connect.label`.
+ */
+export const MODELLER_CONNECT_TOOL_ITEM = { key: 'connect-tool', icon: 'share', label: 'Connect (C)', before: 'd-history' } as const;

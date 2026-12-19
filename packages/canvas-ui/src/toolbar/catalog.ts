@@ -15,7 +15,9 @@ import { defineToolbarItems } from './defineToolbarItems';
  *   `history.*` (graph edits included on a `GraphCanvas` — one log);
  * - `GraphCanvas`: `select.mode`, `graph.edgeType`, undoable `graph.clear` /
  *   `graph.erase`, `clipboard.*`, and the modeller tool `tool.active` /
- *   `tool.nodeKind` (the store's `interaction.viewMode`);
+ *   `tool.nodeKind` (the store's `interaction.viewMode`), `graph.collapseAll` /
+ *   `graph.expandAll`;
+ * - `<AppModes>` while mounted: `app.mode` (`present`);
  * - on a plain `Canvas`: `<GraphClipboardProvider>` while mounted adds
  *   `clipboard.*` / `graph.erase`;
  * - `<CanvasThemeSync>` under a `<ThemeProvider>`: `theme.toggle`.
@@ -107,6 +109,11 @@ const ITEMS = defineToolbarItems([
   // Modeller
   { type: 'choice', key: 'tool', command: 'tool.active', label: 'Tool', display: 'segmented' },
   { type: 'choice', key: 'node-kind', command: 'tool.nodeKind', label: 'Shape' },
+  // One tool each, on `tool.active` — pressed while it is in hand. N · C are `<AppToolKeys>`' defaults.
+  { type: 'toggle', key: 'node-tool', command: 'tool.active', args: { value: 'add' }, icon: 'node-add', label: 'Add node (N)' },
+  { type: 'toggle', key: 'connect-tool', command: 'tool.active', args: { value: 'connect' }, icon: 'connect', label: 'Connect (C)' },
+  // App modes — the board's `<AppModes>` holds `app.mode`; Esc comes back.
+  { type: 'toggle', key: 'present', command: 'app.mode', args: { value: 'present' }, icon: 'presentation', label: 'Present', shortcut: '⌘\\' },
   // Menu verbs — a right-click menu adds `args.target` (what was clicked); `{type}` in a label is the target's.
   { type: 'command', key: 'add-here', command: 'element.add', label: 'Add a node here', shortcut: 'N' },
   { type: 'command', key: 'edit-element', command: 'element.edit', label: 'Edit' },
@@ -124,6 +131,9 @@ const ITEMS = defineToolbarItems([
   { type: 'command', key: 'clear-selection', command: 'select.clear', label: 'Clear selection', shortcut: 'Esc' },
   { type: 'toggle', key: 'show-minimap', command: 'layer.visible', args: { id: 'minimap' }, icon: 'minimap', label: 'Minimap' },
   { type: 'toggle', key: 'show-background', command: 'layer.visible', args: { id: 'background' }, icon: 'grid', label: 'Background grid' },
+  { type: 'toggle', key: 'highlight-neighbours', command: 'behaviour.toggle', args: { id: 'hover' }, icon: 'highlight', label: 'Highlight neighbours' },
+  { type: 'command', key: 'collapse-all', command: 'graph.collapseAll', label: 'Collapse all groups' },
+  { type: 'command', key: 'expand-all', command: 'graph.expandAll', label: 'Expand all groups' },
   { type: 'panel', key: 'export', panel: 'export', icon: 'download', label: 'Export…', shortcut: '⇧⌘E' },
   // Widgets — each draws itself; `options` override by key (`{ key: 'export-image', options: { filename } }`).
   { type: 'widget', key: 'export-image', widget: 'export-image' },

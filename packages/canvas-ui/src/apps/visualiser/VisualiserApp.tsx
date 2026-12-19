@@ -232,7 +232,7 @@ export function VisualiserApp({
   // `fixed` keeps the seeded columns: frame them, never lay them out.
   useEffect(() => {
     if (!canvas || layout !== 'fixed' || data.nodes.length === 0) return;
-    const id = requestAnimationFrame(() => canvas.fitView(FIT.padding, FIT.maxZoom));
+    const id = requestAnimationFrame(() => canvas.fitView(FIT.padding, { maxZoom: FIT.maxZoom }));
     return () => cancelAnimationFrame(id);
   }, [canvas, layout, data]);
 
@@ -259,7 +259,7 @@ export function VisualiserApp({
       if (canvas.store.view.getState().runtime.layout.running) return;
       raf = requestAnimationFrame(() => {
         raf = null;
-        canvas.fitView(FIT.padding, FIT.maxZoom);
+        canvas.fitView(FIT.padding, { maxZoom: FIT.maxZoom });
       });
     });
     observer.observe(el);
@@ -270,7 +270,7 @@ export function VisualiserApp({
     // the canvas's own re-layout as the data lands, which carries no fit.
     const offEnd = canvas.events.on('layout:run:end', ({ reason }) => {
       if (reason !== 'settled' || handedOver.current) return;
-      requestAnimationFrame(() => canvas.fitView(FIT.padding, FIT.maxZoom));
+      requestAnimationFrame(() => canvas.fitView(FIT.padding, { maxZoom: FIT.maxZoom }));
     });
     return () => {
       observer.disconnect();

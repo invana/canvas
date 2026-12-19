@@ -96,3 +96,55 @@ describe('GraphLayer — collapse hides members', () => {
     expect(layer.store.isNodeVisible('c2')).toBe(false);
   });
 });
+
+/**
+ * A collapsed group hides the self-loops its members carry: re-routed to the
+ * frame, `airport → airport` would draw a stub and a label over the tab (F31a of
+ * rfc:feat-2026-12-18-the-modeller-board-wears-the-old-chrome).
+ */
+describe('GraphLayer — collapse hides members’ self-loops', () => {
+  function mountLoops(): GraphLayer {
+    const canvas = new Canvas();
+    canvas.initWithRenderer(new HeadlessRenderer(), 800, 600);
+    const layer = new GraphLayer({
+      id: 'graph',
+      options: {
+        initData: {
+          nodes: [
+            { type: 'node', id: 'g', position: { x: 0, y: 0 }, style: { shape: { kind: 'rect', width: 80, height: 60 }, group: { autoFit: true, padding: 20 } } },
+            { type: 'node', id: 'c1', parentId: 'g', position: { x: -50, y: 0 } },
+            { type: 'node', id: 'c2', parentId: 'g', position: { x: 50, y: 0 } },
+            { type: 'node', id: 'out', position: { x: 300, y: 0 } },
+          ],
+          edges: [
+            { id: 'member-loop', type: 'edge', source: 'c1', target: 'c1' },
+            { id: 'inner', type: 'edge', source: 'c1', target: 'c2' },
+            { id: 'outer-loop', type: 'edge', source: 'out', target: 'out' },
+            { id: 'across', type: 'edge', source: 'c2', target: 'out' },
+          ],
+        },
+      },
+    });
+    canvas.layers.add(layer);
+    canvas.layers.mountAll();
+    settle(layer);
+    return layer;
+  }
+  const visible = (layer: GraphLayer, id: string): boolean | undefined =>
+    (layer as unknown as { edgeSpec(e: unknown): { visible?: boolean } }).edgeSpec(layer.store.getEdge(id)).visible;
+
+  it('control: expanded, every edge is drawn', () => {
+    const layer = mountLoops();
+    for (const id of ['member-loop', 'inner', 'outer-loop', 'across']) expect(visible(layer, id), id).not.toBe(false);
+  });
+
+  it('collapsed: the member’s self-loop and the inner edge hide; a loop outside and a crossing edge stay', () => {
+    const layer = mountLoops();
+    layer.store.setNodeState('g', COLLAPSED_STATE, true);
+    settle(layer);
+    expect(visible(layer, 'member-loop')).toBe(false);
+    expect(visible(layer, 'inner')).toBe(false);
+    expect(visible(layer, 'outer-loop')).not.toBe(false);
+    expect(visible(layer, 'across')).not.toBe(false);
+  });
+});

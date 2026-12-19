@@ -223,6 +223,7 @@ export type {
   GestureArbiter,
   GestureClaimOptions,
   CameraOptions,
+  FitViewOptions,
   CameraTransform,
   CameraInputConfig,
   CameraInputModifier,

@@ -27,6 +27,8 @@ export { useViewTarget } from './useViewTarget';
 export type { UseViewTargetOptions } from './useViewTarget';
 export { useHoverElementPreview } from './useHoverElementPreview';
 export type { UseHoverElementPreviewOptions } from './useHoverElementPreview';
+export { useElementScreenRect } from './useElementScreenRect';
+export type { UseElementScreenRectOptions } from './useElementScreenRect';
 export { useViewData } from './useViewData';
 export type { UseViewDataOptions, ViewData } from './useViewData';
 export { useViewContext } from './useViewContext';

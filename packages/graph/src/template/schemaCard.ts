@@ -42,6 +42,12 @@ export interface SchemaTypeData {
   /** A 1-based slot of the theme's categorical ramp. */
   hue?: number;
   properties: SchemaCardProperty[];
+  /**
+   * What the host's draft does to the type, host-passed: `added` draws a green
+   * `added` chip and a dashed green border, `changed` an amber chip and border.
+   * Left out, the card wears its hue.
+   */
+  change?: 'added' | 'changed';
 }
 
 /** Options for {@link schemaCardStructure}. */
@@ -51,6 +57,14 @@ export interface SchemaCardOptions {
    * Left out, the card has no subtitle.
    */
   subtitle?: string;
+  /**
+   * The most property rows drawn. Past it the card ends with a muted
+   * `+ n more properties` row; at or under it, with `n properties`. Left out,
+   * every property has a row and there is no count row; set to `undefined`
+   * explicitly to lift a default cap a host merges under its own options (the
+   * Modeller's Schema level caps at 5).
+   */
+  maxRows?: number | undefined;
 }
 
 /** A property type's chip: its glyph and fill. */
@@ -82,10 +96,25 @@ export function schemaTypeChip(type: string): SchemaTypeChip {
   return CHIPS[type.toLowerCase()] ?? OTHER_CHIP;
 }
 
+/**
+ * The glyph a type without `data.icon` draws — the hexagon the Modeller's Cards
+ * fall back to (canvas-ui's `SCHEMA_DEFAULT_ICON`), so every card has one.
+ */
+const DEFAULT_ICON = 'lucide/hexagon';
 const CARD_WIDTH = 300;
 const ROWS_TOP = 90;
 const ROW_HEIGHT = 22;
 const HUE: ValueLookup<TemplateColor> = { bind: 'data.hue', categorical: true };
+/** A staged type's mark colours: `added` green, `changed` amber (the design's success / warning). */
+const CHANGE: ValueLookup<TemplateColor> = { bind: 'data.change', map: { added: 0x22c55e, changed: 0xf59e0b } };
+/** An `added` type's border is dashed; a `changed` one stays solid. */
+const CHANGE_DASH: ValueLookup<readonly [number, number]> = { bind: 'data.change', map: { added: [5, 4] } };
+
+/** `+ 5 more properties` past the cap, `3 properties` under it. */
+function countRow(total: number, shown: number): string {
+  if (total > shown) return `+ ${total - shown} more ${total - shown === 1 ? 'property' : 'properties'}`;
+  return `${total} ${total === 1 ? 'property' : 'properties'}`;
+}
 
 /**
  * One type's schema card, named `name`, with a row per property of `data`.
@@ -96,7 +125,10 @@ export function schemaCardStructure(
   data: Pick<SchemaTypeData, 'properties'>,
   opts: SchemaCardOptions = {},
 ): FreeformStructure {
-  const rows = data.properties.flatMap((p, i) => {
+  const shown = opts.maxRows !== undefined ? data.properties.slice(0, Math.max(0, opts.maxRows)) : data.properties;
+  const counted = opts.maxRows !== undefined;
+  const countY = ROWS_TOP + shown.length * ROW_HEIGHT;
+  const rows = shown.flatMap((p, i) => {
     const y = ROWS_TOP + i * ROW_HEIGHT;
     const chip = schemaTypeChip(p.type);
     return [
@@ -155,25 +187,30 @@ export function schemaCardStructure(
     name,
     kind: 'freeform',
     width: CARD_WIDTH,
-    height: ROWS_TOP + 16 + data.properties.length * ROW_HEIGHT,
+    height: ROWS_TOP + 16 + (shown.length + (counted ? 1 : 0)) * ROW_HEIGHT,
     cornerRadius: 10,
     bgRole: 'cardBg',
     strokeLookup: HUE,
     strokeWidth: 1.5,
+    strokeMark: { lookup: CHANGE, dash: CHANGE_DASH, width: 1.5 },
     elements: [
       { id: 'header', type: 'rect', x: 4, y: 4, width: CARD_WIDTH - 8, height: 42, cornerRadius: 7, fillLookup: HUE, fillAlpha: 0.18 },
-      { id: 'icon', type: 'icon', x: 14, y: 12, size: 24, bind: 'data.icon', colorLookup: HUE, strokeWidth: 2 },
+      { id: 'icon', type: 'icon', x: 14, y: 12, size: 24, bind: 'data.icon', icon: DEFAULT_ICON, colorLookup: HUE, strokeWidth: 2 },
+      // The name runs the header's width, or stops short of the change chip.
+      { id: 'name', type: 'text', x: 48, y: -5, bind: 'data.label', unless: 'data.change', fontSize: 14, fontWeight: 700, colorRole: 'heading', maxWidth: 238 },
       {
-        id: 'name',
+        id: 'name-changed',
         type: 'text',
         x: 48,
         y: -5,
         bind: 'data.label',
+        requires: 'data.change',
         fontSize: 14,
         fontWeight: 700,
         colorRole: 'heading',
-        maxWidth: 238,
+        maxWidth: 170,
       },
+      ...changeChip(CARD_WIDTH - 66, 12),
       ...(opts.subtitle
         ? [
             {
@@ -204,6 +241,55 @@ export function schemaCardStructure(
       },
       { id: 'divider', type: 'line', x: 0, y: ROWS_TOP, x2: CARD_WIDTH, y2: ROWS_TOP, colorRole: 'divider' },
       ...rows,
+      ...(counted
+        ? [
+            {
+              id: 'more',
+              type: 'text' as const,
+              x: 14,
+              y: countY + 1,
+              text: countRow(data.properties.length, shown.length),
+              fontSize: 10,
+              colorRole: 'muted' as const,
+              maxWidth: 272,
+            },
+          ]
+        : []),
     ],
   };
+}
+
+/**
+ * The `added` / `changed` chip at (`x`, `y`): a tinted pill outlined in the
+ * change's colour, the word in it — drawn only when the record has `data.change`.
+ */
+function changeChip(x: number, y: number): FreeformStructure['elements'] {
+  return [
+    {
+      id: 'change-chip',
+      type: 'rect',
+      x,
+      y,
+      width: 54,
+      height: 18,
+      cornerRadius: 5,
+      fillLookup: CHANGE,
+      fillAlpha: 0.14,
+      strokeLookup: CHANGE,
+      strokeWidth: 1,
+      requires: 'data.change',
+    },
+    {
+      id: 'change-text',
+      type: 'text',
+      x: x + 27,
+      y: y - 5,
+      bind: 'data.change',
+      requires: 'data.change',
+      anchor: 'center',
+      fontSize: 10,
+      fontWeight: 600,
+      colorLookup: CHANGE,
+    },
+  ];
 }

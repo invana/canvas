@@ -116,6 +116,8 @@ export function appMenuRows(
           args,
           // The row's key, so two rows on one command (Expand · Expand out) keep apart.
           ...(item.key ? { id: item.key } : {}),
+          // A toggle is on or off: a check, never a submenu of the command's options.
+          ...(item.type === 'toggle' ? { toggle: true } : {}),
           ...(item.label ? { label: fill(item.label, target, typeName, named) } : {}),
           ...(shortcut ? { shortcut } : {}),
         },

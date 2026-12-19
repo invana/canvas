@@ -7,8 +7,9 @@ import type { ElkLayoutFields } from './types';
  * sections. Field `name`s match {@link ElkLayoutFields} 1:1 so the generator's
  * `options.<name>` paths line up with `mapping.ts`.
  *
- * A function of the live values: `layerSpacing` is `layered`-only, so it only
- * appears while the `layered` algorithm is selected.
+ * A function of the live values: `layerSpacing` and *Pack frames in a block*
+ * are `layered`-only, so they only appear while the `layered` algorithm is
+ * selected; the block's ratio and gap only while packing is on.
  */
 
 const withGroup =
@@ -96,6 +97,18 @@ const GROUP_FIELDS: FieldConfig[] = [
   { name: 'includeGroups', type: 'boolean', label: 'Nest groups', description: 'Default on. Groups become nested containers with their members packed inside the frame; plain parent/child trees are unaffected.' },
 ];
 
+/** Packing the frames — `layered` only; the ratio and gap only while packing is on. */
+const PACK_FIELD: FieldConfig = {
+  name: 'packGroups',
+  type: 'boolean',
+  label: 'Pack frames in a block',
+  description: 'Lay each group out inside its frame, then pack the frames in a block instead of one row. Edges across frames are not laid out.',
+};
+const PACK_DETAIL_FIELDS: FieldConfig[] = [
+  { name: 'packAspectRatio', type: 'number', label: 'Block aspect ratio', min: 0.2, max: 10, step: 0.1, description: 'Width : height of the block. Default 1.6.' },
+  { name: 'packSpacing', type: 'number', label: 'Gap between frames', min: 0, max: 1000, step: 1, description: 'Default the node spacing, else 40.' },
+];
+
 const COLUMN_FIELDS: FieldConfig[] = [
   { name: 'partitionBy', type: 'text', label: 'Column from', placeholder: 'e.g. data.lane', description: 'Pin each node to a column read off this field (layered only).' },
   { name: 'partitionOrder', type: 'text', label: 'Column order', placeholder: 'e.g. source, step, sink', description: 'The field\'s values, comma-separated, left to right.' },
@@ -122,6 +135,7 @@ export function elkLayoutFields(values: ElkLayoutFields = {}): FieldConfig[] {
     ...EDGE_FIELDS.map(withGroup('Edges')),
     ...NODE_SIZE_FIELDS.map(withGroup('Node size')),
     ...GROUP_FIELDS.map(withGroup('Groups')),
+    ...(values.algorithm === 'layered' ? [PACK_FIELD, ...(values.packGroups ? PACK_DETAIL_FIELDS : [])].map(withGroup('Groups')) : []),
     ...(values.algorithm === 'layered' ? COLUMN_FIELDS.map(withGroup('Columns')) : []),
     ...TRANSITION_FIELDS.map(withGroup('Transition')),
   ];

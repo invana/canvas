@@ -1,11 +1,11 @@
 /**
- * **`<ModellerApp>` on its presets** — a schema drawn as frames of types, laid
+ * **`<ModellerApp>` on its presets** — the board chrome (tool pill, summary chip, rail, minimap and zoom) over a schema drawn as frames of types, laid
  * out by ELK. The host passes data only: `MODELLER_CONFIG` and
  * `SCHEMA_DETAIL` are the board's defaults.
  *
  * | Do | What happens |
  * |---|---|
- * | **Detail** in the header | High — circles · Medium — cards · Low — schema cards; live, nothing remounts |
+ * | **Detail** in the summary chip, top left | Circles · Cards · Schema; live, nothing remounts |
  * | hover a type | its description and one row per property |
  * | hover an edge | its type, and the rows it carries |
  * | double-click a frame | it collapses, and ELK re-flows |
@@ -27,6 +27,6 @@ export const Story: Story = {
   name: 'ModellerApp',
   render: function Render() {
     const data = useMemo(airwaysSchema, []);
-    return <ModellerApp data={data} title="Airways — every model" message="Hover a type for its properties" />;
+    return <ModellerApp data={data} summary={{ title: 'Airways — every model' }} message="Hover a type for its properties" />;
   }
 };

@@ -105,6 +105,34 @@ export interface ElkLayoutOptions extends OneShotLayoutOptions {
    */
   includeGroups?: boolean;
 
+  /**
+   * **Pack the group frames in a block** instead of laying them out as one
+   * layered problem. Each group's members are still laid out by the
+   * {@link algorithm} (`layered`, along {@link direction}) inside their frame;
+   * the top level — the frames and any node outside every frame — is then
+   * packed by ELK's `rectpacking` into a block whose width : height is near
+   * {@link packAspectRatio}, in data order (the first frame top-left).
+   *
+   * What changes against the default: a frame is placed by size, not by the
+   * edges between frames, so an edge that crosses frames is not laid out by
+   * ELK (it is drawn straight, end to end, or routed by the layer's edge type),
+   * and with {@link edgeRouting} only the edges inside one frame get ELK routes.
+   *
+   * Applies only to `algorithm: 'layered'` (the default), with no
+   * {@link partition}, on a run with **two or more** expanded group frames at
+   * the top level; otherwise the run is exactly as without it. Default `false`.
+   */
+  packGroups?: boolean;
+  /**
+   * The block's target width : height when {@link packGroups} packs the
+   * frames — `elk.aspectRatio`. Default `1.6`, a landscape screen's.
+   */
+  packAspectRatio?: number;
+  /**
+   * The gap between packed frames, px. Default {@link nodeSpacing}, else `40`.
+   */
+  packSpacing?: number;
+
   /** `elk.algorithm`. Default: `'layered'`. */
   algorithm?: ElkAlgorithmName;
   /** `elk.direction`. Algorithms that respect direction: `layered`, `mrtree`, ... */

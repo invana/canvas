@@ -24,7 +24,7 @@ export const UnframedStory: Story = {
     return (
       <div className="flex h-screen flex-col">
         <div className="min-h-0 flex-1">
-          <ModellerApp data={data} title="NewsArticles" selected={selected} onSelect={setSelected} />
+          <ModellerApp data={data} summary={{ title: 'NewsArticles' }} selected={selected} onSelect={setSelected} />
         </div>
         <Eyebrow>{selected ? `selected ${selected.kind} · ${selected.id}` : 'nothing selected'}</Eyebrow>
       </div>

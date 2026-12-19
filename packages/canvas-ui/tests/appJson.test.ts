@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { MODELLER_MENUS } from '../src/apps/modeller/presets';
+import { MODELLER_ADD_TYPE_COMMAND, MODELLER_MENUS } from '../src/apps/modeller/presets';
 import { catalogItems } from '../src/toolbar/catalog';
 import { mergeAppSpec, type AppSpec } from '../src/shell/appSpec';
 import { templateRows } from '../src/view-panels/template-list';
@@ -40,9 +40,11 @@ describe('MODELLER_MENUS', () => {
     expect(catalogItems(['no-such-item'])).toEqual([]);
   });
 
-  it('writes nothing to the schema: no delete or add row by default', () => {
-    const keys = Object.values(MODELLER_MENUS).flatMap((m) => catalogItems(m).map((i) => i.key));
-    expect(keys).not.toContain('erase');
-    expect(keys).not.toContain('add-here');
+  it('writes nothing to the schema by default: no delete row, and the add row runs only the host command', () => {
+    const items = Object.values(MODELLER_MENUS).flatMap((m) => catalogItems(m));
+    expect(items.map((i) => i.key)).not.toContain('erase');
+    // *Node type here* names the command `addType` registers; without `addType` it is unregistered, so the row is left out.
+    const addHere = items.filter((i) => i.key === 'add-here');
+    expect(addHere.every((i) => 'command' in i && i.command === MODELLER_ADD_TYPE_COMMAND)).toBe(true);
   });
 });

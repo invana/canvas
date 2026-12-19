@@ -1,5 +1,6 @@
 import * as elk from '@invana/graph-layout-elkjs';
 import { useEffect } from 'react';
+import type { FitViewOptions } from '@invana/canvas';
 import type { GraphLayer } from '@invana/graph';
 
 import { useCanvas } from '../CanvasContext';
@@ -33,6 +34,12 @@ export interface ElkLayoutProps {
    */
   fitPadding?: number | null;
   /**
+   * How that auto-fit frames: `maxZoom` caps it, `minZoom` floors it and
+   * `align: 'start'` puts content too wide for the floor top-left — see
+   * `Canvas.fitView`. Init-only. Default: neither cap nor floor.
+   */
+  fitOptions?: FitViewOptions;
+  /**
    * `ElkLayout` constructor options (`algorithm`, `direction`, `nodeSpacing`,
    * …). In the config-first path (`id` set), prefer putting these in
    * `config.layouts[id]` instead — they apply by id via `update()`.
@@ -58,6 +65,7 @@ export function ElkLayout({
   id,
   targetLayerId = 'graph',
   fitPadding = 80,
+  fitOptions,
   options,
 }: ElkLayoutProps) {
   const canvas = useCanvas();
@@ -101,7 +109,7 @@ export function ElkLayout({
         // solve resolves, but positions reach the renderer through the
         // frame-coalesced flush, so fitting synchronously here would frame the
         // *previous* bounds.
-        requestAnimationFrame(() => canvas.fitView(fitPadding));
+        requestAnimationFrame(() => canvas.fitView(fitPadding, fitOptions));
       });
     }
 

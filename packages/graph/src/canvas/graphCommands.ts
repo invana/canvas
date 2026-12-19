@@ -30,6 +30,8 @@
  * | `graph.hiddenCount` | `{ layerId? }` | value — `n` elements hidden one by one as text, `null` when none; the hidden chip reads it; `GraphCanvas` re-reads it when the count moves |
  * | `graph.showAll` | `{ layerId? }` | button — shows every element hidden one by one, in one undoable entry; enabled while any is hidden |
  * | `select.clear` | `{ clickSelectId? }` | button — clears the click-selection; enabled while there is one |
+ * | `graph.collapseAll` | `{ layerId? }` | button — collapses every expanded group frame, in one batch, then re-runs the active layout; enabled while any group is expanded |
+ * | `graph.expandAll` | `{ layerId? }` | button — expands every collapsed group frame (its document `collapsed` state too), in one batch, then re-runs the active layout; enabled while any group is collapsed |
  *
  * The clipboard a command uses is the owning `GraphCanvas`'s, per layer
  * ({@link GraphEditAccess}) — so saved Cut / Paste controls work on every graph
@@ -49,7 +51,7 @@ import type { Canvas, CanvasCommand, CommandArgSpec, CommandOption, CommandRegis
 import { GraphClipboard } from '../clipboard/GraphClipboard';
 import type { GraphLayer } from '../layer/GraphLayer';
 import type { ClickSelectBehaviour } from '../behaviours/ClickSelectBehaviour';
-import type { EdgePathType } from '../layer/types';
+import { COLLAPSED_STATE, type EdgePathType } from '../layer/types';
 import {
   clearGraphLayer,
   copySelection,
@@ -86,6 +88,17 @@ export const DEFAULT_EDGE_TYPE_LABELS: Record<string, string> = {
   spline: 'Spline',
 };
 
+/**
+ * One line under an edge type in a picker — what it draws, in the board's
+ * words. A type left out shows its label alone.
+ */
+const EDGE_TYPE_DESCRIPTIONS: Record<string, string> = {
+  straight: 'The shortest line',
+  orth: 'Right angles, for dense boards',
+  bezier: 'Parallel edges fan apart',
+  rounded: 'Right angles with soft corners',
+};
+
 /** Default `select.mode` modes: click needs no behaviour; brush / lasso enable theirs. */
 const DEFAULT_SELECT_MODES: Record<string, string> = { click: '', brush: 'brush-select', lasso: 'lasso-select' };
 const DEFAULT_SELECT_LABELS: Record<string, string> = {
@@ -119,6 +132,42 @@ function selectionArgs(defaultLayerId: string): Readonly<Record<string, CommandA
     ...layerArg(defaultLayerId),
     clickSelectId: { kind: 'behaviour', label: 'Selection', default: 'click-select', description: 'The click-select behaviour to read' },
   };
+}
+
+/** The ids of `layer`'s group frames in `role` (`'expanded'` / `'collapsed'`), in store order. */
+function groupsIn(layer: GraphLayer | undefined, role: 'expanded' | 'collapsed'): string[] {
+  if (!layer) return [];
+  const ids: string[] = [];
+  for (const n of layer.store.nodes()) if (layer.getGroupRole(n.id) === role) ids.push(n.id);
+  return ids;
+}
+
+/**
+ * Collapse (`true`) or expand (`false`) every group frame of `layer` that is
+ * not already so — the same write `CollapseExpandBehaviour`'s toggle makes (the
+ * runtime `collapsed` state; opening also strips a document `states:
+ * ['collapsed']`), in one batch — then re-run the active layout once the
+ * frames have re-projected, so the board closes up round the new sizes.
+ */
+function setGroupsCollapsed(canvas: Canvas, layer: GraphLayer | undefined, collapse: boolean): void {
+  if (!layer) return;
+  const ids = groupsIn(layer, collapse ? 'expanded' : 'collapsed');
+  if (ids.length === 0) return;
+  // Armed before the write: a synchronous store flushes inside the batch.
+  const off = layer.events.on('data:changed', () => {
+    off();
+    void canvas.runActiveLayout();
+  });
+  const store = layer.store;
+  store.batch(() => {
+    for (const id of ids) {
+      store.setNodeState(id, COLLAPSED_STATE, collapse);
+      const states = store.getNode(id)?.states;
+      if (!collapse && states?.includes(COLLAPSED_STATE)) {
+        store.updateNode(id, { states: states.filter((s) => s !== COLLAPSED_STATE) });
+      }
+    }
+  });
 }
 
 /** Every modeller tool, in toolbar order, with its default label + icon name. */
@@ -275,6 +324,8 @@ export interface GraphCommandMap {
   'graph.hiddenCount': LayerArgs;
   'graph.showAll': LayerArgs;
   'select.clear': { clickSelectId?: string } | undefined;
+  'graph.collapseAll': LayerArgs;
+  'graph.expandAll': LayerArgs;
 }
 
 /**
@@ -416,6 +467,7 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
         value: t,
         label: DEFAULT_EDGE_TYPE_LABELS[t] ?? t,
         icon: `edge-${t}`,
+        ...(EDGE_TYPE_DESCRIPTIONS[t] ? { description: EDGE_TYPE_DESCRIPTIONS[t] } : {}),
       })),
     isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined,
     run: (canvas, args) => {
@@ -617,6 +669,18 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       });
     },
   },
+  'graph.collapseAll': {
+    label: 'Collapse all groups',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => groupsIn(graphLayer(canvas, args), 'expanded').length > 0,
+    run: (canvas, args) => setGroupsCollapsed(canvas, graphLayer(canvas, args), true),
+  },
+  'graph.expandAll': {
+    label: 'Expand all groups',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => groupsIn(graphLayer(canvas, args), 'collapsed').length > 0,
+    run: (canvas, args) => setGroupsCollapsed(canvas, graphLayer(canvas, args), false),
+  },
   'graph.fitPinned': {
     label: 'Show all pinned',
     args: { ...LAYER_ARG, padding: { kind: 'number', label: 'Padding', default: 80 } },
@@ -694,6 +758,8 @@ const GRAPH_META: { [K in keyof GraphCommandMap]: Pick<CanvasCommand<Canvas>, 'c
   'graph.showAll': { category: 'View', keywords: ['show all', 'unhide', 'reveal hidden'] },
   'graph.onlyPinned': { category: 'View', keywords: ['dim', 'focus on pinned'] },
   'select.clear': { category: 'Selection', keywords: ['deselect', 'none'] },
+  'graph.collapseAll': { category: 'View', keywords: ['collapse', 'fold', 'groups', 'frames'] },
+  'graph.expandAll': { category: 'View', keywords: ['expand', 'unfold', 'groups', 'frames'] },
 };
 
 /**
