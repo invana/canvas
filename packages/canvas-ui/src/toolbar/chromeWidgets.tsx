@@ -268,11 +268,13 @@ function PointerToolsWidget({ canvas }: ToolbarWidgetProps) {
 }
 PointerToolsWidget.optionsSpec = {} satisfies ToolbarWidgetOptionsSpec;
 
-/** − · the zoom field · + (`camera.zoomTo`). */
-function ZoomFieldWidget({ canvas }: ToolbarWidgetProps) {
-  return <ZoomField canvas={canvas} />;
+/** − · the zoom field · + (`camera.zoomTo`); `steppers: false` leaves the field and its ▾. */
+function ZoomFieldWidget({ canvas, options }: ToolbarWidgetProps) {
+  return <ZoomField canvas={canvas} steppers={options?.steppers !== false} />;
 }
-ZoomFieldWidget.optionsSpec = {} satisfies ToolbarWidgetOptionsSpec;
+ZoomFieldWidget.optionsSpec = {
+  steppers: { kind: 'boolean', label: 'Steppers', description: 'Draw − and + either side of the field.', default: true },
+} satisfies ToolbarWidgetOptionsSpec;
 GraphLegendWidget.optionsSpec = {
   layerId: { kind: 'string', label: 'Graph layer', default: 'graph' },
 } satisfies ToolbarWidgetOptionsSpec;

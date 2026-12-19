@@ -1536,11 +1536,13 @@ export const DEFAULT_NODE_STATES: Readonly<Record<CanonicalStateName, NodeStyle>
       },
     ],
   },
+  // 1-hop neighbours of the hovered / selected: the theme's `hoverRing` role,
+  // as `selected` wears `selectionRing`; `color` is the fallback.
   highlighted: {
-        decorations: [
-      { kind: 'ring', id: 'canonical-hover-ring', color: 0xfde68a, width: 3, gap: 5, alpha: 1 },
+    decorations: [
+      { kind: 'ring', id: 'canonical-hover-ring', colorRole: 'hoverRing', color: 0xfde68a, width: 3, gap: 5, alpha: 1 },
     ],
-},
+  },
   dimmed:      { bgAlpha: 0.25 },
   disabled:    { bgFill: 0x9ca3af, bgAlpha: 0.6 },
   // Proposed — a dashed violet ring: a suggestion, not yet data.

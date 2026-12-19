@@ -268,9 +268,11 @@ export const MODELLER_CONFIG = {
           arrowTargetSize: 6,
           // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
           labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
-          labelFontSize: 10,
-          labelFontWeight: 600,
-          labelAlpha: 0.85,
+          // Bold and horizontal, as every board draws them.
+          labelFontSize: 12,
+          labelFontWeight: 700,
+          labelAlpha: 1,
+          labelAutoRotate: false,
           // Circles pack edges tight; the names come in once the board is readable.
           labelMinZoom: 0.5,
         },
@@ -284,7 +286,7 @@ export const MODELLER_CONFIG = {
       padding: 40,
       defaultNodeSize: { width: 264, height: 116 },
       nodeSpacing: 90,
-      layerSpacing: 200,
+      layerSpacing: 80,
       // Each model's types flow right inside its frame; the frames pack in a block.
       packGroups: true,
       packAspectRatio: 1.6,
@@ -292,7 +294,8 @@ export const MODELLER_CONFIG = {
     },
   },
   behaviours: {
-    hover: { enabled: true, state: 'highlighted', degree: 1, direction: 'both' },
+    // Off until the board menu's Highlight neighbours turns it on: the boards ring the selected card alone.
+    hover: { enabled: false, state: 'highlighted', degree: 1, direction: 'both' },
     // Select ▾'s Lasso and Box kinds switch these on through `select.mode`.
     'brush-select': { enabled: false },
     'lasso-select': { enabled: false },
@@ -330,8 +333,8 @@ const level = (
 export const SCHEMA_DETAIL: DetailTemplates<SchemaDetailLevel> = {
   templates: {
     high: level('labelDot', 28, { width: 60, height: 84 }, 80, 120),
-    medium: level('labelCard', 30, { width: 264, height: 116 }, 90, 200),
-    low: level('schema:*', 32, { width: 300, height: 240 }, 110, 240),
+    medium: level('labelCard', 30, { width: 264, height: 116 }, 90, 80),
+    low: level('schema:*', 32, { width: 300, height: 240 }, 110, 100),
   },
   options: { high: 'Circles', medium: 'Cards', low: 'Schema' },
   descriptions: {
@@ -496,7 +499,8 @@ export const MODELLER_FLOATING: AppSpec = {
       offset: APP_EDGE,
       width: APP_DOCK.width,
       modes: MODELLER_WORK_MODES,
-      items: ['zoom-field', 'fit', 'lock'],
+      // The field and its ▾ only: the boards draw no − and +.
+      items: [{ type: 'widget', key: 'zoom-field', widget: 'zoom-field', options: { steppers: false } }, 'fit', 'lock'],
     },
   },
 };

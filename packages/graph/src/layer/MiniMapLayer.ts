@@ -535,13 +535,17 @@ export class MiniMapLayer extends ScreenLayer<
       const h = Math.max(2, br.y - tl.y);
 
       const nodeStyle = graph.resolveNodeStyle(node);
-      const fillColor = typeof nodeStyle.bgFill === 'number' ? nodeStyle.bgFill : 0x4caf50;
+      // A group frame reads by its hue (the stroke), as the boards draw the minimap; a node by its fill.
+      const isGroup = !graph.store.childrenOf(node.id).next().done;
+      const fill = isGroup && typeof nodeStyle.bgStrokeColor === 'number'
+        ? { color: nodeStyle.bgStrokeColor, alpha: 0.55 }
+        : minimapFill(nodeStyle.bgFill, nodeStyle.bgStrokeColor, this.ctxRef?.theme.current()?.palette);
       const kind = (nodeStyle.shape as { kind?: string } | undefined)?.kind;
 
       if (kind === 'circle') {
-        g.ellipse(tl.x + w / 2, tl.y + h / 2, w / 2, h / 2).fill(fillColor);
+        g.ellipse(tl.x + w / 2, tl.y + h / 2, w / 2, h / 2).fill(fill);
       } else {
-        g.rect(tl.x, tl.y, w, h).fill(fillColor);
+        g.rect(tl.x, tl.y, w, h).fill(fill);
       }
     }
   }
@@ -697,6 +701,7 @@ export class MiniMapLayer extends ScreenLayer<
 
   // ─── Theme colour resolution ────────────────────────────────────────────
 
+
   /** Resolve a scalar or `{ light, dark }` colour against the current mode. */
   private resolveColor(c: MiniMapColor): number {
     if (typeof c === 'number') return c;
@@ -845,3 +850,27 @@ const FALLBACK_LOCAL_BOUNDS: Rect = { x: -16, y: -16, width: 32, height: 32 };
  * keeps every edge visible while still letting heavier edges render thicker.
  */
 const MIN_EDGE_WIDTH = 0.4;
+
+/**
+ * A node's silhouette colour on the minimap, from its resolved `bgFill`: a
+ * number as is; a solid paint (`{ color, alpha }`, how a tinted group frame is
+ * filled) with its alpha; a theme role name through `palette`. Anything else (a
+ * gradient, an unknown string) takes `bgStrokeColor` when it is a number (a
+ * frame's hue), else the palette's `muted` role — never a colour the theme did
+ * not choose.
+ */
+export function minimapFill(
+  bgFill: unknown,
+  stroke: unknown,
+  palette: Readonly<Record<string, number | undefined>> | undefined,
+): { color: number; alpha: number } {
+  if (typeof bgFill === 'number') return { color: bgFill, alpha: 1 };
+  const role = typeof bgFill === 'string' ? palette?.[bgFill] : undefined;
+  if (typeof role === 'number') return { color: role, alpha: 1 };
+  if (bgFill && typeof bgFill === 'object' && typeof (bgFill as { color?: unknown }).color === 'number') {
+    const paint = bgFill as { color: number; alpha?: number };
+    return { color: paint.color, alpha: paint.alpha ?? 1 };
+  }
+  if (typeof stroke === 'number') return { color: stroke, alpha: 1 };
+  return { color: palette?.muted ?? 0x6b7280, alpha: 1 };
+}
