@@ -51,7 +51,7 @@
  *
  * **Opening view.** The models pack in a block (`packGroups` on the ELK
  * layout), each laying its types out inside its frame. Each layout run fits
- * the board, but never below `fitMinZoom` (default `0.75`): a board too wide
+ * the board, but never below `fitMinZoom` (default `0.7`): a board too wide
  * to read opens at the floor with its top-left in view, the rest a pan or the
  * minimap away.
  *
@@ -192,7 +192,7 @@ const CARD_PANEL = 'element';
 /** The id the minimap registers under (the canvas menu's Minimap row toggles it by this id). */
 const MINIMAP = 'minimap';
 /** The opening zoom floor: cards stay readable; a wider board is cropped, top-left first. */
-const FIT_MIN_ZOOM = 0.75;
+const FIT_MIN_ZOOM = 0.7;
 /** The command whose value is the refusal the hint strip says now (floating); a `#` keeps it off the command palette. */
 const REFUSAL = 'modeller#refusal';
 /** How long a refusal stays on the hint strip, ms. */
@@ -377,7 +377,7 @@ export interface ModellerAppProps {
   summary?: ModellerSummary;
   /**
    * The opening fit's zoom floor — a board too wide to read at this zoom opens
-   * at it, its top-left in view. Default `0.75`; `0` fits everything however small.
+   * at it, its top-left in view. Default `0.7`; `0` fits everything however small.
    */
   fitMinZoom?: number;
   /** Said once in the message line when the board is ready. */
