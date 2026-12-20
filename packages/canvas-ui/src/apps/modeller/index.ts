@@ -38,3 +38,4 @@ export {
   SCHEMA_WILDCARD,
 } from './presets';
 export type { SchemaDetailLevel } from './presets';
+export { TYPE_ICONS, TYPE_ICON_FALLBACK, TYPE_ICON_SET, typeIconId, type TypeIcon } from './typeIcons';

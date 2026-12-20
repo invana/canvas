@@ -336,20 +336,42 @@ export function compileBadges(
  * number at the path gets no bound rotation (an icon's own static `rotation`
  * still applies).
  *
+ * A `named` icon with `nameBind` takes its name from the record when `icons` (the
+ * layer's icon set) holds that name; otherwise it keeps its own `name`.
+ *
  * @param icon - The template icon, or `undefined`.
  * @param node - The record the icon is drawn for.
+ * @param icons - Looks an icon up in the layer's `iconSet`; absent, a bound name is taken as is.
  * @returns A plain {@link NodeIcon}, or `undefined` when there is no icon.
  */
-export function compileIcon(icon: TemplateIcon | undefined, node: GraphNode): NodeIcon | undefined {
+export function compileIcon(
+  icon: TemplateIcon | undefined,
+  node: GraphNode,
+  icons?: IconLookup,
+): NodeIcon | undefined {
   if (!icon) return undefined;
-  const { rotationBind, rotationUnit, rotationOffset, ...plain } = icon;
-  if (rotationBind === undefined) return plain as NodeIcon;
+  const { nameBind, rotationBind, rotationUnit, rotationOffset, ...rest } = icon;
+  let plain = rest as NodeIcon;
+  if (nameBind !== undefined && plain.kind === 'named') {
+    const bound = resolvePath(node, nameBind);
+    if (typeof bound === 'string' && bound !== '' && (!icons || icons(bound) !== undefined)) {
+      plain = { ...plain, name: bound };
+    }
+  }
+  if (rotationBind === undefined) return plain;
   const bound = resolvePath(node, rotationBind);
   if (typeof bound !== 'number' || !Number.isFinite(bound)) return plain as NodeIcon;
   const total = bound + (rotationOffset ?? 0);
   const radians = rotationUnit === 'rad' ? total : (total * Math.PI) / 180;
   return { ...plain, rotation: radians } as NodeIcon;
 }
+
+/**
+ * Looks an icon up in a layer's `iconSet` by name (an iconify-style id such as
+ * `lucide/plane`): the `data:` URL it is drawn from, or `undefined` when the set has
+ * none. It is how a template draws the icons a layer ships with no network.
+ */
+export type IconLookup = (name: string) => string | undefined;
 
 /** Compile a simple structure into label + shape + fill/stroke style fields. */
 export function compileSimple(
@@ -358,6 +380,7 @@ export function compileSimple(
   bindings: Record<string, string>,
   node: GraphNode,
   palette: RolePalette,
+  icons?: IconLookup,
 ): Partial<NodeStyle> {
   const out: Record<string, unknown> = { shape: struct.shape };
 
@@ -384,7 +407,7 @@ export function compileSimple(
 
   // Icon — drawn unless the structure opts its icon slot out.
   if (struct.slots?.icon !== false) {
-    const icon = compileIcon(styling?.icon, node);
+    const icon = compileIcon(styling?.icon, node, icons);
     const iconColor = styling?.iconColorLookup
       ? lookupColor(styling.iconColorLookup, undefined, undefined, node, palette)
       : undefined;
@@ -677,11 +700,15 @@ function label(
  * so this is a direct map: bind text to data, resolve every colour role against
  * the palette, and emit one {@link CompositePart} per element. Self-contained —
  * no styling/binding template needed.
+ *
+ * An `icon` element whose id `icons` holds draws from the layer's icon set (no
+ * network); any other id is fetched from iconify.
  */
 export function compileFreeform(
   struct: FreeformStructure,
   node: GraphNode,
   palette: RolePalette,
+  icons?: IconLookup,
 ): Partial<NodeStyle> {
   const bg = color(struct.bgRole, struct.bg, palette) ?? palette.cardBg ?? 0xffffff;
   // The silhouette's own colour may be read off the record — a card accented by
@@ -697,7 +724,7 @@ export function compileFreeform(
 
   for (const el of struct.elements) {
     if (el.hidden) continue;
-    parts.push(...elementToParts(el, node, palette));
+    parts.push(...elementToParts(el, node, palette, icons));
   }
 
   // A record-driven mark (a staged type's `added` / `changed`) wins over the
@@ -734,7 +761,12 @@ export function compileFreeform(
 }
 
 /** Map one {@link CardElement} to its composite part(s). */
-function elementToParts(el: CardElement, node: GraphNode, palette: RolePalette): CompositePart[] {
+function elementToParts(
+  el: CardElement,
+  node: GraphNode,
+  palette: RolePalette,
+  icons?: IconLookup,
+): CompositePart[] {
   // A presence rule, before anything is built: an element whose required field
   // is absent is not drawn at all, so an interpolated string never renders its
   // punctuation around nothing (`L–`).
@@ -839,7 +871,7 @@ function elementToParts(el: CardElement, node: GraphNode, palette: RolePalette):
       return [{ part: 'circle', x: el.x + r, y: el.y + r, radius: r, fill }];
     }
     case 'icon': {
-      // An iconify id, read off the record or fixed; nothing to draw without one.
+      // An iconify id, read off the record or fixed; nothing to draw without one. The layer's own set first.
       const bound = el.bind ? resolvePath(node, el.bind) : undefined;
       const id = typeof bound === 'string' && bound !== '' ? bound : el.icon;
       if (!id) return [];
@@ -855,7 +887,7 @@ function elementToParts(el: CardElement, node: GraphNode, palette: RolePalette):
           size: el.size,
           icon: {
             kind: 'svg-url',
-            url: `https://api.iconify.design/${id}.svg`,
+            url: icons?.(id) ?? `https://api.iconify.design/${id}.svg`,
             color: fill,
             ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
           },

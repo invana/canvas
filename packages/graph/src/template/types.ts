@@ -394,8 +394,14 @@ export interface FreeformStructure {
  *
  * A record with no number at the path draws the icon unrotated (its own static
  * `rotation`, if any, still applies). The bound value replaces the static one.
+ *
+ * A `named` icon may also take its **name** from the record: `nameBind` is a dotted
+ * path (`'data.icon'`) whose string names an icon in the layer's `iconSet`; the icon's
+ * own `name` is drawn when the path holds no string or the set has no such icon.
  */
 export type TemplateIcon = NodeIcon & {
+  /** Dotted path to the record's icon name, for a `named` icon; its `name` is the fallback. */
+  readonly nameBind?: string;
   readonly rotationBind?: string;
   readonly rotationUnit?: 'deg' | 'rad';
   readonly rotationOffset?: number;

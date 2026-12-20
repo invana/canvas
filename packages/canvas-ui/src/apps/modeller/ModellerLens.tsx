@@ -68,8 +68,8 @@ const FORCE = {
   y: { strength: 0.05 },
 };
 /** A circle's radius with no edges, and with the most edges in the lens. */
-const MIN_RADIUS = 12;
-const MAX_RADIUS = 30;
+const MIN_RADIUS = 10;
+const MAX_RADIUS = 16;
 
 /** The props `<ModellerApp variant="lens">` passes on. */
 export interface ModellerLensProps {

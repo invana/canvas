@@ -811,6 +811,22 @@ export class GraphLayer extends WorldLayer<
   }
 
   /**
+   * The `data:` URL an icon of {@link iconSet} is drawn from, built once per name;
+   * `undefined` when the set has no such icon. Templates look icons up through it
+   * (`IconLookup`), so a card or a bound icon draws the layer's own set with no network.
+   */
+  private readonly iconUrl = (name: string): string | undefined => {
+    let url = this.iconUrls.get(name);
+    if (url === undefined) {
+      const markup = this.iconSet[name];
+      if (markup === undefined) return undefined;
+      url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+      this.iconUrls.set(name, url);
+    }
+    return url;
+  };
+
+  /**
    * A {@link NodeIcon} as a drawable fill layer. `glyph` / `svg` / `svg-url`
    * pass through; `named` is looked up in {@link iconSet} and becomes an
    * `svg-url` over a `data:` URL (built once per name), keeping every other
@@ -819,18 +835,13 @@ export class GraphLayer extends WorldLayer<
    */
   private resolveIconLayer(icon: NodeIcon): ShapeFillLayer | undefined {
     if (icon.kind !== 'named') return icon as ShapeFillLayer;
-    let url = this.iconUrls.get(icon.name);
+    const url = this.iconUrl(icon.name);
     if (url === undefined) {
-      const markup = this.iconSet[icon.name];
-      if (markup === undefined) {
-        if (!this.warnedIcons.has(icon.name)) {
-          this.warnedIcons.add(icon.name);
-          console.warn(`GraphLayer "${this.id}": no icon named "${icon.name}" in iconSet.`);
-        }
-        return undefined;
+      if (!this.warnedIcons.has(icon.name)) {
+        this.warnedIcons.add(icon.name);
+        console.warn(`GraphLayer "${this.id}": no icon named "${icon.name}" in iconSet.`);
       }
-      url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
-      this.iconUrls.set(icon.name, url);
+      return undefined;
     }
     // Every field of the named icon carries over except its name; `kind` and `url` become the layer's.
     const layer: Record<string, unknown> = { ...icon, kind: 'svg-url', url };
@@ -855,10 +866,10 @@ export class GraphLayer extends WorldLayer<
     // bindings, own colour roles, no styling/binding split.)
     const frag: Partial<NodeStyle> =
       struct.kind === 'freeform'
-        ? compileFreeform(struct, node, this.themePalette)
+        ? compileFreeform(struct, node, this.themePalette, this.iconUrl)
         : struct.kind === 'card'
           ? compileCard(struct, styling, binding.bindings, node, this.themePalette)
-          : compileSimple(struct, styling, binding.bindings, node, this.themePalette);
+          : compileSimple(struct, styling, binding.bindings, node, this.themePalette, this.iconUrl);
     // `badges` joins `group` here for the same reason: it is per-type
     // presentation that any structure kind can carry, and compiling it against
     // the live record + palette is what lets a badge be *bound* to a field
