@@ -82,6 +82,27 @@ const frameGroup = (padding: number) => ({
   showToggle: false,
 });
 
+/** How the board draws an edge type: its name bold and horizontal on a chip of the board's colour. */
+const BOARD_EDGE_STYLE = {
+  strokeWidth: 1.5,
+  strokeAlpha: 0.85,
+  arrowTargetShape: 'triangle',
+  arrowTargetSize: 6,
+  // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
+  labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
+  // Bold, horizontal and on a chip of the board's colour that cuts the line, as every board draws them.
+  labelFontSize: 12,
+  labelFontWeight: 700,
+  labelAlpha: 1,
+  labelAutoRotate: false,
+  labelBackgroundFill: 0x0b0d12,
+  labelBackgroundAlpha: 1,
+  labelBackgroundPadding: 3,
+  colorRoles: { labelBackgroundFill: 'surface' },
+  // Circles pack edges tight; the names come in once the board is readable.
+  labelMinZoom: 0.5,
+};
+
 /** The config `<ModellerApp>` mounts on, Detail `medium` merged in by the board. */
 export const MODELLER_CONFIG = {
   activeLayout: 'elk',
@@ -261,25 +282,7 @@ export const MODELLER_CONFIG = {
         },
       },
       edge: {
-        style: {
-          strokeWidth: 1.5,
-          strokeAlpha: 0.85,
-          arrowTargetShape: 'triangle',
-          arrowTargetSize: 6,
-          // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
-          labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
-          // Bold, horizontal and on a chip of the board's colour that cuts the line, as every board draws them.
-          labelFontSize: 12,
-          labelFontWeight: 700,
-          labelAlpha: 1,
-          labelAutoRotate: false,
-          labelBackgroundFill: 0x0b0d12,
-          labelBackgroundAlpha: 1,
-          labelBackgroundPadding: 3,
-          colorRoles: { labelBackgroundFill: 'surface' },
-          // Circles pack edges tight; the names come in once the board is readable.
-          labelMinZoom: 0.5,
-        },
+        style: BOARD_EDGE_STYLE,
       },
     },
   },
@@ -524,3 +527,81 @@ export const MODELLER_NODE_TOOL_ITEM = { key: 'node-tool', icon: 'hexagon', labe
  * host's `connect.label`.
  */
 export const MODELLER_CONNECT_TOOL_ITEM = { key: 'connect-tool', icon: 'share', label: 'Connect (C)', before: 'd-history' } as const;
+
+/** `node.type` every lens node is drawn as, whatever type the host gave it (the lens has one look). */
+export const MODELLER_LENS_NODE = 'lens.type';
+/** `edge.type` of a lens edge with a hidden end: drawn dashed and faint. */
+export const MODELLER_LENS_HIDDEN_EDGE = 'lens.hidden';
+/** `edge.type` the lens gives an edge from a type to itself: a loop above the circle, clear of the largest one. */
+export const MODELLER_LENS_LOOP_EDGE = 'lens.loop';
+/** The lens's one node structure: a circle sized by its edges, named under it. */
+const LENS_DOT = 'lensDot';
+/** `lucide/hexagon`'s outline: the icon every lens type draws, as Detail › Circles does. */
+const HEXAGON_PATH = 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z';
+/** The lens's layout id: a force layout that settles before it draws. */
+export const MODELLER_LENS_LAYOUT = 'lens-force';
+
+/**
+ * The lens (`<ModellerApp variant="lens">`): what a World sees of the models
+ * and nothing else.
+ *
+ * | Part | Lens |
+ * |---|---|
+ * | `app` | floating, no regions, panels or menus — no pill, chip, rail, minimap or zoom dock |
+ * | a type | drawn as `MODELLER_LENS_NODE` whatever its `type`, as Detail › Circles draws one: a circle tinted with its model's `data.hue`, ringed in it, the hexagon in it, `data.label` bold under it, sized by its edges (`degree-size`) |
+ * | a hidden type | `data.hidden: true` and no `data.hue`: a `muted` ring, dashed, its hexagon `muted` |
+ * | an edge | labelled with `data.label`, else its type; where labels meet an edge label gives way to a name (shown again on zoom); `type: 'lens.hidden'` (`MODELLER_LENS_HIDDEN_EDGE`) dashed and faint, its label always shown; one from a type to itself drawn as a loop above it (`MODELLER_LENS_LOOP_EDGE`) |
+ * | layout | `MODELLER_LENS_LAYOUT`: a d3 force layout that settles before it draws, spread to the box's shape; fit on its end |
+ *
+ * The host passes every number in `data.label` (`airport · 1,204`); the lens
+ * counts nothing.
+ */
+export const MODELLER_LENS = {
+  app: { layout: 'floating' } satisfies AppSpec,
+  config: {
+    activeLayout: MODELLER_LENS_LAYOUT,
+    fitOnLoad: false,
+    layers: {
+      background: { type: 'pattern', patternType: 'dots', size: 1.5, spacing: 24, alpha: 0.7 },
+      [SCHEMA_LAYER]: {
+        nodeStructureTemplates: {
+          [LENS_DOT]: { name: LENS_DOT, kind: 'simple', shape: { kind: 'circle', radius: 14 }, slots: { label: true, icon: true } },
+        },
+        nodeStylingTemplates: {
+          [LENS_DOT]: {
+            name: LENS_DOT,
+            // Detail › Circles' look: the hue as a tint, a ring in the hue, the hexagon in the hue.
+            fillLookup: { ...HUE, fallback: 'surface' },
+            fillAlpha: 0.16,
+            strokeLookup: { ...HUE, fallback: 'muted' },
+            strokeWidth: 2.5,
+            icon: { kind: 'svg', pathD: HEXAGON_PATH, viewBox: { width: 24, height: 24 }, strokeWidth: 2, sizeRatio: 0.5 },
+            iconColorLookup: { ...HUE, fallback: 'muted' },
+            strokeDashLookup: { bind: 'data.hidden', map: { true: [4, 4] } },
+            label: { placement: 'bottom', offsetY: 6, fontSize: 13, fontWeight: 700, colorRole: 'heading' },
+          },
+        },
+        nodeTypes: { [MODELLER_LENS_NODE]: { structure: LENS_DOT, styling: LENS_DOT, bindings: { label: 'data.label' } } },
+        edge: { style: { ...BOARD_EDGE_STYLE, labelMinZoom: 0 } },
+        edgeTypes: {
+          // Its label always shows, even where the lens's label pass hides an edge label: it says why a type is hidden.
+          [MODELLER_LENS_HIDDEN_EDGE]: { strokeDashArray: [4, 4], strokeAlpha: 0.45, arrowTargetShape: 'none', labelForceShow: true },
+          [MODELLER_LENS_LOOP_EDGE]: {
+            arrowTargetShape: 'none',
+            shape: {
+              pathType: 'loop-curve',
+              sourceAnchor: 'center',
+              targetAnchor: 'center',
+              pathStyleOpts: { side: 'top', baseOffset: 2, radius: 62, width: 14, bulge: 30 },
+            },
+          },
+        },
+      },
+    },
+    behaviours: {
+      pan: { enabled: true },
+      wheel: { enabled: true },
+      theme: { enabled: true, mode: 'system', active: 'default', accent: 'css-var' },
+    },
+  } as unknown as CanvasConfig,
+};

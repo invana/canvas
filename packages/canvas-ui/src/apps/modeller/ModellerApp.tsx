@@ -49,6 +49,20 @@
  * | over the canvas, top right | the host's card | `card` |
  * | footer | the graph status, the message line | `GraphStatusBar` · `CanvasMessageBar` |
  *
+ * **Lens** (`variant="lens"`, `MODELLER_LENS`): what a World sees, and
+ * nothing else — the body is `ModellerLens`.
+ *
+ * | Part | Lens |
+ * |---|---|
+ * | chrome | none: no pill, chip, rail, menus, minimap or zoom dock |
+ * | a type | a circle in its model's `data.hue`, named by the host's `data.label` (`airport · 1,204`), sized by its edges; drawn as `MODELLER_LENS_NODE` whatever its `type` |
+ * | a hidden type | `data.hidden: true`, no hue: a muted ring, dashed |
+ * | an edge | `data.label`; `MODELLER_LENS_HIDDEN_EDGE` dashed and faint; a type to itself a loop above it |
+ * | a person | pans and zooms; a click selects nothing; `renderNode` adds a hover preview |
+ *
+ * Only `data`, `renderNode`, `theme`, `preference`, `height`, `fitInsets` and
+ * `onReady` apply to a lens.
+ *
  * **Opening view.** The models pack in a block (`packGroups` on the ELK
  * layout), each laying its types out inside its frame. Each layout run fits
  * the board, but never below `fitMinZoom` (default `0.7`): a board too wide
@@ -165,6 +179,7 @@ import { type UseSidePanelsOptions, useSidePanels } from '../../hooks';
 import { CanvasMessageBar, GraphStatusBar, InlineNameField, ToolbarControls } from '../../components';
 import { GraphControlsToolbar } from '../../toolbars';
 import { type DetailStructureBuilder, type DetailTemplates, useDetailTemplates } from './detailTemplates';
+import { ModellerLens } from './ModellerLens';
 import {
   MODELLER_ADD_TYPE_COMMAND,
   MODELLER_APP,
@@ -356,8 +371,21 @@ export interface ModellerChangesSlot extends ModellerRailSlot {
   staged?: number;
 }
 
+/** What a `<ModellerApp>` draws: the board (tools and chrome) or a lens (what a World sees, nothing else). */
+export type ModellerVariant = 'board' | 'lens';
+
 export interface ModellerAppProps {
   data: GraphData;
+  /**
+   * `board` (default): the Modeller with its tools and chrome. `lens`: what a
+   * World sees — each type a circle in its model's hue, sized by its edges and
+   * named by the host's `data.label`, a `data.hidden` type a dashed ring;
+   * no tools, chrome, frames, selection or minimap; pan, wheel and a hover
+   * preview (with `renderNode`) stay. Only `data`, `renderNode`, `theme`,
+   * `preference`, `height`, `fitInsets` and `onReady` apply. See
+   * `MODELLER_LENS`.
+   */
+  variant?: ModellerVariant;
   /** The config the board mounts on. Default {@link MODELLER_CONFIG}. */
   config?: CanvasConfig;
   /** The Detail levels. Default {@link SCHEMA_DETAIL}. */
@@ -532,7 +560,24 @@ function frameAt(canvas: GraphCanvas, world: { x: number; y: number }): string |
   return best?.id ?? null;
 }
 
-export function ModellerApp({
+/** The Modeller: the board, or with `variant="lens"` a World's lens ({@link ModellerLens}). */
+export function ModellerApp(props: ModellerAppProps) {
+  return props.variant === 'lens' ? (
+    <ModellerLens
+      data={props.data}
+      {...(props.renderNode ? { renderNode: props.renderNode } : {})}
+      {...(props.theme !== undefined ? { theme: props.theme } : {})}
+      {...(props.preference !== undefined ? { preference: props.preference } : {})}
+      {...(props.height !== undefined ? { height: props.height } : {})}
+      {...(props.fitInsets ? { fitInsets: props.fitInsets } : {})}
+      {...(props.onReady ? { onReady: props.onReady } : {})}
+    />
+  ) : (
+    <ModellerBoard {...props} />
+  );
+}
+
+function ModellerBoard({
   data: dataProp,
   app,
   overrides,

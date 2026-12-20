@@ -1,6 +1,6 @@
 export { ModellerApp } from './ModellerApp';
 export type { ModellerCard } from './ModellerCard';
-export type { ModellerAddType, ModellerPlaced, ModellerChangesSlot, ModellerRailSlot, ModellerConnect, ModellerPendingConnect, ModellerAppProps, ModellerSelection, ModellerSummary } from './ModellerApp';
+export type { ModellerAddType, ModellerPlaced, ModellerChangesSlot, ModellerRailSlot, ModellerConnect, ModellerPendingConnect, ModellerAppProps, ModellerSelection, ModellerSummary, ModellerVariant } from './ModellerApp';
 export { detailConfig, useDetailTemplates } from './detailTemplates';
 export type {
   DetailConfigOptions,
@@ -18,6 +18,11 @@ export {
   MODELLER_MENUS,
   MODELLER_DETAIL_COMMAND,
   MODELLER_NODE_TOOL_ITEM,
+  MODELLER_LENS,
+  MODELLER_LENS_HIDDEN_EDGE,
+  MODELLER_LENS_LAYOUT,
+  MODELLER_LENS_LOOP_EDGE,
+  MODELLER_LENS_NODE,
   MODELLER_CONNECT_TOOL_ITEM,
   MODELLER_STAGED_COMMAND,
   MODELLER_ADD_TYPE_COMMAND,

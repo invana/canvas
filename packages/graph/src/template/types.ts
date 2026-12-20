@@ -434,6 +434,16 @@ export interface NodeStylingTemplate {
   fillLookup?: ValueLookup<TemplateColor>;
   /** Border from a record field; wins over {@link strokeRole} / {@link stroke}. `simple` structures. */
   strokeLookup?: ValueLookup<TemplateColor>;
+  /**
+   * The border's `[dash, gap]` from a record field — `{ bind: 'data.hidden', map: { true: [4, 4] } }`
+   * draws a World's hidden type as a dashed ring. Solid when it does not resolve. `simple` structures.
+   */
+  strokeDashLookup?: ValueLookup<readonly [number, number]>;
+  /**
+   * The {@link icon}'s colour from a record field — `{ bind: 'data.hue', categorical: true }` draws each
+   * type's icon in its model's hue. Wins over the icon's own `color` when it resolves. `simple` structures.
+   */
+  iconColorLookup?: ValueLookup<TemplateColor>;
 
   /**
    * Opacity of the **fill only**, `0`–`1`. Default opaque.

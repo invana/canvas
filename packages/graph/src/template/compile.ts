@@ -379,11 +379,16 @@ export function compileSimple(
     out.bgStrokeWidth = styling.strokeWidth;
   }
   if (styling?.strokeAlpha !== undefined) out.bgStrokeAlpha = styling.strokeAlpha;
+  const dash = styling?.strokeDashLookup ? resolveLookup(styling.strokeDashLookup, node) : undefined;
+  if (dash) out.bgStrokeDashArray = [dash[0], dash[1]] as const;
 
   // Icon — drawn unless the structure opts its icon slot out.
   if (struct.slots?.icon !== false) {
     const icon = compileIcon(styling?.icon, node);
-    if (icon !== undefined) out.icon = icon;
+    const iconColor = styling?.iconColorLookup
+      ? lookupColor(styling.iconColorLookup, undefined, undefined, node, palette)
+      : undefined;
+    if (icon !== undefined) out.icon = iconColor !== undefined ? ({ ...icon, color: iconColor } as NodeIcon) : icon;
   }
 
   // Label
