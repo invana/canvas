@@ -43,7 +43,8 @@ const DISABLED_CLASS = 'pointer-events-none opacity-50';
 /**
  * Build `@invana/ui` `MenuItem`s from command refs and their states. Disabled
  * items render dimmed with no `onClick`; an active toggle shows a check; a
- * pick-one command becomes a submenu of its options, the current one checked.
+ * pick-one command becomes a submenu of its options, the current one checked,
+ * each carrying its `CommandOption.description` as the row's second line.
  */
 function buildItems(
   refs: readonly CommandMenuRef[],
@@ -76,6 +77,8 @@ function buildItems(
         children: state.options.map((o) => ({
           id: `${id}:${o.value}`,
           label: o.label,
+          // The option's line under its label (Detail › Cards: "A card per type"), as the dropdown draws it.
+          ...(o.description ? { description: o.description } : {}),
           ...(o.value === state.value ? { icon: Check } : o.icon && icons[o.icon] ? { icon: icons[o.icon] } : {}),
           ...(state.enabled ? { onClick: () => run(ref.command, { ...bag, value: o.value }) } : { className: DISABLED_CLASS }),
         })),
