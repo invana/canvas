@@ -39,6 +39,12 @@ export interface InlineNameFieldProps {
    * it back as `defaultValue` when the field mounts again.
    */
   onChange?: (value: string) => void;
+  /**
+   * Whether a blur to `next` (the element focus moves to) leaves the field open,
+   * neither keeping nor dropping: a control the host draws beside the field (an
+   * icon picker and its popover). Default: every blur keeps or drops.
+   */
+  keepOpenOnBlurTo?: (next: Element | null) => boolean;
   className?: string;
 }
 
@@ -48,7 +54,8 @@ const MIN_WIDTH = 140;
 /**
  * **An inline name field over the canvas** — the kit's `Input`, placed on a
  * screen rect (a just-placed node's title slot), focused on mount. Enter keeps
- * the name, Esc drops, and a blur keeps a typed name or drops an empty field.
+ * the name, Esc drops, and a blur keeps a typed name or drops an empty field
+ * (a blur into a control `keepOpenOnBlurTo` accepts leaves it open).
  * A refusal from `onKeep` leaves it open and marked invalid; saying the
  * refusal is the host's (the Modeller's hint strip).
  *
@@ -64,6 +71,7 @@ export function InlineNameField({
   onKeep,
   onDrop,
   onChange,
+  keepOpenOnBlurTo,
   className,
 }: InlineNameFieldProps) {
   const input = useRef<HTMLInputElement>(null);
@@ -110,8 +118,9 @@ export function InlineNameField({
       drop();
     }
   };
-  const onBlur = (): void => {
+  const onBlur = (e: { relatedTarget: Element | null }): void => {
     if (busy.current || settled.current) return;
+    if (keepOpenOnBlurTo?.(e.relatedTarget)) return;
     if (value.trim()) void keep();
     else drop();
   };

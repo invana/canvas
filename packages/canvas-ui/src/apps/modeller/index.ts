@@ -1,6 +1,6 @@
 export { ModellerApp } from './ModellerApp';
 export type { ModellerCard } from './ModellerCard';
-export type { ModellerAddType, ModellerPlaced, ModellerChangesSlot, ModellerRailSlot, ModellerConnect, ModellerPendingConnect, ModellerAppProps, ModellerSelection, ModellerSummary, ModellerVariant } from './ModellerApp';
+export type { ModellerAddType, ModellerIconPicker, ModellerPlaced, ModellerChangesSlot, ModellerRailSlot, ModellerConnect, ModellerPendingConnect, ModellerAppProps, ModellerSelection, ModellerSummary, ModellerVariant } from './ModellerApp';
 export { detailConfig, useDetailTemplates } from './detailTemplates';
 export type {
   DetailConfigOptions,

@@ -22,7 +22,7 @@ relations:
 | **Design** | Ship the set's shapes in `pkg:@invana/canvas-ui` as plain SVG markup (an `iconSet`), let a simple template read a named icon's name off the record, let a freeform `icon` element draw from the layer's `iconSet` before it falls back to iconify, and wire both into the Modeller presets and the lens. Shrink Circles and the lens to the adopted sizes |
 | **Defect rows** | F3 (the lens ignores `data.icon`), F2 (bound icons need the network) |
 | **Open decisions** | D1–D5, each with a recommendation |
-| **Row status** | proposed 0 · accepted 0 · implemented 8 · landed 0 · deferred 0 · rejected 0 · superseded 1 (F8) |
+| **Row status** | proposed 0 · accepted 0 · implemented 13 · landed 0 · deferred 0 · rejected 0 · superseded 1 (F8) |
 
 ## 1. Motivation
 
@@ -69,6 +69,11 @@ relations:
 | F7 | dressing | implemented | `apps/storybook/stories/canvas-ui/apps/ModellerApp/Lens/` · `…/ModellerApp/` · `apps/storybook/stories/graph/Nodes/` | stories (rule 11): `Lens/Icons` (mixed icons, one type with none), `Circles` and `Cards` with mixed icons, `graph/Nodes/NamedIconByData` (F3), `canvas-ui/…/TypeIcons` (every icon of F1); existing Lens/Circles stories re-checked at F6's sizes | each state seen on its own | low | F1–F6 |
 | F8 | dressing | superseded | `api/*.surface.txt` | regenerate the API snapshots for F1–F3 | `pnpm check-api-surface` passes | low | F1–F3 |
 | F9 | dressing | implemented | `presets.ts#L1-L21` · `ModellerLens.tsx` TSDoc · `typeIcons.ts` | TSDoc: `data.icon` is `lucide/<name>` from `TYPE_ICON_NAMES`; none draws the hexagon | the host knows what to pass | low | F1–F5 |
+| F10 | defect | implemented | `file:packages/canvas-ui/src/apps/modeller/ModellerApp.tsx#L318-L347` (`sym:ModellerAddType`) | `ModellerAddType` gains `icons?: readonly TypeIcon[]` and `fallbackIcon?: TypeIcon` (offer an icon while naming), `onIcon?(id, icon: string \| null)` (the host draws the pick on its pending node) and a third `onName` argument, the picked icon's name | a host lets a new type pick its icon while it is named (`md.node-tool`, Studio S3); a host that passes no `icons` sees no change | medium: `ModellerApp`'s public props | F1 |
+| F11 | defect | implemented | `ModellerApp.tsx#L1172-L1235` (`ModellerNameField`) | with `icons`, the field draws the kit's `IconInput` (▾ over the card's icon slot, left of the name; *Use the hexagon* clears) beside `InlineNameField`; a pick calls `onIcon` and is kept for `onName` | the ▾ on the new type's icon, as the board draws it | medium: a kit popover over the canvas (portal, z-order) | F10, F12 |
+| F12 | defect | implemented | `file:packages/canvas-ui/src/components/InlineNameField.tsx` | `holdOpen?: boolean`: while true a blur neither keeps nor drops (focus moved into the picker's popover) | the field survives opening the picker | medium: shared component; default (`false`) keeps today's blur rule | — |
+| F13 | dressing | implemented | `apps/storybook/stories/canvas-ui/apps/ModellerApp/NameIt/` | `NameIt/WithIcon`: place a type, ▾ opens the set, a pick shows on the pending card, Enter names it with the icon; `NameIt/*` without `icons` re-checked (no ▾) | the state seen on its own (rule 11) | low | F10–F12 |
+| F14 | dressing | implemented | `ModellerApp.tsx` TSDoc (`addType` table) | the `icons` / `onIcon` / third `onName` argument documented | a host knows the flow | low | F10 |
 
 **F8 superseded:** `check-api-surface` pins only the engine barrels (core, store, canvas); none changed, so there is no snapshot to regenerate (V5).
 
@@ -96,6 +101,8 @@ relations:
 | V3 | skipped | Storybook (canvas-ui has no tests, its `CLAUDE.md`): `story:canvas-ui/apps/ModellerApp/TypeIcons/Set` draws all 41 and the hexagon | `TYPE_ICON_SET`, `TYPE_ICON_NAMES` | 41 names, each with markup, plus `lucide/hexagon`; names match the product spec's set | F1 |
 | V4 | pass | Storybook, dark, network off | `story:canvas-ui/apps/ModellerApp/Lens/Icons`, `Circles`, `Cards`; control: a `graph/nodes/composite` card with an iconify id (network on) | each type its own icon, continent the hexagon, no `api.iconify.design` request for a set icon; the control still draws | F2, F4–F7 |
 | V5 | pass | `pnpm check-types` · `pnpm build` · `pnpm lint` (incl. `check-boundaries`, `check-api-surface`) · `pnpm check-release-deps` | repo | all pass | F1–F9 |
+| V6 | pass | Storybook, dark | `story:canvas-ui/apps/ModellerApp/NameIt/WithIcon`; control: `NameIt` stories without `icons` | ▾ opens the set; a pick shows on the pending card and the field stays open; Enter calls `onName(id, name, 'plane')`; Esc drops; the control draws no ▾ and blurs as today | F10–F13 |
+| V7 | pass | `pnpm check-types` · `pnpm build` · `pnpm lint` | repo | all pass | F10–F14 |
 
 ## 7. Decisions
 
@@ -106,6 +113,9 @@ relations:
 | D3 | `building-2` is an alias in lucide 1.x | keep the name with 0.562's picture · rename in the spec | keep: the engine and spec already use it; the name is a key, the picture is ours | accepted |
 | D4 | Where does the picker draw its icons from? | canvas `TYPE_ICON_SET` passed to the kit's `IconInput` (`icons: {name, svg}[]`, search) · the kit's own lucide | canvas's set, so the picker and the board show the same picture; the kit change is its own PR in design-kit, before Studio's SI-2 | accepted |
 | D5 | Where does the set live? | `pkg:@invana/canvas-ui` (modeller) · `pkg:@invana/graph` | canvas-ui: it is the Modeller's vocabulary; `graph` stays domain-free and only gains the generic F2/F3 seams | accepted |
+| D6 | Who draws the pick on the pending card? | the host (`onIcon`, it owns `data`) · the board patches its pending node | the host: the board never edits `data` (the `onPlace` contract) | accepted |
+| D7 | Where does ▾ sit? | over the card's icon slot, left of the name (`md.node-tool`) · after the name | over the icon slot, as the board draws it | accepted |
+| D8 | The board cannot import the kit's new `IconInput`: canvas takes `@invana/forms` 0.0.47 from npm and nothing is released | release the kit first · the host passes its picker | the host passes it (`addType.iconPicker(picker)`, a render prop): the board places it and keeps the name field open; Studio passes its kit `IconInput` over `TYPE_ICONS`. F10 lands as `iconPicker` + `onIcon` + a third `onName` argument (not `icons` / `fallbackIcon`); F12 as `keepOpenOnBlurTo(next)`, since a click on the picker blurs the name before a flag could be set | accepted |
 
 ## 8. History
 
@@ -122,3 +132,5 @@ relations:
 | L1 | Joining Lucide's elements into one path breaks any later path that opens with a relative `m` (it reads from the previous end), and `points` pair up as x y | `scripts/generate-type-icons.mjs` makes each opening move absolute and pairs polyline points |
 | L2 | The Modeller measures a type by its template's box, and ELK keeps ~20 px between the members of a frame, so a 36 px circle let names collide | Circles' box is the name's width (84 × 72) and its silhouette a 36 px circle polygon at the box centre (a polygon is drawn about its own centre) |
 | L3 | `IconLookup` (`compileFreeform` / `compileSimple` / `compileIcon`) is the one seam: the layer passes its cached `data:` URLs | `GraphLayer.iconUrl` |
+| 2026-12-20 | F10–F14, V6–V7, D6–D7 opened: Studio S3 (pick a new type's icon while it is named) | proposed | the name field is canvas's, so the picker is too |
+| 2026-12-20 | F10–F14 built per D8; V6 (WithIcon: field open after the pick, Enter names `Gate` wearing plane; `Kept` control has no picker) and V7 pass | implemented | Studio S3 passes `newTypeIconPicker` |

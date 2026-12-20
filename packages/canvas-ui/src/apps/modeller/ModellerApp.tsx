@@ -109,7 +109,10 @@
  * node and returns `{ id }` gets it **named on the board**: a name field over
  * the node's title (`InlineNameField`), the hint strip saying
  * `Name it, Enter to keep · Esc to drop`; Enter (or a blur with a name) hands
- * the name to `onName`, Esc (or a blur with none) calls `onDrop`.
+ * the name to `onName`, Esc (or a blur with none) calls `onDrop`. With
+ * `iconPicker` the host's picker sits over the card's icon, left of the name:
+ * a pick calls `onIcon` (the host draws it on the pending node) and reaches
+ * `onName` as its third argument; a blur into the picker leaves the field open.
  *
  * **Hint strip** (floating). Under the pill, the `tool-hint` widget: while the
  * node or connect tool is in hand, its name and the host's `hint` —
@@ -338,12 +341,35 @@ export interface ModellerAddType {
    * The pending node `id` was named `name` (Enter, or the field left with a
    * name in it). Stage the type and return `null` — the field closes — or the
    * refusal: it is said on the hint strip and the field stays open to fix the
-   * name. A promise holds the field until it settles. Left out, `{ id }` from
-   * `onPlace` opens no field.
+   * name. A promise holds the field until it settles. `icon` is the one picked
+   * from `icons` while naming, if any. Left out, `{ id }` from `onPlace` opens
+   * no field.
    */
-  onName?: (id: string, name: string) => string | null | Promise<string | null>;
+  onName?: (id: string, name: string, icon?: string) => string | null | Promise<string | null>;
+  /**
+   * Offer an icon while a type is named: the host's picker (a kit `IconInput`
+   * over `TYPE_ICONS`, say), drawn over the pending card's icon, left of the
+   * name. The board keeps the name field open while focus is in it, and the
+   * pick reaches `onName` as `icon`. Left out, the field has no picker.
+   */
+  iconPicker?: (picker: ModellerIconPicker) => ReactNode;
+  /**
+   * The pending node `id`'s icon was picked (a name of `icons`) or cleared
+   * (`null`): draw it on the pending node (the board never edits `data`).
+   */
+  onIcon?: (id: string, icon: string | null) => void;
   /** The pending node `id` was dropped (Esc, or the field left empty): take it out of `data`. */
   onDrop?: (id: string) => void;
+}
+
+/** What the board hands `addType.iconPicker`: the icon picked so far and how to change it. */
+export interface ModellerIconPicker {
+  /** The icon picked so far, a name; unset while none is. */
+  value?: string;
+  /** Pick an icon, or clear it with `null`. */
+  onChange: (icon: string | null) => void;
+  /** The picker opened or closed; closing it gives the name field its focus back. */
+  onOpenChange: (open: boolean) => void;
 }
 
 /** What `onPlace` returns when it added a pending node for the board to name. */
@@ -820,8 +846,8 @@ function ModellerBoard({
 
   // The pending node being named on the board, by id (`addType.onPlace` → `{ id }`).
   const [naming, setNaming] = useState<string | null>(null);
-  const keepName = useCallback(async (id: string, name: string): Promise<string | null> => {
-    const refusal = (await addTypeRef.current?.onName?.(id, name)) ?? null;
+  const keepName = useCallback(async (id: string, name: string, icon?: string): Promise<string | null> => {
+    const refusal = (await addTypeRef.current?.onName?.(id, name, icon)) ?? null;
     const c = canvasRef.current;
     if (refusal) {
       if (c) refuseRef.current(c, refusal);
@@ -1094,7 +1120,16 @@ function ModellerBoard({
       />
       <ModellerTools connect={!!connect} addType={!!addType} />
       <ModellerCardSync card={card} />
-      {naming !== null ? <ModellerNameField key={naming} id={naming} onKeep={keepName} onDrop={dropName} /> : null}
+      {naming !== null ? (
+        <ModellerNameField
+          key={naming}
+          id={naming}
+          onKeep={keepName}
+          onDrop={dropName}
+          iconPicker={addType?.iconPicker}
+          onIcon={addType?.onIcon}
+        />
+      ) : null}
       <AppLayoutPopover />
       {empty && typeless ? <ModellerEmpty>{empty}</ModellerEmpty> : null}
       {floating ? (
@@ -1173,15 +1208,29 @@ function ModellerNameField({
   id,
   onKeep,
   onDrop,
+  iconPicker,
+  onIcon,
 }: {
   id: string;
-  onKeep: (id: string, name: string) => Promise<string | null>;
+  onKeep: (id: string, name: string, icon?: string) => Promise<string | null>;
   onDrop: (id: string) => void;
+  iconPicker?: (picker: ModellerIconPicker) => ReactNode;
+  onIcon?: (id: string, icon: string | null) => void;
 }) {
   const canvas = useGraphCanvas();
   const rect = useElementScreenRect(id, { layerId: SCHEMA_LAYER }, canvas);
   // The name typed so far: the field unmounts while the node is off screen and opens again with it.
   const draft = useRef('');
+  // The icon picked so far, kept with the name the same way.
+  const [icon, setIcon] = useState<string | undefined>(undefined);
+  const layer = useRef<HTMLDivElement>(null);
+  // A blur into the picker or its popover (a portal, outside this layer) leaves the name field open.
+  const intoPicker = useCallback(
+    (next: Element | null) =>
+      !!next && (!!layer.current?.contains(next) || !!next.closest('[data-radix-popper-content-wrapper]')),
+    [],
+  );
+  const nameInput = () => layer.current?.querySelector<HTMLInputElement>('input[aria-label="Name the new type"]');
   // The pending node comes into view: adding it re-runs the layout, whose fit frames the board's
   // top-left — a frame at the far edge (a new, empty model's) would leave the field off screen.
   useEffect(() => {
@@ -1216,8 +1265,24 @@ function ModellerNameField({
     rect.width / s >= CARD_MIN_WORLD_WIDTH
       ? { x: rect.x + 44 * s, y: rect.y + 24 * s - 13, width: rect.width - 56 * s }
       : { x: rect.x + rect.width / 2 - 80, y: rect.y + rect.height + 6, width: 160 };
+  // ▾ sits over the card's icon, left of the name (`md.node-tool`); on a smaller shape, left of the field.
+  const pick = slot.width === 160 ? { x: slot.x - 40, y: slot.y } : { x: rect.x + 12 * s, y: slot.y };
   return (
-    <div className="pointer-events-none absolute inset-0 z-[4] overflow-hidden">
+    <div ref={layer} className="pointer-events-none absolute inset-0 z-[4] overflow-hidden">
+      {iconPicker ? (
+        <div className="pointer-events-auto absolute" style={{ left: pick.x, top: pick.y }}>
+          {iconPicker({
+            value: icon,
+            onChange: (next) => {
+              setIcon(next ?? undefined);
+              onIcon?.(id, next);
+            },
+            onOpenChange: (open) => {
+              if (!open) requestAnimationFrame(() => nameInput()?.focus());
+            },
+          })}
+        </div>
+      ) : null}
       <InlineNameField
         rect={slot}
         label="Name the new type"
@@ -1226,8 +1291,9 @@ function ModellerNameField({
         onChange={(v) => {
           draft.current = v;
         }}
-        onKeep={(name) => onKeep(id, name)}
+        onKeep={(name) => onKeep(id, name, icon)}
         onDrop={() => onDrop(id)}
+        keepOpenOnBlurTo={iconPicker ? intoPicker : undefined}
       />
     </div>
   );

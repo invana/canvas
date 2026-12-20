@@ -1145,6 +1145,7 @@ export type {
   ModellerConnect,
   ModellerPendingConnect,
   ModellerAddType,
+  ModellerIconPicker,
   ModellerPlaced,
   ModellerRailSlot,
   ModellerChangesSlot,
