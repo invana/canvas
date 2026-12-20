@@ -77,3 +77,25 @@ describe('packToViewport', () => {
     expect(width(tall)).toBeLessThan(width(wide));
   });
 });
+
+describe('D18 measurement: tighter frames inside the chrome (1344 × 782 px)', () => {
+  const INSET = { w: 1344, h: 782 };
+  it('reports the block per spacing and frame padding, and the zoom that fits it', async () => {
+    const rows: string[] = [];
+    for (const [nodeSpacing, layerSpacing, padding] of [[90, 80, 30], [60, 60, 20], [50, 50, 16], [40, 40, 12]] as const) {
+      const frame = { group: { autoFit: true, padding, headerHeight: 28 } };
+      const layer = new GraphLayer({ id: 'graph', options: {} });
+      layer.store.addData({
+        nodes: Object.entries(MODELS).flatMap(([m, types]) => [{ id: m, style: frame }, ...types.map((t) => ({ id: t, parentId: m }))]),
+        edges: EDGES.map(([s, t]) => ({ id: `${s}-${t}`, source: s, target: t })),
+      });
+      await new ElkLayout({ ...opts, nodeSpacing, layerSpacing, packSpacing: nodeSpacing, packAspectRatio: INSET.w / INSET.h }).apply(layer);
+      const ps = TYPES.map((id) => layer.store.getPosition(id)!);
+      const w = Math.max(...ps.map((p) => p.x)) - Math.min(...ps.map((p) => p.x)) + SIZE.width + 2 * padding;
+      const h = Math.max(...ps.map((p) => p.y)) - Math.min(...ps.map((p) => p.y)) + SIZE.height + 2 * padding + 28;
+      rows.push(`spacing ${nodeSpacing}/${layerSpacing}, padding ${padding}: block ${Math.round(w)} × ${Math.round(h)} → fits at ${Math.min(INSET.w / w, INSET.h / h).toFixed(2)}`);
+      expect(w).toBeGreaterThan(0);
+    }
+    console.log(`\n${rows.join('\n')}`);
+  });
+});

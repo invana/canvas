@@ -1,7 +1,7 @@
 # @invana/canvas — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (474 exports)
+## . (476 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -122,6 +122,7 @@ ExportBackground
 ExportImageOptions
 ExportRasterFormat
 ExportSvgOptions
+FitInsets
 FitViewOptions
 FlowParticlesConnectorDecorationStyle
 FlushMode
@@ -404,6 +405,7 @@ exportSVG
 findSerialisationViolations
 fitSpecToContent
 fitTabbedRectToContent
+fitTransform
 hasSilhouetteFill
 historyView
 importCanvasState

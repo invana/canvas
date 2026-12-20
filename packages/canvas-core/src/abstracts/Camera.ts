@@ -81,6 +81,48 @@ export interface FitViewOptions {
   minZoom?: number;
   /** Where content clamped by {@link minZoom} sits on an axis it overflows. Default `'center'`. */
   align?: 'center' | 'start';
+  /**
+   * Screen px held back on each side on top of the padding — the chrome that
+   * floats over the canvas (a tool pill, a rail, a minimap dock, a host's
+   * bar), so the fit never lands content under it. Default: none.
+   */
+  insets?: FitInsets;
+}
+
+/** Screen px a fit keeps clear on each side ({@link FitViewOptions.insets}). */
+export interface FitInsets {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+}
+
+/**
+ * The camera transform that fits `rect` into a `screen` of that size, inside
+ * `padding` plus {@link FitViewOptions.insets} on each side: the zoom that
+ * fits, capped at `maxZoom` and floored at `minZoom`, centred in the inset
+ * area. Below the floor the content no longer fits: on each axis it overflows,
+ * `align: 'start'` puts its near edge at the inset edge instead of centring it.
+ * With no insets it is exactly the centred fit a plain padding gives. Not
+ * clamped to a camera's own limits.
+ */
+export function fitTransform(
+  rect: Rect,
+  screen: { width: number; height: number },
+  padding: number,
+  { maxZoom = Infinity, minZoom = 0, align = 'center', insets = {} }: FitViewOptions = {},
+): { x: number; y: number; zoom: number } {
+  const left = padding + (insets.left ?? 0);
+  const right = padding + (insets.right ?? 0);
+  const top = padding + (insets.top ?? 0);
+  const bottom = padding + (insets.bottom ?? 0);
+  const availW = Math.max(1, screen.width - left - right);
+  const availH = Math.max(1, screen.height - top - bottom);
+  const zoom = Math.max(minZoom, Math.min(maxZoom, availW / Math.max(1, rect.width), availH / Math.max(1, rect.height)));
+  const start = align === 'start';
+  const x = start && rect.width * zoom > availW ? left - rect.x * zoom : left + availW / 2 - (rect.x + rect.width / 2) * zoom;
+  const y = start && rect.height * zoom > availH ? top - rect.y * zoom : top + availH / 2 - (rect.y + rect.height / 2) * zoom;
+  return { x, y, zoom };
 }
 
 export interface CameraOptions {

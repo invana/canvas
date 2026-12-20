@@ -134,6 +134,7 @@ export {
   DefaultGestureArbiter,
   // Camera — pan/zoom/projection semantics over ICameraBinding
   Camera,
+  fitTransform,
   // Abstracts
   Layer,
   Behaviour,
@@ -223,6 +224,7 @@ export type {
   GestureArbiter,
   GestureClaimOptions,
   CameraOptions,
+  FitInsets,
   FitViewOptions,
   CameraTransform,
   CameraInputConfig,

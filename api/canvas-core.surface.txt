@@ -1,7 +1,7 @@
 # @invana/canvas-core — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (408 exports)
+## . (410 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -91,6 +91,7 @@ EventEmitter
 EventMap
 EventSource
 EventSourceKind
+FitInsets
 FitViewOptions
 FlowParticlesConnectorDecorationStyle
 FlushMode
@@ -342,6 +343,7 @@ esc
 fillPaint
 fitSpecToContent
 fitTabbedRectToContent
+fitTransform
 hasSilhouetteFill
 hexToCss
 isInherit

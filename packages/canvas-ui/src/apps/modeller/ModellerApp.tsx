@@ -104,7 +104,7 @@
  * and Hand draw none; Present hides it.
  */
 
-import type { CanvasConfig, ToolbarItemEntry } from '@invana/canvas';
+import type { CanvasConfig, FitInsets, ToolbarItemEntry } from '@invana/canvas';
 import { mergeItems } from '@invana/canvas';
 import {
   AppModes,
@@ -199,6 +199,16 @@ const REFUSAL = 'modeller#refusal';
 const REFUSAL_MS = 4000;
 /** The hint strip's distance below the tool pill's top: the pill's height and the 8 px the regions keep apart. */
 const HINT_TOP = APP_EDGE + 34 + 8;
+/**
+ * What the floating chrome covers, so a fit never lands a card under it: the
+ * pill row on top, the rail on the right, the minimap dock at the bottom.
+ */
+const CHROME_INSETS: Required<FitInsets> = {
+  top: APP_EDGE + 34,
+  right: APP_EDGE + 34,
+  bottom: APP_EDGE + APP_DOCK.minimapHeight + APP_DOCK.barHeight,
+  left: 0,
+};
 /** The hint strip's default sentences, by tool. */
 const CONNECT_HINT = 'Drag from one type onto another';
 const ADD_TYPE_HINT = 'Click to place a type';
@@ -380,6 +390,11 @@ export interface ModellerAppProps {
    * at it, its top-left in view. Default `0.7`; `0` fits everything however small.
    */
   fitMinZoom?: number;
+  /**
+   * Screen px a host's own chrome covers over the board (a bottom bar), held
+   * clear by every fit on top of the Modeller's own floating chrome.
+   */
+  fitInsets?: FitInsets;
   /** Said once in the message line when the board is ready. */
   message?: string;
   selected?: ModellerSelection;
@@ -521,6 +536,7 @@ export function ModellerApp({
   title,
   summary,
   fitMinZoom = FIT_MIN_ZOOM,
+  fitInsets: hostInsets,
   message,
   selected = null,
   onSelect,
@@ -566,6 +582,18 @@ export function ModellerApp({
     }),
     [],
   );
+  // Floating chrome floats over the canvas; framed chrome sits outside it.
+  const floatingChrome = (overrides?.layout ?? app?.layout ?? MODELLER_FLOATING.layout) === 'floating';
+  const fitInsets = useMemo<FitInsets | undefined>(() => {
+    if (!floatingChrome) return hostInsets;
+    const h = hostInsets ?? {};
+    return {
+      top: CHROME_INSETS.top + (h.top ?? 0),
+      right: CHROME_INSETS.right + (h.right ?? 0),
+      bottom: Math.max(CHROME_INSETS.bottom, h.bottom ?? 0),
+      left: CHROME_INSETS.left + (h.left ?? 0),
+    };
+  }, [floatingChrome, hostInsets?.top, hostInsets?.right, hostInsets?.bottom, hostInsets?.left]);
   const { level, setLevel, initialConfig } = useDetailTemplates({
     canvas,
     config,
@@ -577,6 +605,7 @@ export function ModellerApp({
     structures,
     fitPadding: 60,
     ...(fitMinZoom > 0 ? { fitMinZoom } : {}),
+    ...(fitInsets ? { fitInsets } : {}),
     ...(initialDetail !== undefined ? { initial: initialDetail } : {}),
   });
 
@@ -988,7 +1017,10 @@ export function ModellerApp({
         id={LAYOUT}
         targetLayerId={SCHEMA_LAYER}
         fitPadding={60}
-        {...(fitMinZoom > 0 ? { fitOptions: { minZoom: fitMinZoom, align: 'start' as const } } : {})}
+        fitOptions={{
+          ...(fitMinZoom > 0 ? { minZoom: fitMinZoom, align: 'start' as const } : {}),
+          ...(fitInsets ? { insets: fitInsets } : {}),
+        }}
       />
       <CollapseExpandBehaviour id="collapse-expand" targetLayerId={SCHEMA_LAYER} enabled />
       <TextResolutionLODBehaviour id="label-resolution" targetLayerId={SCHEMA_LAYER} />

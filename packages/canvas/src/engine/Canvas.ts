@@ -52,7 +52,7 @@ import {
   type Patch,
   type StoreChange,
 } from '@invana/canvas-store';
-import { Camera } from '@invana/canvas-core';
+import { Camera, fitTransform } from '@invana/canvas-core';
 import { DefaultGestureArbiter, type GestureArbiter } from '@invana/canvas-core';
 import type { Rect } from '@invana/canvas-store';
 import { FrameMeter } from './FrameMeter';
@@ -795,18 +795,9 @@ export class Canvas {
   private _fitTransform(
     rect: Rect,
     padding: number,
-    { maxZoom = Infinity, minZoom = 0, align = 'center' }: FitViewOptions = {},
+    opts: FitViewOptions = {},
   ): { x: number; y: number; zoom: number } {
-    const cam = this.camera;
-    const W = cam.screenWidth;
-    const H = cam.screenHeight;
-    const availW = Math.max(1, W - padding * 2);
-    const availH = Math.max(1, H - padding * 2);
-    const zoom = Math.max(minZoom, Math.min(maxZoom, availW / Math.max(1, rect.width), availH / Math.max(1, rect.height)));
-    const start = align === 'start';
-    const x = start && rect.width * zoom > availW ? padding - rect.x * zoom : W / 2 - (rect.x + rect.width / 2) * zoom;
-    const y = start && rect.height * zoom > availH ? padding - rect.y * zoom : H / 2 - (rect.y + rect.height / 2) * zoom;
-    return { x, y, zoom };
+    return fitTransform(rect, { width: this.camera.screenWidth, height: this.camera.screenHeight }, padding, opts);
   }
 
   /**

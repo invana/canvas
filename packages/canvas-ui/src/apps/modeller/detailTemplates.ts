@@ -22,7 +22,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { type CanvasConfig, deepMerge } from '@invana/canvas';
+import { type CanvasConfig, deepMerge, type FitInsets } from '@invana/canvas';
 import type { GraphCanvas, GraphData, GraphNode, NodeStructureTemplate, NodeTypeBinding } from '@invana/graph';
 
 /** A board's Detail levels: one patch and one label per level, and where it opens. */
@@ -106,6 +106,8 @@ export interface UseDetailTemplatesOptions<L extends string> extends DetailConfi
    * rest a pan or the minimap away. Default: no floor.
    */
   fitMinZoom?: number;
+  /** Screen px the re-run's fit keeps clear on each side: the chrome floating over the board. */
+  fitInsets?: FitInsets;
   /** Opens on this level instead of `detail.initial`. */
   initial?: L;
 }
@@ -131,6 +133,7 @@ export function useDetailTemplates<L extends string>({
   fitPadding = 60,
   fitMaxZoom,
   fitMinZoom,
+  fitInsets,
   initial,
   ...opts
 }: UseDetailTemplatesOptions<L>): DetailTemplatesState<L> {
@@ -150,9 +153,10 @@ export function useDetailTemplates<L extends string>({
         padding: fitPadding,
         ...(fitMaxZoom !== undefined ? { maxZoom: fitMaxZoom } : {}),
         ...(fitMinZoom !== undefined ? { minZoom: fitMinZoom, align: 'start' as const } : {}),
+        ...(fitInsets ? { insets: fitInsets } : {}),
       },
     });
-  }, [canvas, config, detail, level, data, layout, fitPadding, fitMaxZoom, fitMinZoom]);
+  }, [canvas, config, detail, level, data, layout, fitPadding, fitMaxZoom, fitMinZoom, fitInsets]);
 
   return { level, setLevel, initialConfig };
 }
