@@ -115,6 +115,7 @@ import {
   ClickInspectBehaviour,
   ClickSelectBehaviour,
   CollapseExpandBehaviour,
+  ParallelEdgeBehaviour,
   CreateNodeBehaviour,
   DragNodeBehaviour,
   DragPanBehaviour,
@@ -193,6 +194,8 @@ const CARD_PANEL = 'element';
 const MINIMAP = 'minimap';
 /** The opening zoom floor: cards stay readable; a wider board is cropped, top-left first. */
 const FIT_MIN_ZOOM = 0.7;
+/** The opening zoom ceiling: a small board opens at the cards' drawn size, not blown up. */
+const FIT_MAX_ZOOM = 1;
 /** The command whose value is the refusal the hint strip says now (floating); a `#` keeps it off the command palette. */
 const REFUSAL = 'modeller#refusal';
 /** How long a refusal stays on the hint strip, ms. */
@@ -391,6 +394,11 @@ export interface ModellerAppProps {
    */
   fitMinZoom?: number;
   /**
+   * The opening fit's zoom ceiling — a board smaller than the canvas opens at
+   * this zoom, centred, instead of filling it. Default `1`, the cards' drawn size.
+   */
+  fitMaxZoom?: number;
+  /**
    * Screen px a host's own chrome covers over the board (a bottom bar), held
    * clear by every fit on top of the Modeller's own floating chrome.
    */
@@ -536,6 +544,7 @@ export function ModellerApp({
   title,
   summary,
   fitMinZoom = FIT_MIN_ZOOM,
+  fitMaxZoom = FIT_MAX_ZOOM,
   fitInsets: hostInsets,
   message,
   selected = null,
@@ -605,6 +614,7 @@ export function ModellerApp({
     structures,
     fitPadding: 60,
     ...(fitMinZoom > 0 ? { fitMinZoom } : {}),
+    fitMaxZoom,
     ...(fitInsets ? { fitInsets } : {}),
     ...(initialDetail !== undefined ? { initial: initialDetail } : {}),
   });
@@ -1018,11 +1028,14 @@ export function ModellerApp({
         targetLayerId={SCHEMA_LAYER}
         fitPadding={60}
         fitOptions={{
+          maxZoom: fitMaxZoom,
           ...(fitMinZoom > 0 ? { minZoom: fitMinZoom, align: 'start' as const } : {}),
           ...(fitInsets ? { insets: fitInsets } : {}),
         }}
       />
       <CollapseExpandBehaviour id="collapse-expand" targetLayerId={SCHEMA_LAYER} enabled />
+      {/* Edges a collapse draws between the same two frames fan out, each label readable (F41). */}
+      <ParallelEdgeBehaviour id="parallel-edges" targetLayerId={SCHEMA_LAYER} byVisibleEnds spacing={32} enabled />
       <TextResolutionLODBehaviour id="label-resolution" targetLayerId={SCHEMA_LAYER} />
       <NodeLabelLODBehaviour id="text-lod" targetLayerId={SCHEMA_LAYER} />
       {/* Under the host card and the open panel (z 6): a held-open preview never covers the card a click opened. */}

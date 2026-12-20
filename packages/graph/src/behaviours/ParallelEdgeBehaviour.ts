@@ -157,6 +157,16 @@ export interface ParallelEdgeBehaviourOptions extends BehaviourOptions {
   groupBy?: (edge: GraphEdge) => string | null;
 
   /**
+   * Group by the ends as **drawn**: an end under a collapsed group frame counts
+   * as that frame (`GraphLayer.effectiveEndpoint`), so the edges a collapse
+   * re-routes onto the same two frames fan out instead of stacking. Re-runs
+   * when a group collapses or expands, and puts back the shape an edge had
+   * before it was fanned once it no longer shares a drawn pair. Replaces the
+   * default {@link groupBy} (a custom one still wins). Default `false`.
+   */
+  byVisibleEnds?: boolean;
+
+  /**
    * Distribution policy. Default {@link centeredRanksPolicy}.
    */
   distribute?: ParallelEdgeDistribute;
@@ -167,6 +177,7 @@ interface ResolvedOptions {
   basis: ParallelEdgeBasis;
   anchorOffset: boolean;
   groupBy: (edge: GraphEdge) => string | null;
+  byVisibleEnds: boolean;
   distribute: ParallelEdgeDistribute;
 }
 
@@ -181,6 +192,7 @@ function resolveOptions(
     basis: 'auto',
     anchorOffset: true,
     groupBy: defaultGroupBy,
+    byVisibleEnds: false,
     distribute: centeredRanksPolicy,
   };
   return {
@@ -188,6 +200,7 @@ function resolveOptions(
     basis: patch.basis ?? base.basis,
     anchorOffset: patch.anchorOffset ?? base.anchorOffset,
     groupBy: patch.groupBy ?? base.groupBy,
+    byVisibleEnds: patch.byVisibleEnds ?? base.byVisibleEnds,
     distribute: patch.distribute ?? base.distribute,
   };
 }
@@ -292,6 +305,8 @@ export class ParallelEdgeBehaviour extends Behaviour {
 
   /** Re-entrancy guard: `true` while writing patches to the store. */
   private patching = false;
+  /** `byVisibleEnds`: the shape each fanned edge had before its first fan, to put back. */
+  private priorShapes = new Map<string, EdgeShapeOptions | undefined>();
 
   constructor(opts: ParallelEdgeBehaviourOptions) {
     super({ ...opts, shortcuts: opts.shortcuts ?? [] });
@@ -323,6 +338,10 @@ export class ParallelEdgeBehaviour extends Behaviour {
       layer.store.events.on('edge:remove', onChange),
       layer.store.events.on('node:update', onChange),
       layer.store.events.on('node:remove', onChange),
+      // A runtime collapse / expand re-routes edges onto or off a frame.
+      layer.store.events.on('node:state', ({ name }) => {
+        if (name === 'collapsed' && this.opts.byVisibleEnds) onChange();
+      }),
     );
   }
 
@@ -368,9 +387,18 @@ export class ParallelEdgeBehaviour extends Behaviour {
     // Bucket edges by group key. A single pass over `store.edges()` — no
     // adjacency index needed because we visit every edge once and group by
     // a derived string key.
+    const visible = this.opts.byVisibleEnds && this.opts.groupBy === defaultGroupBy;
+    const endOf = (id: string): string => (visible ? layer.effectiveEndpoint(id) : id);
+    const keyOf = (edge: GraphEdge): string | null => {
+      if (!visible) return this.opts.groupBy(edge);
+      const s = endOf(edge.source);
+      const t = endOf(edge.target);
+      // Both ends on one frame: a collapse self-loop, which the layer hides.
+      return s === t && (s !== edge.source || t !== edge.target) ? null : `${s}::${t}`;
+    };
     const groups = new Map<string, GraphEdge[]>();
     for (const edge of store.edges()) {
-      const key = this.opts.groupBy(edge);
+      const key = keyOf(edge);
       if (key === null) continue;
       let bucket = groups.get(key);
       if (bucket === undefined) {
@@ -380,19 +408,22 @@ export class ParallelEdgeBehaviour extends Behaviour {
       bucket.push(edge);
     }
 
+    const fanned = new Set<string>();
     this.patching = true;
     try {
       for (const edges of groups.values()) {
         if (edges.length < 2) continue;
         const first = edges[0]!;
-        const sourceCenter = resolveCenter(layer, renderer, first.source);
-        const targetCenter = resolveCenter(layer, renderer, first.target);
+        const sourceId = endOf(first.source);
+        const targetId = endOf(first.target);
+        const sourceCenter = resolveCenter(layer, renderer, sourceId);
+        const targetCenter = resolveCenter(layer, renderer, targetId);
         if (!sourceCenter || !targetCenter) continue;
 
         const patches = this.opts.distribute(
           {
-            sourceId: first.source,
-            targetId: first.target,
+            sourceId,
+            targetId,
             sourceCenter,
             targetCenter,
             edges,
@@ -405,8 +436,23 @@ export class ParallelEdgeBehaviour extends Behaviour {
         );
 
         for (const patch of patches) {
+          if (visible && !this.priorShapes.has(patch.edgeId)) {
+            this.priorShapes.set(patch.edgeId, (store.getEdge(patch.edgeId)?.style as EdgeStyle | undefined)?.shape);
+          }
+          fanned.add(patch.edgeId);
           applyPatch(store, patch);
         }
+      }
+      // An edge that no longer shares a drawn pair gets back the shape it had before.
+      for (const [edgeId, shape] of [...this.priorShapes]) {
+        if (fanned.has(edgeId)) continue;
+        this.priorShapes.delete(edgeId);
+        const edge = store.getEdge(edgeId);
+        if (!edge) continue;
+        const style = { ...((edge.style as EdgeStyle | undefined) ?? {}) } as { -readonly [K in keyof EdgeStyle]?: EdgeStyle[K] };
+        if (shape === undefined) delete style.shape;
+        else style.shape = shape;
+        store.internal.updateEdge(edgeId, { style });
       }
     } finally {
       this.patching = false;

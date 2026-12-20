@@ -33,6 +33,8 @@ export interface ParallelEdgeOptions {
    * face; when `false`, only waypoints are written. Default `true`.
    */
   anchorOffset?: boolean;
+  /** Group by the ends as drawn: an end under a collapsed frame counts as the frame. Default `false`. */
+  byVisibleEnds?: boolean;
 }
 
 /**

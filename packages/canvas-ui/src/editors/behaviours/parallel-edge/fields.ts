@@ -32,4 +32,10 @@ export const parallelEdgeFields: FieldConfig[] = [
     label: 'Anchor offset',
     description: 'Fan port-anchored endpoints along the host face, not just waypoints.',
   },
+  {
+    name: 'byVisibleEnds',
+    type: 'boolean',
+    label: 'Group by drawn ends',
+    description: 'An end under a collapsed frame counts as the frame, so edges a collapse draws between the same two frames fan out.',
+  },
 ];

@@ -10,6 +10,7 @@ export function optionsToForm(o: ParallelEdgeOptions = {}): ParallelEdgeFields {
     spacing: o.spacing,
     basis: o.basis,
     anchorOffset: o.anchorOffset,
+    byVisibleEnds: o.byVisibleEnds,
   };
 }
 
@@ -24,5 +25,6 @@ export function formToOptions(f: ParallelEdgeFields): ParallelEdgeOptions {
   if (f.spacing !== undefined) out.spacing = f.spacing;
   if (f.basis !== undefined) out.basis = f.basis;
   if (f.anchorOffset !== undefined) out.anchorOffset = f.anchorOffset;
+  if (f.byVisibleEnds !== undefined) out.byVisibleEnds = f.byVisibleEnds;
   return out;
 }
