@@ -311,7 +311,7 @@ export class ElkLayout extends OneShotPositionLayout<ElkLayoutOptions> {
     const containers = children.filter((c) => (c.children?.length ?? 0) > 0).length;
     const pack = this.opts.packGroups === true && algorithm === 'layered' && !partition && containers >= 2;
     const graph: ElkNode = pack
-      ? { id: 'root', layoutOptions: packLayoutOptions(this.opts), children, edges: packEdges(children, edges) }
+      ? { id: 'root', layoutOptions: packLayoutOptions(this.opts, this.opts.packToViewport ? layer.viewportAspectRatio() : undefined), children, edges: packEdges(children, edges) }
       : { id: 'root', layoutOptions: buildLayoutOptions(this.opts, nests), children, edges };
     // ELK lays each connected component out on its own, numbering its columns
     // from its own first partition; one problem keeps every column shared.
@@ -769,14 +769,14 @@ function buildLayoutOptions(opts: ElkLayoutOptions, nests = false): LayoutOption
 
 /**
  * The root's options when {@link ElkLayoutOptions.packGroups} packs the
- * frames: `rectpacking` at the requested aspect ratio, the frame gap and the
+ * frames: `rectpacking` at the viewport's aspect ratio when asked (`packToViewport`), else the requested one, the frame gap and the
  * graph padding. No `hierarchyHandling` — each frame is its own problem, laid
  * out by the options every container re-declares ({@link nestedLayoutOptions}).
  */
-function packLayoutOptions(opts: ElkLayoutOptions): LayoutOptions {
+function packLayoutOptions(opts: ElkLayoutOptions, viewportRatio?: number): LayoutOptions {
   const out: LayoutOptions = {
     'elk.algorithm': 'rectpacking',
-    'elk.aspectRatio': String(opts.packAspectRatio ?? 1.6),
+    'elk.aspectRatio': String(viewportRatio ?? opts.packAspectRatio ?? 1.6),
     'elk.spacing.nodeNode': String(opts.packSpacing ?? opts.nodeSpacing ?? 40),
   };
   if (opts.padding !== undefined) out['elk.padding'] = formatPadding(opts.padding);

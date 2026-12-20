@@ -1367,6 +1367,9 @@ export interface LayoutGeometry {
   readonly frame?: LayoutFrame;
 }
 
+/** The colour fields of an {@link EdgeStyle} that may follow a theme role ({@link EdgeStyle.colorRoles}). */
+export type EdgeColorField = 'strokeColor' | 'labelColor' | 'labelBackgroundFill' | 'arrowTargetColor' | 'arrowSourceColor';
+
 /**
  * Flat-prefixed style bag for an edge. Edges have one stroke (the path), so
  * stroke fields are unprefixed. Arrow ends and label keep their distinct
@@ -1375,6 +1378,16 @@ export interface LayoutGeometry {
 export interface EdgeStyle {
   // ===== Structural =====
   readonly shape?: EdgeShapeOptions;
+
+  // ===== Theme roles =====
+  /**
+   * Colour fields that follow the active theme: each named field takes the
+   * palette's colour for that role (`'selectionRing'`, `'surface'`, …) when the
+   * palette names it, the field's own number staying the fallback. A state
+   * overlay's roles merge into the base's, so a selected edge keeps its
+   * label chip's role.
+   */
+  readonly colorRoles?: Readonly<Partial<Record<EdgeColorField, string>>>;
 
   // ===== Path stroke =====
   readonly strokeColor?: number;
@@ -1590,8 +1603,9 @@ export const DEFAULT_NODE_STATES: Readonly<Record<CanonicalStateName, NodeStyle>
  */
 export const DEFAULT_EDGE_STATES: Readonly<Record<CanonicalStateName, EdgeStyle>> = {
   hovered:     { strokeColor: 0x111827, strokeWidth: 3 },
-  selected:    { strokeColor: 0xfacc15, strokeWidth: 3 },
-  highlighted: { strokeColor: 0xfde68a, strokeWidth: 2 },
+  // The theme's rings, as the node states wear them; the numbers are the fallbacks.
+  selected:    { strokeColor: 0xfacc15, strokeWidth: 3, colorRoles: { strokeColor: 'selectionRing' } },
+  highlighted: { strokeColor: 0xfde68a, strokeWidth: 2, colorRoles: { strokeColor: 'hoverRing' } },
   dimmed:      { strokeAlpha: 0.2 },
   disabled:    { strokeColor: 0x9ca3af, strokeAlpha: 0.6, arrowTargetShape: 'none' },
   proposed:    { strokeColor: 0x8b5cf6, strokeWidth: 2, strokeDashArray: [6, 4] },

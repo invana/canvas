@@ -129,6 +129,13 @@ export interface ElkLayoutOptions extends OneShotLayoutOptions {
    */
   packAspectRatio?: number;
   /**
+   * Take the block's width : height from the canvas viewport the layout runs
+   * on (`GraphLayer.viewportAspectRatio`) instead of {@link packAspectRatio},
+   * so the frames pack to the screen they open on; {@link packAspectRatio} is
+   * the fallback before the layer mounts. Default `false`.
+   */
+  packToViewport?: boolean;
+  /**
    * The gap between packed frames, px. Default {@link nodeSpacing}, else `40`.
    */
   packSpacing?: number;

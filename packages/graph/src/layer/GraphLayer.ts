@@ -38,6 +38,7 @@ import {
   type ArrowShape,
   type EdgePathType,
   type EdgeShapeOptions,
+  type EdgeColorField,
   type EdgeStyle,
   type GraphData,
   type GraphLayerEvents,
@@ -251,6 +252,16 @@ export class GraphLayer extends WorldLayer<
    */
   roleColor(role: string): number | undefined {
     return (this.themePalette as Readonly<Record<string, number>>)[role];
+  }
+
+  /**
+   * The canvas viewport's width ÷ height in CSS pixels, or `undefined` before
+   * the layer mounts (or while the viewport has no height). Lets a layout shape
+   * its result to the screen it opens on (`ElkLayoutOptions.packToViewport`).
+   */
+  viewportAspectRatio(): number | undefined {
+    const camera = this.ctx?.camera;
+    return camera && camera.screenHeight > 0 ? camera.screenWidth / camera.screenHeight : undefined;
   }
 
   get schema(): GraphSchema | undefined {
@@ -1478,6 +1489,8 @@ export class GraphLayer extends WorldLayer<
     if (typed) Object.assign(merged, typed);
     const own = edge.style as Partial<EdgeStyle> | undefined;
     if (own) Object.assign(merged, own);
+    // Theme roles merge across every contribution (a state's into the base's), not replace.
+    let roles: Partial<Record<EdgeColorField, string>> = { ...template?.colorRoles, ...typed?.colorRoles, ...own?.colorRoles };
     const base = typed?.shape ? { ...template?.shape, ...typed.shape } : template?.shape;
     const shape = this.resolveEdgeShape(edge.id, base, own?.shape);
     if (shape) merged.shape = shape;
@@ -1489,6 +1502,7 @@ export class GraphLayer extends WorldLayer<
         const before = merged.shape;
         Object.assign(merged, o);
         if (o.shape && before) merged.shape = { ...before, ...o.shape };
+        if (o.colorRoles) roles = { ...roles, ...o.colorRoles };
       };
       for (const name of activeStates) {
         const layerOverlay = this.edgeOption?.state?.[name];
@@ -1497,6 +1511,12 @@ export class GraphLayer extends WorldLayer<
         if (perEdgeOverlay) overlay(perEdgeOverlay);
       }
     }
+    const palette = this.themePalette as Readonly<Record<string, number | undefined>>;
+    for (const [field, role] of Object.entries(roles) as [EdgeColorField, string][]) {
+      const colour = palette[role];
+      if (typeof colour === 'number') merged[field] = colour;
+    }
+    if (Object.keys(roles).length > 0) merged.colorRoles = roles;
     return merged;
   }
 

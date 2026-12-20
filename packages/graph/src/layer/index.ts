@@ -56,6 +56,7 @@ export type {
   EdgeBadgePlacement,
   EdgeOption,
   EdgeShapeOptions,
+  EdgeColorField,
   EdgeStyle,
   LayoutFrame,
   LayoutGeometry,

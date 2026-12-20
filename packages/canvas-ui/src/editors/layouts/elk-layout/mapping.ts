@@ -23,6 +23,7 @@ export function optionsToForm(o: ElkLayoutOptions = {}): ElkLayoutFields {
     includeGroups: o.includeGroups ?? true,
     packGroups: o.packGroups ?? false,
     packAspectRatio: o.packAspectRatio,
+    packToViewport: o.packToViewport ?? false,
     packSpacing: o.packSpacing,
     partitionBy: o.partition?.bind,
     partitionOrder: o.partition?.map
@@ -55,6 +56,7 @@ export function formToOptions(f: ElkLayoutFields): ElkLayoutOptions {
   if (f.includeGroups !== undefined) out.includeGroups = f.includeGroups;
   if (f.packGroups !== undefined) out.packGroups = f.packGroups;
   if (f.packAspectRatio !== undefined) out.packAspectRatio = f.packAspectRatio;
+  if (f.packToViewport !== undefined) out.packToViewport = f.packToViewport;
   if (f.packSpacing !== undefined) out.packSpacing = f.packSpacing;
   if (f.partitionBy) {
     const order = (f.partitionOrder ?? '')

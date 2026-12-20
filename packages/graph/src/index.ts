@@ -78,6 +78,7 @@ export {
   type LayoutFrame,
   type LayoutGeometry,
   type LayoutRoute,
+  type EdgeColorField,
   type EdgeStyle,
   type GroupOptions,
   type NodeBadge,

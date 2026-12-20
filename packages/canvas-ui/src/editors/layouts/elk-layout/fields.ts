@@ -105,6 +105,7 @@ const PACK_FIELD: FieldConfig = {
   description: 'Lay each group out inside its frame, then pack the frames in a block instead of one row. Edges across frames are not laid out.',
 };
 const PACK_DETAIL_FIELDS: FieldConfig[] = [
+  { name: 'packToViewport', type: 'boolean', label: 'Fit the block to the screen', description: 'Take the width : height from the canvas viewport; the ratio below is the fallback.' },
   { name: 'packAspectRatio', type: 'number', label: 'Block aspect ratio', min: 0.2, max: 10, step: 0.1, description: 'Width : height of the block. Default 1.6.' },
   { name: 'packSpacing', type: 'number', label: 'Gap between frames', min: 0, max: 1000, step: 1, description: 'Default the node spacing, else 40.' },
 ];

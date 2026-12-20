@@ -268,11 +268,15 @@ export const MODELLER_CONFIG = {
           arrowTargetSize: 6,
           // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
           labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
-          // Bold and horizontal, as every board draws them.
+          // Bold, horizontal and on a chip of the board's colour that cuts the line, as every board draws them.
           labelFontSize: 12,
           labelFontWeight: 700,
           labelAlpha: 1,
           labelAutoRotate: false,
+          labelBackgroundFill: 0x0b0d12,
+          labelBackgroundAlpha: 1,
+          labelBackgroundPadding: 3,
+          colorRoles: { labelBackgroundFill: 'surface' },
           // Circles pack edges tight; the names come in once the board is readable.
           labelMinZoom: 0.5,
         },
@@ -290,6 +294,8 @@ export const MODELLER_CONFIG = {
       // Each model's types flow right inside its frame; the frames pack in a block.
       packGroups: true,
       packAspectRatio: 1.6,
+      // The block takes the board's own shape (F37: 1.4 in Studio packs the airways fixture 1760 wide, not 2104).
+      packToViewport: true,
       packSpacing: 80,
     },
   },

@@ -56,6 +56,8 @@ export interface ElkLayoutOptions {
   packGroups?: boolean;
   /** The packed block's target width : height. */
   packAspectRatio?: number;
+  /** Take the block's width : height from the canvas viewport. */
+  packToViewport?: boolean;
   /** The gap between packed frames, px. */
   packSpacing?: number;
   /**
@@ -87,6 +89,7 @@ export interface ElkLayoutFields {
   includeGroups?: boolean;
   packGroups?: boolean;
   packAspectRatio?: number;
+  packToViewport?: boolean;
   packSpacing?: number;
   /** Dotted path the column is read from (`data.lane`). */
   partitionBy?: string;
