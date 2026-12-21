@@ -43,8 +43,7 @@ export const WithOnlyPinnedStory: Story = {
         right={{
           content: (ctx) => (
             <PanelContent titleText="Pinned · Filter">
-              {/* PinnedViewPanel's command hooks need a live canvas: mount it once there is one. */}
-              {ctx.canvas && <PinnedViewPanel canvas={ctx.canvas as GraphCanvas} className="p-2" />}
+              <PinnedViewPanel canvas={ctx.canvas as GraphCanvas | null} className="p-2" />
               <Separator />
               <FilterViewPanel canvas={ctx.canvas as GraphCanvas | null} className="p-2" />
             </PanelContent>

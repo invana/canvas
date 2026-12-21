@@ -20,7 +20,7 @@ import { useEffect, useState } from 'react';
 import { displayNameOf, labelOfNode } from '../element-display';
 
 export interface PinnedViewPanelProps {
-  /** The live canvas engine. */
+  /** The live canvas engine; `null` until it is ready (the panel says so meanwhile). */
   canvas: GraphCanvas | null;
   /** The graph layer whose pinned nodes this lists. Default `'graph'`. */
   layerId?: string;
@@ -30,8 +30,7 @@ export interface PinnedViewPanelProps {
 }
 
 /** The pinned nodes of `layer` that are in the data, in the order they were pinned. */
-function pinnedNodes(canvas: GraphCanvas | null, layer: GraphLayer | undefined): GraphNode[] {
-  if (!canvas || !layer) return [];
+function pinnedNodes(canvas: GraphCanvas, layer: GraphLayer): GraphNode[] {
   const out: GraphNode[] = [];
   for (const id of canvas.store.view.getState().definition.pinned?.[layer.id] ?? []) {
     const node = layer.store.getNode(id);
@@ -40,9 +39,27 @@ function pinnedNodes(canvas: GraphCanvas | null, layer: GraphLayer | undefined):
   return out;
 }
 
-export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, className }: PinnedViewPanelProps) {
+/**
+ * The pinned nodes of a graph layer, with *Show all pinned* and *Only pinned*.
+ * Until `canvas` is ready, or when it has no layer `layerId`, it says there is
+ * no graph here — a region renders its content before the engine exists, and
+ * the command hooks below need a live canvas.
+ */
+export function PinnedViewPanel({ canvas, layerId = 'graph', ...rest }: PinnedViewPanelProps) {
   const layer = canvas?.layers.get<GraphLayer>(layerId) ?? undefined;
-  const store = layer?.store;
+  if (!canvas || !layer) return <EmptyState title="No graph here" description="Pinned nodes need a graph layer." />;
+  return <PinnedBody canvas={canvas} layer={layer} layerId={layerId} {...rest} />;
+}
+
+interface PinnedBodyProps extends Omit<PinnedViewPanelProps, 'canvas'> {
+  canvas: GraphCanvas;
+  layer: GraphLayer;
+  layerId: string;
+}
+
+/** The panel once the canvas and its graph layer exist. */
+function PinnedBody({ canvas, layer, layerId, focusZoom = 2, className }: PinnedBodyProps) {
+  const store = layer.store;
   const [nodes, setNodes] = useState<GraphNode[]>(() => pinnedNodes(canvas, layer));
   const args = { layerId };
   const { states, run } = useCommandStates(
@@ -57,10 +74,6 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
   // Follow the set and the data: a pin, an unpin, a node leaving or returning —
   // coalesced to one read per frame.
   useEffect(() => {
-    if (!canvas || !store) {
-      setNodes([]);
-      return;
-    }
     let frame = 0;
     const recompute = (): void => setNodes(pinnedNodes(canvas, layer));
     const schedule = (): void => {
@@ -81,8 +94,6 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
       for (const off of offs) off();
     };
   }, [canvas, store, layer]);
-
-  if (!canvas || !layer) return <EmptyState title="No graph here" description="Pinned nodes need a graph layer." />;
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
