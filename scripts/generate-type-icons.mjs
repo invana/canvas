@@ -10,22 +10,18 @@
  *
  *   node scripts/generate-type-icons.mjs
  *
- * The names are the product spec's type icon set (model/spec.md › ontology_type_icons),
- * in its order, plus `hexagon`, which a type with none draws.
+ * The names are the pinned type icon set (`type-icon-names.mjs`), in the spec's order,
+ * plus `hexagon`, which a type with none draws.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { TYPE_ICON_FALLBACK, TYPE_ICON_NAMES } from './type-icon-names.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const NAMES = [
-  'plane', 'route', 'map-pin', 'globe', 'flag', 'building', 'building-2', 'landmark', 'house', 'store', 'factory',
-  'warehouse', 'user', 'users', 'briefcase', 'newspaper', 'megaphone', 'message-square', 'mail', 'phone', 'hash',
-  'tag', 'file-text', 'book', 'calendar', 'handshake', 'badge-dollar-sign', 'wallet', 'credit-card', 'shopping-cart',
-  'package', 'truck', 'ship', 'database', 'server', 'network', 'shield', 'heart-pulse', 'graduation-cap', 'cpu', 'key',
-];
-const FALLBACK = 'hexagon';
+const NAMES = TYPE_ICON_NAMES;
+const FALLBACK = TYPE_ICON_FALLBACK;
 
 const require = createRequire(join(root, 'packages/canvas-ui/package.json'));
 const lucide = dirname(require.resolve('lucide-react/package.json'));
