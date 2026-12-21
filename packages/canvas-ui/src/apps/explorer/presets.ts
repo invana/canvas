@@ -14,7 +14,7 @@
  * | bottom-left | {@link EXPLORER_DOCK_ITEMS} under the minimap — zoom, fit, lock |
  */
 
-import type { CanvasConfig, ToolbarItemPatch, ToolbarItemSpec } from '@invana/canvas';
+import type { CanvasConfig, KeyboardShortcutBinding, ToolbarItemPatch, ToolbarItemSpec } from '@invana/canvas';
 import type { AppModeSpec } from '@invana/canvas-react';
 import { catalogItems } from '../../toolbar/catalog';
 import type { AppMenus } from '../../menus/AppContextMenus';
@@ -58,9 +58,21 @@ export const EXPLORER_IDS = {
   sizeByConnections: 'size-by-connections',
   edgeThin: 'edge-thin',
   clickSelect: 'click-select',
+  /** The app's key bindings ({@link EXPLORER_SHORTCUTS}). */
+  keys: 'keys',
   clickInspect: 'click-inspect',
   hoverPreview: 'element-preview',
 } as const;
+
+/**
+ * Explorer's key bindings, as JSON (`KeyboardShortcutsBehaviour`): *P* pins the
+ * selection, else the hovered node — or unpins them when all are pinned; *⇧2*
+ * fits the camera to the pinned nodes (*Show all pinned*).
+ */
+export const EXPLORER_SHORTCUTS: readonly KeyboardShortcutBinding[] = [
+  { keys: 'p', command: 'graph.pin' },
+  { keys: 'shift+2', command: 'graph.fitPinned' },
+];
 
 /** Annotate's keys: A · H · G toggle the tools, as N · C do Edit's. */
 export const ANNOTATE_TOOL_KEYS = { a: 'annotate', h: 'highlight', g: 'group' } as const;
@@ -284,6 +296,7 @@ export function explorerConfig(colorFor: (type: string, kind: 'node' | 'edge') =
       'lasso-select': { enabled: false },
       'click-view': { enabled: true },
       'label-lod': { enabled: true },
+      [EXPLORER_IDS.keys]: { enabled: true },
     },
   } as CanvasConfig;
 }

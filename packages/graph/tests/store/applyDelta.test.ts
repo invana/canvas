@@ -3,7 +3,7 @@
  * `feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`, F5 / F6):
  * every public content writer is one history entry carrying an actor, a batch
  * is one entry, the existing order and skip-unknown behaviour hold, the new
- * `hidden` / `shown` / `pinned` fields invert, and derived writes
+ * `hidden` / `shown` / `locked` fields invert, and derived writes
  * (`store.internal`, positions, runtime states) are not recorded.
  */
 import { describe, expect, it } from 'vitest';
@@ -42,7 +42,7 @@ describe('V4 — every public writer is exactly one entry, with the default or g
     ['updateEdge', (s) => s.updateEdge('ab', { data: { w: 2 } })],
     ['reverseEdge', (s) => s.reverseEdge('ab')],
     ['removeEdge', (s) => s.removeEdge('ab')],
-    ['setPinned', (s) => s.setPinned('a', true)],
+    ['setLocked', (s) => s.setLocked('a', true)],
     ['hideNode', (s) => s.hideNode('a')],
     ['toggleNodeHidden', (s) => s.toggleNodeHidden('a')],
     ['hideNodes', (s) => s.hideNodes(['a', 'b'])],
@@ -94,7 +94,7 @@ describe('V4 — every public writer is exactly one entry, with the default or g
   it('a no-op write records nothing', () => {
     const { store, log } = setup();
     store.showNode('a'); // already shown
-    store.setPinned('a', false); // already unpinned
+    store.setLocked('a', false); // already unlocked
     store.applyDelta({ removed: { nodeIds: ['ghost'] }, updated: { nodes: [{ id: 'ghost', patch: {} }] } });
     expect(log.entries()).toHaveLength(0);
   });
@@ -118,7 +118,7 @@ describe('V5 — applyDelta keeps its order and skip-unknown behaviour; new fiel
     expect(opsOf(log)[0]!.map((op) => op.kind)).toEqual(['removeEdge', 'removeNode', 'addNodes', 'addEdges', 'updateNode']);
   });
 
-  it('skips unknown ids in removed / updated / hidden / shown / pinned', () => {
+  it('skips unknown ids in removed / updated / hidden / shown / locked', () => {
     const { store } = setup();
     expect(() =>
       store.applyDelta({
@@ -126,7 +126,7 @@ describe('V5 — applyDelta keeps its order and skip-unknown behaviour; new fiel
         updated: { nodes: [{ id: 'x', patch: { data: 1 } }], edges: [{ id: 'y', patch: { data: 1 } }] },
         hidden: { nodeIds: ['x'], edgeIds: ['y'] },
         shown: { nodeIds: ['x'] },
-        pinned: [{ id: 'x' }],
+        locked: [{ id: 'x' }],
       }),
     ).not.toThrow();
     expect(store.nodeCount()).toBe(3);
@@ -150,16 +150,16 @@ describe('V5 — applyDelta keeps its order and skip-unknown behaviour; new fiel
     expect(store.isNodeHidden('b')).toBe(true);
   });
 
-  it('pinned pins in place, or pins and moves with x / y; undo restores both', () => {
+  it('locked locks in place, or locks and moves with x / y; undo restores both', () => {
     const { store, log } = setup();
-    store.applyDelta({ pinned: [{ id: 'a' }, { id: 'b', x: 120, y: 80 }] });
-    expect(store.isPinned('a')).toBe(true);
+    store.applyDelta({ locked: [{ id: 'a' }, { id: 'b', x: 120, y: 80 }] });
+    expect(store.isLocked('a')).toBe(true);
     expect(store.getPosition('b')).toEqual({ x: 120, y: 80 });
     log.undo();
-    expect(store.isPinned('a')).toBe(false);
-    expect(store.isPinned('b')).toBe(false);
+    expect(store.isLocked('a')).toBe(false);
+    expect(store.isLocked('b')).toBe(false);
     expect(store.getPosition('b')).toEqual({ x: 10, y: 0 });
-    store.applyDelta({ pinned: [{ id: 'a', pinned: false }] }); // already unpinned: nothing
+    store.applyDelta({ locked: [{ id: 'a', locked: false }] }); // already unlocked: nothing
     expect(log.canUndo()).toBe(false);
   });
 

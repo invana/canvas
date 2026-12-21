@@ -19,10 +19,10 @@ export const dragNodeFields: FieldConfig[] = [
     description: 'Dragging an expanded group node translates its whole subtree together.',
   },
   {
-    name: 'pinOnRelease',
+    name: 'lockOnRelease',
     type: 'boolean',
-    label: 'Pin on release',
-    description: 'Pin dragged nodes on drop so layouts keep them where the user placed them.',
+    label: 'Lock on release',
+    description: 'Lock dragged nodes on drop so layouts keep them where the user placed them.',
   },
   {
     name: 'dragSelection',

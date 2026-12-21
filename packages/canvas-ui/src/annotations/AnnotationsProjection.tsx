@@ -14,8 +14,8 @@
  *
  * Every write is unrecorded (`store.internal`): undo never reaches a card, and
  * the unsaved tracker never counts one. A new card on a settled board is placed
- * beside its record pinned, so the active layout does not re-run under it; it
- * is unpinned on the next frame, so the next layout run lays it out with the
+ * beside its record locked, so the active layout does not re-run under it; it
+ * is unlocked on the next frame, so the next layout run lays it out with the
  * data. A card that arrives while a layout runs joins that run. A card already
  * drawn keeps its place. A hidden annotation is removed — it takes no space.
  */
@@ -117,8 +117,8 @@ export function AnnotationsProjection() {
   const [themeStamp, setThemeStamp] = useState(0);
   // Per layer instance: a StrictMode remount, or a board re-created, gets a new layer.
   const installed = useRef(new WeakSet<GraphLayer>());
-  // Cards placed and pinned, freed on the next frame — kept across re-runs, so
-  // a re-run before that frame never leaves one pinned for good.
+  // Cards placed and locked, freed on the next frame — kept across re-runs, so
+  // a re-run before that frame never leaves one locked for good.
   const toFree = useRef(new Set<string>());
   const freeFrame = useRef<number | null>(null);
   useEffect(
@@ -277,13 +277,13 @@ export function AnnotationsProjection() {
     const placed: string[] = [];
     const occupied: { x: number; y: number; width: number; height: number }[] = [];
     // While a layout runs, the records have no settled place to sit beside: a new
-    // card joins that run instead — added unpinned, it is laid out with the data.
+    // card joins that run instead — added unlocked, it is laid out with the data.
     const settled = !canvas.store.view.getState().runtime.layout.running;
     for (const [id, want] of nodes) {
       const have = store.getNode(id);
       if (!have) {
         const at = settled && want.anchor ? placeBeside(layer, want.anchor, want.size, { ignore: id, occupied }) : null;
-        addedNodes.push({ ...want.node, ...(at ? { position: at, pinned: true } : {}) });
+        addedNodes.push({ ...want.node, ...(at ? { position: at, locked: true } : {}) });
         if (at) {
           placed.push(id);
           occupied.push({ ...at, ...want.size });
@@ -325,7 +325,7 @@ export function AnnotationsProjection() {
       for (const [id, want] of edgeStates) for (const s of want) if (!store.edgeStatesOf(id).includes(s)) store.addEdgeState(id, s);
     });
 
-    // Placed beside its record, pinned so the layout did not re-run; free from
+    // Placed beside its record, locked so the layout did not re-run; free from
     // the next frame, so the next run lays it out with the data.
     for (const id of placed) toFree.current.add(id);
     if (toFree.current.size > 0 && freeFrame.current === null) {
@@ -333,7 +333,7 @@ export function AnnotationsProjection() {
         freeFrame.current = null;
         const ids = [...toFree.current].filter((id) => store.hasNode(id));
         toFree.current.clear();
-        if (ids.length > 0) store.internal.applyDelta({ pinned: ids.map((id) => ({ id, pinned: false })) });
+        if (ids.length > 0) store.internal.applyDelta({ locked: ids.map((id) => ({ id, locked: false })) });
       });
     }
   }, [canvas, ctx, mode, themeStamp]);

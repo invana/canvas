@@ -90,11 +90,11 @@ describe('GraphCanvas edit state', () => {
     canvas.destroy();
   });
 
-  it('F26: a drag with pin-on-release is one entry — undo takes back the move and the pin together', () => {
+  it('F26: a drag with lock-on-release is one entry — undo takes back the move and the lock together', () => {
     const { canvas, layer } = makeCanvas();
     const g = globalThis as Record<string, unknown>;
     g['window'] ??= { addEventListener: () => {}, removeEventListener: () => {} };
-    const dragger = new DragNodeBehaviour({ id: 'drag', targetLayerId: 'graph', enabled: true, pinOnRelease: true });
+    const dragger = new DragNodeBehaviour({ id: 'drag', targetLayerId: 'graph', enabled: true, lockOnRelease: true });
     canvas.behaviours.register(dragger);
     // The gesture's middle, as `onWindowPointerMove` leaves it; then release.
     layer.events.emit('node:drag-start', { nodeId: 'a', nodeIds: ['a'] });
@@ -104,11 +104,11 @@ describe('GraphCanvas edit state', () => {
     };
     (dragger as unknown as { endDrag(): void }).endDrag();
 
-    expect(layer.store.getNode('a')?.pinned).toBe(true);
+    expect(layer.store.getNode('a')?.locked).toBe(true);
     expect(canvas.history.entries()).toHaveLength(1);
     expect(canvas.history.peekUndo()?.title).toBe('move');
     canvas.history.undo();
-    expect(layer.store.getNode('a')?.pinned).toBeFalsy();
+    expect(layer.store.getNode('a')?.locked).toBeFalsy();
     expect(layer.store.getPosition('a')).toEqual({ x: 0, y: 0 });
     canvas.destroy();
   });

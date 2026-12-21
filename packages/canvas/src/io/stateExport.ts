@@ -298,6 +298,8 @@ export function importCanvasState(
     s.definition.theme = jsonClone(definition.theme);
     // Snapshots from before toolbars existed carry none.
     s.definition.toolbars = jsonClone(definition.toolbars ?? {});
+    // Snapshots from before the pinned set (2026-12-21) carry none.
+    s.definition.pinned = jsonClone(definition.pinned ?? {});
   }, 'canvas:importState:scene');
 
   // An import replaces the definition wholesale; undoing an edit made before it

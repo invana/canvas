@@ -28,6 +28,7 @@ import type { GraphSchema } from '../schema/types';
 
 import {
   COLLAPSED_STATE,
+  PINNED_STATE,
   DEFAULT_EDGE_STATES,
   DEFAULT_NODE_STATES,
   resolveField,
@@ -475,6 +476,35 @@ export class GraphLayer extends WorldLayer<
       : undefined;
   }
 
+  /**
+   * The ids of this layer's entry in the board's pinned set
+   * (`CanvasView.definition.pinned[this.id]`), as last projected onto the
+   * {@link PINNED_STATE} state. Ids whose node is absent stay here and are
+   * pinned when the node arrives.
+   */
+  private pinnedIds: ReadonlySet<string> = new Set();
+  /** The set array last projected — skips the diff when the view changed elsewhere. */
+  private pinnedSource: readonly string[] | undefined;
+
+  /**
+   * Project the board's pinned set onto the {@link PINNED_STATE} runtime state:
+   * add it to every present node in the set, remove it from every node that
+   * left the set. Presence only — not recorded in the history (the set's own
+   * `edit:pinned:*` action is the undo step).
+   */
+  private syncPinned(): void {
+    const source = this.ctx?.store.view.getState().definition.pinned?.[this.id];
+    if (source === this.pinnedSource) return;
+    this.pinnedSource = source;
+    const want = new Set(source ?? []);
+    const had = this.pinnedIds;
+    this.pinnedIds = want;
+    this.store.batch(() => {
+      for (const id of had) if (!want.has(id)) this.store.removeNodeState(id, PINNED_STATE);
+      for (const id of want) if (!had.has(id) || !this.store.hasNodeState(id, PINNED_STATE)) this.store.addNodeState(id, PINNED_STATE);
+    });
+  }
+
   protected override onMount(ctx: CanvasContext): void {
     // Route the store's events onto the canvas tap channel so telemetry sees
     // every data + interaction-state mutation (§ 6). Detached in onUnmount.
@@ -504,6 +534,7 @@ export class GraphLayer extends WorldLayer<
     this.seenActiveLayoutId = this.activeLayoutId();
     this.subs.push(
       ctx.store.view.subscribe(() => {
+        this.syncPinned();
         this.evaluatePlacementPending();
         const active = this.activeLayoutId();
         if (active === this.seenActiveLayoutId) return;
@@ -514,6 +545,18 @@ export class GraphLayer extends WorldLayer<
       }),
     );
     this.evaluatePlacementPending();
+    // The board's pinned set → the `pinned` state. A node added or shown again
+    // takes it back (adding skips unknown ids; hiding drops runtime states).
+    const repin = (id: string): void => {
+      if (this.pinnedIds.has(id)) this.store.addNodeState(id, PINNED_STATE);
+    };
+    this.subs.push(this.store.events.on('node:add', ({ nodeId }) => repin(nodeId)));
+    this.subs.push(
+      this.store.events.on('node:visibility', ({ nodeId, hidden }) => {
+        if (!hidden) repin(nodeId);
+      }),
+    );
+    this.syncPinned();
     // Register the store as this source on the kernel (D13, Phase 3.2). The store
     // (which `implements DataSource`) becomes `CanvasStore.data[this.id]`, so the
     // kernel bridges its `onFlush` onto `data:flush` and a single rAF loop can
@@ -932,6 +975,9 @@ export class GraphLayer extends WorldLayer<
   }
 
   protected override onUnmount(): void {
+    // A remount projects the pinned set afresh.
+    this.pinnedSource = undefined;
+    this.pinnedIds = new Set();
     for (const off of this.subs) off();
     this.subs.length = 0;
     if (this.placementGrace !== undefined) {
@@ -1003,7 +1049,7 @@ export class GraphLayer extends WorldLayer<
 
   /**
    * Serialise this layer's graph data — every node (with its live position,
-   * `pinned` flag, style, states and payload) and every edge — to a plain
+   * `locked` flag, style, states and payload) and every edge — to a plain
    * {@link GraphData} object safe to `JSON.stringify`.
    *
    * Implements the engine's structural `DataSerializableLayer` contract, so
@@ -2903,14 +2949,14 @@ export class GraphLayer extends WorldLayer<
     if (!this._renderer) return;
 
     // Skip the renderer entirely for patches whose fields don't affect what
-    // the shape *looks* like. `pinned` is metadata for layouts; `parentId`
+    // the shape *looks* like. `locked` is metadata for layouts; `parentId`
     // is metadata for hierarchy queries. Critically, **a renderer rebuild
     // during pixi's pointer-event flow would invalidate the in-flight
-    // gesture** (the user clicks → drag-node pins → shape gets re-created
+    // gesture** (the user clicks → drag-node locks → shape gets re-created
     // → pixi's synthesized `shape:click` for the original instance is
     // dropped). So a no-visual update must remain a no-op here.
     const patchKeys = Object.keys(patch);
-    const nonVisualOnly = patchKeys.every((k) => k === 'pinned' || k === 'parentId');
+    const nonVisualOnly = patchKeys.every((k) => k === 'locked' || k === 'parentId');
     if (nonVisualOnly) return;
 
     // Position-only updates: cheap partial. Connectors anchored to this node

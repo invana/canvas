@@ -70,7 +70,7 @@ export const UNSAVED_NEW_STATE = 'unsaved-new';
 export const UNSAVED_EDITED_STATE = 'unsaved-edited';
 
 /** Fields that are not content: writing them never makes the board unsaved (`boundingBox` is measured). */
-const NOT_CONTENT = new Set(['id', 'position', 'pinned', 'hidden', 'states', 'boundingBox']);
+const NOT_CONTENT = new Set(['id', 'position', 'locked', 'hidden', 'states', 'boundingBox']);
 
 export interface UnsavedChangesBehaviourOptions extends BehaviourOptions {
   /** Required — the `GraphLayer` whose changes are tracked. */

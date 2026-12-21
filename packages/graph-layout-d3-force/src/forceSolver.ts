@@ -91,7 +91,7 @@ export interface ForceSolveInput {
   positions: Float32Array;
   /** 1 = node has a real seed position; 0 = let d3 phyllotaxis-scatter it. */
   seeded: Uint8Array;
-  /** 1 = node is pinned / dragged (its `fx`/`fy` are locked to the seed). */
+  /** 1 = node is locked / dragged (its `fx`/`fy` are locked to the seed). */
   fixed: Uint8Array;
   /** Link endpoints as node indices `[src0,tgt0,src1,tgt1,…]`. */
   links: Uint32Array;
@@ -159,7 +159,7 @@ export const DEFAULT_SEPARATION_PADDING = 24;
  * Like d3's `forceCollide`, and unlike the attraction forces, the push is
  * **not** alpha-scaled: non-overlap is a constraint, and an alpha-scaled push
  * fades out as the simulation cools while the links keep pulling groups
- * together — so frames would settle overlapping anyway. Pinned / dragged nodes (`fx`
+ * together — so frames would settle overlapping anyway. Locked / dragged nodes (`fx`
  * set) are not moved. `O(B²)` per tick for `B` boxes — meant for model-level
  * graphs (tens of boxes), not thousands of loose nodes.
  *

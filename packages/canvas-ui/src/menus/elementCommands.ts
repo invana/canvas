@@ -68,7 +68,7 @@ export function useElementCommands(canvas: Canvas | null, layerId = 'graph', new
           const world = targetOf(args)?.world;
           const store = c.layers.get<GraphLayer>(layerId)?.store;
           if (!world || !store) return;
-          const node: GraphNode = { id: newId(), type: UNKNOWN_TYPE, position: { x: world.x, y: world.y }, pinned: true };
+          const node: GraphNode = { id: newId(), type: UNKNOWN_TYPE, position: { x: world.x, y: world.y }, locked: true };
           store.addData({ nodes: [node], edges: [] });
           openElementEditor(c, 'node', node.id, true);
         },

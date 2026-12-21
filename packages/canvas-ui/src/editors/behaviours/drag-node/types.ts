@@ -15,7 +15,7 @@
 export interface DragNodeOptions {
   dragCursor?: string;
   groupAware?: boolean;
-  pinOnRelease?: boolean;
+  lockOnRelease?: boolean;
   dragSelection?: boolean;
   selectionState?: string;
   selectionBodyDrag?: boolean;
@@ -29,7 +29,7 @@ export interface DragNodeOptions {
 export interface DragNodeFields {
   dragCursor?: string;
   groupAware?: boolean;
-  pinOnRelease?: boolean;
+  lockOnRelease?: boolean;
   dragSelection?: boolean;
   selectionState?: string;
   selectionBodyDrag?: boolean;

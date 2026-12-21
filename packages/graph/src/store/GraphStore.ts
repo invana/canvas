@@ -41,7 +41,7 @@ import type {
 } from './types';
 
 /** Bit layout for the `flags` column on the node ColumnStore. */
-const FLAG_PINNED = 1 << 0;
+const FLAG_LOCKED = 1 << 0;
 const FLAG_TOMBSTONE = 1 << 1;
 /**
  * Explicit per-element visibility. Set on the node **and** edge `flags` column.
@@ -64,7 +64,7 @@ const FLAG_HIDDEN = 1 << 2;
  *
  * A bit rather than a `NaN` sentinel in the columns: the columns are hot maths
  * (bounds unions, layout reads, culling) and a `NaN` in them poisons every
- * arithmetic consumer. `pinned` and `hidden` already live here; this is the same
+ * arithmetic consumer. `locked` and `hidden` already live here; this is the same
  * mechanism, and `compact()` carries the whole `flags` byte across a rebuild.
  */
 const FLAG_PLACED = 1 << 3;
@@ -285,7 +285,7 @@ export class GraphStore implements DataSource {
   // captured before the mutation runs so each can be inverted: `applyDelta` —
   // the one data door — and the writers that are shorthand for one of its
   // fields (`addNode`, `updateNode`, `removeNode`, the edge equivalents,
-  // `hideNodes` / `showNodes` / `setNodeHidden` …, `setPinned`, `addData`, the
+  // `hideNodes` / `showNodes` / `setNodeHidden` …, `setLocked`, `addData`, the
   // bulk adds, `clear`). One public call is one entry; a `batch(fn)` is one
   // entry. **Not recorded** (derived, recomputed from content): position writes
   // (`setPosition` / `setPositionsBulk` — layouts and drag frames; a drag is
@@ -652,7 +652,7 @@ export class GraphStore implements DataSource {
     const pos = this.readPosition(id);
     const node: GraphNode<D> = { ...(cold as GraphNode<D>) };
     if (pos) node.position = pos;
-    node.pinned = this.isPinned(id);
+    node.locked = this.isLocked(id);
     node.hidden = this.isNodeHidden(id);
     return node;
   }
@@ -910,40 +910,47 @@ export class GraphStore implements DataSource {
     return true;
   }
 
-  setPinned(id: string, pinned: boolean): void {
+  /**
+   * Lock (`true`) or unlock a node's position: layouts must not move a locked node
+   * (`D3ForceLayout` holds it as `fx/fy`). Recorded as one undoable `updateNode`.
+   * Not the **pinned set** — that is `view.definition.pinned`, which never moves anything.
+   */
+  setLocked(id: string, locked: boolean): void {
     const slot = this.nodeCols.slot(id);
     if (slot === undefined) return;
     const flagsCol = this.nodeCols.column('flags');
     const prev = flagsCol[slot]!;
-    const next = pinned ? prev | FLAG_PINNED : prev & ~FLAG_PINNED;
+    const next = locked ? prev | FLAG_LOCKED : prev & ~FLAG_LOCKED;
     if (next === prev) return;
     flagsCol[slot] = next;
     this.nodeCols.touch();
     this._version++;
-    if (this.recording) this.record({ kind: 'updateNode', id, before: { pinned: !pinned }, after: { pinned } });
-    this.enqueueNodeUpdate(id, { pinned });
+    if (this.recording) this.record({ kind: 'updateNode', id, before: { locked: !locked }, after: { locked } });
+    this.enqueueNodeUpdate(id, { locked });
     this.scheduleFlushIfNeeded();
   }
 
-  isPinned(id: string): boolean {
+  /** True iff the node is position-locked ({@link setLocked}). */
+  isLocked(id: string): boolean {
     const slot = this.nodeCols.slot(id);
     if (slot === undefined) return false;
-    return (this.nodeCols.column('flags')[slot]! & FLAG_PINNED) !== 0;
+    return (this.nodeCols.column('flags')[slot]! & FLAG_LOCKED) !== 0;
   }
 
-  *pinnedIds(): IterableIterator<string> {
+  /** The ids of every position-locked node, in store order. */
+  *lockedIds(): IterableIterator<string> {
     const flagsCol = this.nodeCols.column('flags');
     for (const id of this.nodeMap.keys()) {
       const slot = this.nodeCols.slot(id);
       if (slot === undefined) continue;
-      if ((flagsCol[slot]! & FLAG_PINNED) !== 0) yield id;
+      if ((flagsCol[slot]! & FLAG_LOCKED) !== 0) yield id;
     }
   }
 
   // ─── Visibility (hide / show) ───────────────────────────────────────────
   //
   // First-class per-element visibility. `hide*` / `show*` flip an explicit
-  // `hidden` flag (a bit in the `flags` column, sibling of `pinned`); the
+  // `hidden` flag (a bit in the `flags` column, sibling of `locked`); the
   // renderer, hit-test, bounds/camera, layout, labels and minimap all cull
   // effectively-hidden elements. Single ops are usable inside a caller's
   // `batch()`; bulk ops wrap themselves in one batch → one flush → one paint.
@@ -1405,10 +1412,10 @@ export class GraphStore implements DataSource {
       posFlags[slot] = posFlags[slot]! | FLAG_PLACED;
     }
 
-    if ('pinned' in patch && patch.pinned !== undefined) {
+    if ('locked' in patch && patch.locked !== undefined) {
       const flagsCol = this.nodeCols.column('flags');
       const prev = flagsCol[slot]!;
-      flagsCol[slot] = patch.pinned ? prev | FLAG_PINNED : prev & ~FLAG_PINNED;
+      flagsCol[slot] = patch.locked ? prev | FLAG_LOCKED : prev & ~FLAG_LOCKED;
     }
 
     // Visibility rides its own flag/index/event path so a `hidden` in a data
@@ -1862,7 +1869,7 @@ export class GraphStore implements DataSource {
    * 5. `updated.nodes`    — partial patches via `updateNode`.
    * 6. `updated.edges`    — partial patches via `updateEdge`.
    * 7. `hidden` / `shown` — the explicit hidden flag, nodes then edges.
-   * 8. `pinned`           — pin (default) or unpin; `x` + `y` also move the node.
+   * 8. `locked`           — lock (default) or unlock a position; `x` + `y` also move the node.
    *
    * `opts.coalesce` marks a **streamed** write (a live feed): it merges into
    * the actor's open streamed entry, an add and a later remove of the same id
@@ -1924,11 +1931,11 @@ export class GraphStore implements DataSource {
       for (const id of change?.nodeIds ?? []) this.setNodeHidden(id, hidden);
       for (const id of change?.edgeIds ?? []) this.setEdgeHidden(id, hidden);
     }
-    for (const p of delta.pinned ?? []) {
+    for (const p of delta.locked ?? []) {
       if (!this.hasNode(p.id)) continue;
-      const pinned = p.pinned ?? true;
-      if (p.x !== undefined && p.y !== undefined) this.updateNode(p.id, { pinned, position: { x: p.x, y: p.y } });
-      else this.setPinned(p.id, pinned);
+      const locked = p.locked ?? true;
+      if (p.x !== undefined && p.y !== undefined) this.updateNode(p.id, { locked, position: { x: p.x, y: p.y } });
+      else this.setLocked(p.id, locked);
     }
   }
 
@@ -2055,7 +2062,7 @@ export class GraphStore implements DataSource {
    */
   compact(): void {
     // Snapshot hot fields keyed by id BEFORE clearing the ColumnStores —
-    // position + pinned-flag live only in the hot columns, not in the cold
+    // position + locked-flag live only in the hot columns, not in the cold
     // maps, so we'd lose them if we cleared first.
     const xCol = this.nodeCols.column('x');
     const yCol = this.nodeCols.column('y');
@@ -2114,7 +2121,7 @@ export class GraphStore implements DataSource {
       // A record that arrives without a `position` is *unplaced*, not at the
       // origin — the distinction a layout needs to snap rather than glide it.
       flags:
-        (node.pinned ? FLAG_PINNED : 0) |
+        (node.locked ? FLAG_LOCKED : 0) |
         (node.hidden ? FLAG_HIDDEN : 0) |
         (node.position !== undefined ? FLAG_PLACED : 0),
     });
@@ -2122,7 +2129,7 @@ export class GraphStore implements DataSource {
     this.inAdj.ensureCapacity(slot);
     if (node.hidden) this.hiddenNodeIds.add(node.id);
 
-    // Cold payload stored without `position` / `pinned` — those live in columns.
+    // Cold payload stored without `position` / `locked` — those live in columns.
     const cold: GraphNode = { id: node.id, type: UNKNOWN_TYPE };
     if (node.data !== undefined) cold.data = node.data;
     if (node.parentId !== undefined) cold.parentId = node.parentId;

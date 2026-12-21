@@ -34,7 +34,7 @@ function isEmptyDelta(delta: Delta<DeltaRecord, DeltaRecord>): boolean {
     delta.hidden?.edgeIds?.length,
     delta.shown?.nodeIds?.length,
     delta.shown?.edgeIds?.length,
-    delta.pinned?.length,
+    delta.locked?.length,
   ];
   return sizes.every((n) => !n);
 }

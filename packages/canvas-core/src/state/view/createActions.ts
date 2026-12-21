@@ -262,6 +262,34 @@ export function createActions(
       remove: (id: string) => v('view:toolbar:remove', (s) => void delete s.definition.toolbars[id]),
     },
 
+    // ── VIEW · the pinned set (saved with the board; never moves a node) ─────
+    // `edit:*` actions: a person's pin is an undoable step in `Canvas.history`.
+    pinned: {
+      /** Add `ids` to layer `layerId`'s pinned set. One named step; already-pinned ids are skipped. */
+      pin: (layerId: string, ids: readonly string[]) =>
+        v('edit:pinned:pin', (s) => {
+          const cur = s.definition.pinned[layerId] ?? [];
+          const add = ids.filter((id) => !cur.includes(id));
+          if (add.length > 0) s.definition.pinned[layerId] = [...cur, ...add];
+        }),
+      /** Remove `ids` from layer `layerId`'s pinned set. One named step. */
+      unpin: (layerId: string, ids: readonly string[]) =>
+        v('edit:pinned:unpin', (s) => {
+          const cur = s.definition.pinned[layerId];
+          if (!cur) return;
+          const next = cur.filter((id) => !ids.includes(id));
+          if (next.length === cur.length) return;
+          if (next.length > 0) s.definition.pinned[layerId] = next;
+          else delete s.definition.pinned[layerId];
+        }),
+      /** Replace layer `layerId`'s pinned set (empty clears it). */
+      set: (layerId: string, ids: readonly string[]) =>
+        v('edit:pinned:set', (s) => {
+          if (ids.length > 0) s.definition.pinned[layerId] = [...new Set(ids)];
+          else delete s.definition.pinned[layerId];
+        }),
+    },
+
     // ── VIEW · theme ──────────────────────────────────────────────────────────
     theme: {
       set: (patch: Bag) => v('view:theme:set', (s) => void (s.definition.theme = { ...s.definition.theme, ...patch })),
@@ -316,7 +344,7 @@ export function createActions(
         ),
     },
 
-    // ── VIEW · transient pins (drag/resize gesture locks; NOT data `pinned`) ───
+    // ── VIEW · transient pins (drag/resize gesture locks; NOT data `locked`) ───
     transientPins: {
       add: (ids: Iterable<string>) =>
         v('view:transientPins:add', (s) => void (s.interaction.transientPins = new Set([...s.interaction.transientPins, ...ids]))),

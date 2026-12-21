@@ -56,6 +56,15 @@ export interface CanvasView {
      * items name commands / icons / widgets by string (see {@link ToolbarSpec}).
      */
     toolbars: Record<string, ToolbarSpec>;
+    /**
+     * The **pinned set**: the ids a person pinned, keyed by the graph layer they
+     * belong to. Saved with the board (it is definition, so every viewer sees it
+     * and `exportCanvasState` keeps it). Pinning never moves a node: that is the
+     * position lock, `GraphNode.locked`. An id whose node is not in the data
+     * stays here and is pinned again when the node returns. Write it through
+     * `actions.pinned`.
+     */
+    pinned: Record<string, readonly string[]>;
   };
   /** "The live view onto it" — mostly ephemeral / per-user (Awareness later). */
   interaction: {
@@ -111,7 +120,7 @@ export interface CanvasView {
     cameraIntent: { intent: CameraIntent; seq: number } | null;
     /**
      * Nodes transiently locked during a drag/resize gesture — held against the
-     * layout for the gesture's duration. **Distinct from data `pinned`** (the
+     * layout for the gesture's duration. **Distinct from data `locked`** (the
      * permanent, synced user flag); these are ephemeral and never synced.
      */
     transientPins: ReadonlySet<string>;
@@ -210,6 +219,7 @@ export function defaultCanvasView(): CanvasView {
       templates: [],
       theme: {},
       toolbars: {},
+      pinned: {},
     },
     interaction: {
       selection: new Set<string>(),

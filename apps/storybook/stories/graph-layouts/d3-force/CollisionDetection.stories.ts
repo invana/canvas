@@ -98,12 +98,12 @@ export const CollisionDetectionStory: Story = {
         });
       }
 
-      // Pointer node — pinned (sim won't move it), large radius so collide
+      // Pointer node — locked (sim won't move it), large radius so collide
       // sweeps neighbours aside. Off-screen until the first pointermove.
       nodes.push({ type: 'node',
         id: POINTER_ID,
         position: { x: 1e6, y: 1e6 },
-        pinned: true,
+        locked: true,
         data: { radius: settings.pointerRadius, kind: 'pointer' }
       });
 

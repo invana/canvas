@@ -1,8 +1,9 @@
 // PinnedViewPanel — the nodes the user pinned, and the two acts that go with them.
 //
-// The rail's **Pinned** panel over the store's `pinned` flag (the one a drag-end
-// and the `graph.pin` command write): each pinned node is a row — name, type —
-// that frames it when clicked, and its pin button unpins it. The head holds
+// The rail's **Pinned** panel over the board's pinned set (`view.definition.pinned`,
+// which the `graph.pin` command writes; saved with the board, never a position
+// lock): each pinned node in the data is a row — name, type — that frames it when
+// clicked, and its pin button unpins it (`graph.pin` on that node). The head holds
 // **Show all pinned** (`graph.fitPinned`: the camera fits the pinned nodes) and
 // **Only pinned** (`graph.onlyPinned`: everything else dims). Both are commands,
 // so a menu, a key or a story drives the same thing.
@@ -28,11 +29,11 @@ export interface PinnedViewPanelProps {
   className?: string;
 }
 
-/** The pinned nodes of `layer`, in store order. */
-function pinnedNodes(layer: GraphLayer | undefined): GraphNode[] {
-  if (!layer) return [];
+/** The pinned nodes of `layer` that are in the data, in the order they were pinned. */
+function pinnedNodes(canvas: GraphCanvas | null, layer: GraphLayer | undefined): GraphNode[] {
+  if (!canvas || !layer) return [];
   const out: GraphNode[] = [];
-  for (const id of layer.store.pinnedIds()) {
+  for (const id of canvas.store.view.getState().definition.pinned?.[layer.id] ?? []) {
     const node = layer.store.getNode(id);
     if (node) out.push(node);
   }
@@ -42,7 +43,7 @@ function pinnedNodes(layer: GraphLayer | undefined): GraphNode[] {
 export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, className }: PinnedViewPanelProps) {
   const layer = canvas?.layers.get<GraphLayer>(layerId) ?? undefined;
   const store = layer?.store;
-  const [nodes, setNodes] = useState<GraphNode[]>(() => pinnedNodes(layer));
+  const [nodes, setNodes] = useState<GraphNode[]>(() => pinnedNodes(canvas, layer));
   const args = { layerId };
   const { states, run } = useCommandStates(
     [
@@ -53,14 +54,15 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
   );
   const [fit, only] = states;
 
-  // Follow the store: a pin, an unpin, a removal — coalesced to one read per frame.
+  // Follow the set and the data: a pin, an unpin, a node leaving or returning —
+  // coalesced to one read per frame.
   useEffect(() => {
-    if (!store) {
+    if (!canvas || !store) {
       setNodes([]);
       return;
     }
     let frame = 0;
-    const recompute = (): void => setNodes(pinnedNodes(layer));
+    const recompute = (): void => setNodes(pinnedNodes(canvas, layer));
     const schedule = (): void => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -72,15 +74,13 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
     const offs = [
       store.events.on('node:add', schedule),
       store.events.on('node:remove', schedule),
-      store.events.on('node:update', ({ patch }) => {
-        if (patch.pinned !== undefined) schedule();
-      }),
+      canvas.store.view.subscribe(schedule),
     ];
     return () => {
       if (frame) cancelAnimationFrame(frame);
       for (const off of offs) off();
     };
-  }, [store, layer]);
+  }, [canvas, store, layer]);
 
   if (!canvas || !layer) return <EmptyState title="No graph here" description="Pinned nodes need a graph layer." />;
 
@@ -107,7 +107,7 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
         </Button>
       </div>
       {nodes.length === 0 ? (
-        <EmptyState title="Nothing pinned" description="Right-click a node and choose Pin to keep it here." />
+        <EmptyState title="Nothing pinned" description="Right-click a node and choose Pin, or press P, to keep it here." />
       ) : (
         <ul className="flex flex-col">
           {nodes.map((node) => (
@@ -124,7 +124,7 @@ export function PinnedViewPanel({ canvas, layerId = 'graph', focusZoom = 2, clas
                 variant="ghost"
                 size="icon-sm"
                 aria-label={`Unpin ${displayNameOf(node)}`}
-                onClick={() => layer.store.setPinned(node.id, false)}
+                onClick={() => run('graph.pin', { layerId, target: { kind: 'node', id: node.id } })}
               >
                 <PinOff />
               </Button>

@@ -60,12 +60,16 @@ export interface GraphNode<D = unknown> {
    * rebuilding every part). `undefined` until the node has rendered once.
    */
   boundingBox?: { width: number; height: number };
-  /** True iff layouts must not move this node. */
-  pinned?: boolean;
+  /**
+   * True iff layouts must not move this node (a position lock; `D3ForceLayout`
+   * holds it as `fx/fy`). Was `pinned` before 2026-12-21: "pinned" now names the
+   * board's pinned *set* (`view.definition.pinned`), which never moves a node.
+   */
+  locked?: boolean;
   /**
    * True iff this node is explicitly hidden. A hidden node is culled from the
    * render batch, hit-test, bounds/camera, layout, labels and minimap — it is
-   * *not* merely alpha-0. Sibling of {@link pinned}; stored as a bit in the
+   * *not* merely alpha-0. Sibling of {@link locked}; stored as a bit in the
    * hot `flags` column, not on the cold record. Hiding a node also makes its
    * incident edges *effectively* hidden without flagging them (see
    * `GraphStore.isEdgeVisible`). Default `false`.

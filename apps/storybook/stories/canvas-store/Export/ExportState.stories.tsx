@@ -112,7 +112,7 @@ export const ExportStateStory: Story = {
           edge={{ style: { strokeColor: 0x64748b, strokeWidth: 2 } }}
         />
 
-        <DragNodeBehaviour id="drag-node" targetLayerId="graph" pinOnRelease />
+        <DragNodeBehaviour id="drag-node" targetLayerId="graph" lockOnRelease />
         <DragPanBehaviour id="pan" enabled />
         <WheelZoomBehaviour id="zoom" enabled />
       </GraphCanvasApp>

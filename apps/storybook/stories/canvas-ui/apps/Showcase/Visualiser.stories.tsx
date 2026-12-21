@@ -45,7 +45,7 @@ export const Visualiser: Story = {
     const onReady = useCallback(
       (canvas: GraphCanvas | null) =>
         whenLoaded(canvas, ({ store }) => {
-          store.setPinned('risk', true);
+          canvas?.store.actions.pinned.pin('graph', ['risk']);
           store.setNodeState('review', 'staged');
           store.setNodeState('risk', 'drift');
           store.setNodeHidden('routes', true);

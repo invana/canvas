@@ -59,6 +59,7 @@ import {
   FocusBehaviour,
   GraphLayer,
   HoverActivateBehaviour,
+  KeyboardShortcutsBehaviour,
   LassoSelectBehaviour,
   MiniMapLayer,
   NodeCentralityBehaviour,
@@ -127,6 +128,7 @@ import {
   EXPLORER_MENUS,
   EXPLORER_MODES,
   EXPLORER_ROW_ITEMS,
+  EXPLORER_SHORTCUTS,
   EXPLORER_VIEW_ROW_ITEMS,
   explorerConfig,
   VIEW_MODES,
@@ -468,6 +470,7 @@ export function ExplorerApp({
       <BrushSelectBehaviour id="brush-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
       <LassoSelectBehaviour id="lasso-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
       <ClickViewBehaviour id="click-view" targetLayerId={EXPLORER_IDS.graph} />
+      <KeyboardShortcutsBehaviour id={EXPLORER_IDS.keys} bindings={EXPLORER_SHORTCUTS} />
       <ExplorerHoverCard />
       <TextResolutionLODBehaviour id="label-lod" targetLayerId={EXPLORER_IDS.graph} />
 
@@ -609,7 +612,7 @@ function EditTools() {
           id: newElementId(),
           type: UNKNOWN_TYPE,
           position: { x: at.x, y: at.y },
-          pinned: true,
+          locked: true,
         })}
         onNodeCreate={(n: GraphNode) => openElementEditor(canvas, 'node', n.id, true)}
       />

@@ -8,15 +8,15 @@
  *     analytics, animations) sees the move.
  *   - The layer's connector-reroute pass runs naturally on the store flush.
  *
- * **Doesn't pin during the drag.** The transient hold against an active
+ * **Doesn't lock during the drag.** The transient hold against an active
  * physics layout is done via the layer's `node:drag-start` / `node:drag-end`
  * events — layouts (e.g. `D3ForceLayout` clamping `fx/fy`) subscribe and
- * manage the lock internally. The store's `GraphNode.pinned` flag is *not*
- * touched mid-gesture, since that flag is user-data semantics (permanent
- * pin) and a drag shouldn't silently mutate it.
+ * manage the hold internally. The store's `GraphNode.locked` flag is *not*
+ * touched mid-gesture, since that flag is user-data semantics (a permanent
+ * position lock) and a drag shouldn't silently mutate it.
  *
- * **Pin on release is opt-in.** Set `pinOnRelease: true` to call
- * `store.setPinned(id, true)` on drag-end — useful when you want the user's
+ * **Lock on release is opt-in.** Set `lockOnRelease: true` to call
+ * `store.setLocked(id, true)` on drag-end — useful when you want the user's
  * placement to survive future layout passes. Off by default; when off, a
  * released node is free again and the next layout tick may move it.
  *
@@ -55,15 +55,15 @@ export interface DragNodeBehaviourOptions extends BehaviourOptions {
   dragCursor?: string;
 
   /**
-   * When `true`, set `GraphNode.pinned = true` on the dragged node when
+   * When `true`, set `GraphNode.locked = true` on the dragged node when
    * the gesture ends (real drag only — a click that didn't move is a
-   * no-op). The store's pinned flag is read by layouts (e.g.
-   * `D3ForceLayout` writes pinned nodes to d3-force's `fx/fy`) so the
+   * no-op). The store's locked flag is read by layouts (e.g.
+   * `D3ForceLayout` writes locked nodes to d3-force's `fx/fy`) so the
    * node stays where the user dropped it across future layout passes.
-   * Default `false`. To un-pin a pinned node, call
-   * `graph.store.setPinned(id, false)` explicitly.
+   * Default `false`. To unlock a node, call
+   * `graph.store.setLocked(id, false)` explicitly. Not the pinned set.
    */
-  pinOnRelease?: boolean;
+  lockOnRelease?: boolean;
 
   /**
    * When `true` (the default), dragging a node that is itself a compound
@@ -180,7 +180,7 @@ export class DragNodeBehaviour extends Behaviour<DragNodeBehaviourOptions> {
   private get filter(): ((id: string) => boolean) | undefined { return this._options.filter; }
   private get dragCursor(): string { return this._options.dragCursor ?? 'grabbing'; }
   private get groupAware(): boolean { return this._options.groupAware ?? true; }
-  private get pinOnRelease(): boolean { return this._options.pinOnRelease ?? false; }
+  private get lockOnRelease(): boolean { return this._options.lockOnRelease ?? false; }
   private get dragSelection(): boolean { return this._options.dragSelection ?? true; }
   private get selectionState(): string { return this._options.selectionState ?? 'selected'; }
   private get selectionBodyDrag(): boolean { return this._options.selectionBodyDrag ?? true; }
@@ -460,19 +460,19 @@ export class DragNodeBehaviour extends Behaviour<DragNodeBehaviourOptions> {
     // Only emit `drag-end` when we actually emitted `drag-start` — a plain
     // click (pointerdown + pointerup, no movement) is a no-op gesture.
     if (moved && this.layer) {
-      // Order matters: pin first, then emit drag-end. The layout's
-      // `node:drag-end` handler clears its transient `fx/fy` lock *unless*
-      // the node is now permanently pinned (`pinnedIds.has(id)`), so the
-      // store mutation has to land first to be observed. Pin every primary
+      // Order matters: lock first, then emit drag-end. The layout's
+      // `node:drag-end` handler clears its transient `fx/fy` hold *unless*
+      // the node is now permanently locked (`lockedIds.has(id)`), so the
+      // store mutation has to land first to be observed. Lock every primary
       // (one batched flush), not just the grabbed one.
       //
-      // One history entry for the gesture: the pin and the layer's move
+      // One history entry for the gesture: the lock and the layer's move
       // journal (recorded on `node:drag-end`) share an open log group.
       const store = this.layer.store;
       const release = (): void => {
-        if (this.pinOnRelease) {
+        if (this.lockOnRelease) {
           store.batch(() => {
-            for (const id of ids) store.setPinned(id, true);
+            for (const id of ids) store.setLocked(id, true);
           });
         }
         this.layer!.events.emit('node:drag-end', { nodeId: primaryId, nodeIds: ids });

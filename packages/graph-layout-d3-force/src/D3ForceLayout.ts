@@ -77,24 +77,24 @@ export class D3ForceLayout extends Layout<GraphLayer> {
   /** GraphNode snapshot indexed by id — used by per-node force callbacks
    *  (e.g. `collide.radius(d => ...)`) without coupling SimNode to GraphNode. */
   private graphNodeById = new Map<string, GraphNode>();
-  /** Ids of nodes whose `GraphNode.pinned === true` — permanent pins from
+  /** Ids of nodes whose `GraphNode.locked === true` — permanent locks from
    *  user data. Driven via d3-force's `fx/fy` so the simulation keeps them
-   *  fixed. Live: pin/unpin patches on `node:update` add/remove entries. */
-  private pinnedIds = new Set<string>();
+   *  fixed. Live: lock/unlock patches on `node:update` add/remove entries. */
+  private lockedIds = new Set<string>();
   /** Ids of nodes currently being dragged by a user behaviour. Populated
    *  on `node:drag-start` from the layer, drained on `node:drag-end`. While
    *  an id is in this set, position updates mirror onto `fx/fy` so the
    *  simulation can't push the node away from the cursor. On drag-end the
-   *  transient `fx/fy` clears (unless the node is also in `pinnedIds`,
-   *  which is the permanent-pin path). Decoupled from `pinned` so a drag
-   *  never mutates user-data semantics — pin-on-release is opt-in via a
+   *  transient `fx/fy` clears (unless the node is also in `lockedIds`,
+   *  which is the permanent-lock path). Decoupled from `locked` so a drag
+   *  never mutates user-data semantics — lock-on-release is opt-in via a
    *  separate behaviour. */
   private draggedIds = new Set<string>();
   /**
    * The live run's anchor ({@link LayoutRunOptions.anchorNodeId}): indices of
    * the sim nodes that stand for it and the centroid they must keep. `null`
    * when the run is not anchored, or anchoring is off because the run has
-   * pinned nodes (they already hold the picture in place — shifting the free
+   * locked nodes (they already hold the picture in place — shifting the free
    * nodes around them would pull the two apart).
    */
   private anchor: { indices: number[]; cx: number; cy: number } | null = null;
@@ -168,8 +168,8 @@ export class D3ForceLayout extends Layout<GraphLayer> {
    * transferable solve input, run it to convergence OFF the main thread in a
    * Web Worker (synchronous fallback when none), and commit the settled
    * positions in one paint. Holds NO live-interaction state — `nodeById` /
-   * `pinnedIds` / `draggedIds` belong to {@link runLive}; this path never drags,
-   * pins, or reheats. Snapshot → solve → commit, with nothing to tear down:
+   * `lockedIds` / `draggedIds` belong to {@link runLive}; this path never drags,
+   * locks, or reheats. Snapshot → solve → commit, with nothing to tear down:
    * a superseding `apply()` calls `stop()`, which owns teardown and the
    * staleness `end`.
    */
@@ -206,7 +206,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     });
 
     // Anchored run: the centroid the anchor starts at, from the seeds. Skipped
-    // when anything is fixed: pins already hold the picture, and moving the
+    // when anything is fixed: locks already hold the picture, and moving the
     // free nodes would pull away from them.
     const anchorId = this.runOptions.anchorNodeId;
     const anchorIdx =
@@ -320,8 +320,8 @@ export class D3ForceLayout extends Layout<GraphLayer> {
       ids[i] = n.id;
       indexOf.set(n.id, i);
       const pos = store.getPosition(n.id);
-      if (n.pinned) {
-        // Pinned → a fixed point (fx/fy), still seeded so neighbours feel it.
+      if (n.locked) {
+        // Locked → a fixed point (fx/fy), still seeded so neighbours feel it.
         positions[i * 2] = pos?.x ?? 0;
         positions[i * 2 + 1] = pos?.y ?? 0;
         seeded[i] = 1;
@@ -423,10 +423,10 @@ export class D3ForceLayout extends Layout<GraphLayer> {
 
   /**
    * Live settle (`animate: true`): d3 owns the tick loop on the main thread;
-   * positions write back every tick and external nudges (drag, pin flips,
+   * positions write back every tick and external nudges (drag, lock flips,
    * cursor-followers) reheat the running simulation. This is the path that holds
    * the interactive snapshot — `nodeById` (mirror updates onto the datum),
-   * `pinnedIds` / `draggedIds` (lock `fx/fy`), `graphNodeById` (per-node force
+   * `lockedIds` / `draggedIds` (lock `fx/fy`), `graphNodeById` (per-node force
    * callbacks).
    */
   private runLive(layer: GraphLayer): Promise<void> {
@@ -437,7 +437,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     this.ids = [];
     this.nodeById.clear();
     this.graphNodeById.clear();
-    this.pinnedIds.clear();
+    this.lockedIds.clear();
     this.draggedIds.clear();
     // Exclude explicitly-hidden nodes and the members of collapsed groups
     // (unless `includeHidden`) from the live sim — the latter are hidden
@@ -449,8 +449,8 @@ export class D3ForceLayout extends Layout<GraphLayer> {
       if (!isPlaceableNode(layer, n, includeHidden)) continue;
       const pos = store.getPosition(n.id);
       const node: SimNode = { id: n.id };
-      if (n.pinned) {
-        // Pinned nodes use d3-force's `fx/fy` so the sim treats them as
+      if (n.locked) {
+        // Locked nodes use d3-force's `fx/fy` so the sim treats them as
         // immovable but still applies their forces to neighbours
         // (e.g. a cursor-follower that pushes other nodes via collide).
         const px = pos?.x ?? 0;
@@ -459,7 +459,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
         node.fy = py;
         node.x = px;
         node.y = py;
-        this.pinnedIds.add(n.id);
+        this.lockedIds.add(n.id);
       } else if (!reseed && pos && (pos.x !== 0 || pos.y !== 0)) {
         // Only seed if the store has a real position. (0, 0) is treated as
         // the typed-array default; leaving x/y `undefined` lets
@@ -499,7 +499,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     // tick can hold it there. Needs every anchor node seeded (a real position).
     this.anchor = null;
     const anchorId = this.runOptions.anchorNodeId;
-    if (anchorId !== undefined && this.pinnedIds.size === 0) {
+    if (anchorId !== undefined && this.lockedIds.size === 0) {
       const indices = anchorIndices(layer, anchorId, this.ids);
       const seeded = indices.every((i) => this.nodes[i]!.x !== undefined);
       if (indices.length > 0 && seeded) {
@@ -536,9 +536,9 @@ export class D3ForceLayout extends Layout<GraphLayer> {
       this.events.emit('tick', {});
     });
 
-    // 4. External writes (drag, cursor-follower, pin flips) → mirror onto the
-    //    sim + reheat. Only **locked** nodes are honoured: permanently pinned
-    //    (`pinnedIds`, user-data semantics) or transiently held by an in-flight
+    // 4. External writes (drag, cursor-follower, lock flips) → mirror onto the
+    //    sim + reheat. Only **locked** nodes are honoured: permanently locked
+    //    (`lockedIds`, user-data semantics) or transiently held by an in-flight
     //    drag (`draggedIds`, from `node:drag-start` / `node:drag-end` on the
     //    layer's events). Their position writes to `fx/fy` so forces can't push
     //    them off the supplied point.
@@ -552,21 +552,21 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     //    one — fighting `collide`, so nodes never separate — and (b) reheat on
     //    every flush, so α never decays to `alphaMin` and the run never ends.
     //    While the sim runs it OWNS every free node's position; genuine external
-    //    nudges arrive via the locked path (drag / pin), not as free writes.
+    //    nudges arrive via the locked path (drag / lock), not as free writes.
     //
-    //    Pin patches are tracked live so a mid-run flip takes effect on the next
+    //    Lock patches are tracked live so a mid-run flip takes effect on the next
     //    `node:update` without a fresh `apply()`.
     this.unsubscribe = store.events.on('node:update', ({ nodeId, patch }) => {
       if (this.writing) return;
       const node = this.nodeById.get(nodeId);
       if (!node) return;
 
-      if ('pinned' in patch) {
-        if (patch.pinned) {
-          this.pinnedIds.add(nodeId);
+      if ('locked' in patch) {
+        if (patch.locked) {
+          this.lockedIds.add(nodeId);
         } else {
-          this.pinnedIds.delete(nodeId);
-          // Unpinned mid-run and not mid-drag → release the fixed point so
+          this.lockedIds.delete(nodeId);
+          // Unlocked mid-run and not mid-drag → release the fixed point so
           // forces move it again (the free-node path below no longer clears
           // `fx/fy`). Reheat so it actually starts moving.
           if (!this.draggedIds.has(nodeId) && node.fx !== undefined) {
@@ -579,10 +579,10 @@ export class D3ForceLayout extends Layout<GraphLayer> {
 
       if (!patch.position) return;
       // Free node → sim-owned; ignore the echo (see block comment above).
-      if (!this.pinnedIds.has(nodeId) && !this.draggedIds.has(nodeId)) return;
+      if (!this.lockedIds.has(nodeId) && !this.draggedIds.has(nodeId)) return;
 
       const { x, y } = patch.position;
-      // No-op echo (e.g. a stationary pinned node re-emitting its fixed
+      // No-op echo (e.g. a stationary locked node re-emitting its fixed
       // position each flush) → don't reheat, or the run never settles.
       if (node.fx === x && node.fy === y) return;
       node.fx = x;
@@ -597,9 +597,9 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     // 4b. Subscribe to drag lifecycle on the layer. `node:drag-start` puts
     //     the node in `draggedIds` (so subsequent position updates lock via
     //     `fx/fy`) and reheats the sim. `node:drag-end` removes it and —
-    //     unless the node is also permanently pinned — clears `fx/fy` so
-    //     forces can move it again. The store's `pinned` flag is never
-    //     touched here; permanent pin-on-release is a separate behaviour's
+    //     unless the node is also permanently locked — clears `fx/fy` so
+    //     forces can move it again. The store's `locked` flag is never
+    //     touched here; permanent lock-on-release is a separate behaviour's
     //     concern.
     // `nodeIds` carries every primary being dragged (a multi-selection drag
     // moves them all); fall back to `[nodeId]` for safety. Clamp / release
@@ -624,7 +624,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
         this.draggedIds.delete(id);
         const node = this.nodeById.get(id);
         if (!node) continue;
-        if (!this.pinnedIds.has(id)) {
+        if (!this.lockedIds.has(id)) {
           node.fx = undefined as unknown as number;
           node.fy = undefined as unknown as number;
         }
@@ -679,7 +679,7 @@ export class D3ForceLayout extends Layout<GraphLayer> {
     this.ids = [];
     this.nodeById.clear();
     this.graphNodeById.clear();
-    this.pinnedIds.clear();
+    this.lockedIds.clear();
     this.draggedIds.clear();
     if (wasRunning) this.events.emit('end', { reason: 'stopped' });
   }

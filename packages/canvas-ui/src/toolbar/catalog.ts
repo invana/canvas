@@ -121,7 +121,7 @@ const ITEMS = defineToolbarItems([
   { type: 'command', key: 'expand', command: 'graph.expand', label: 'Expand neighbours' },
   { type: 'command', key: 'focus', command: 'graph.focus', label: 'Centre on it' },
   // 'Pin' on an unpinned target, 'Unpin' once it is pinned.
-  { type: 'command', key: 'pin', command: 'graph.pin', icon: 'pin', label: 'Pin', activeLabel: 'Unpin' },
+  { type: 'command', key: 'pin', command: 'graph.pin', icon: 'pin', label: 'Pin', activeLabel: 'Unpin', shortcut: 'P' },
   { type: 'toggle', key: 'only-pinned', command: 'graph.onlyPinned', icon: 'pin', label: 'Only pinned' },
   { type: 'command', key: 'hide', command: 'graph.hide', label: 'Hide' },
   { type: 'command', key: 'hide-type', command: 'graph.hideType', label: 'Hide every {type}' },

@@ -10,14 +10,14 @@ describe('GraphStore — CRUD', () => {
       id: 'a',
       data: { kind: 'vessel' },
       position: { x: 10, y: 20 },
-      pinned: true,
+      locked: true,
     });
     const node = store.getNode<{ kind: string }>('a');
     expect(node).toBeDefined();
     expect(node?.id).toBe('a');
     expect(node?.data?.kind).toBe('vessel');
     expect(node?.position).toEqual({ x: 10, y: 20 });
-    expect(node?.pinned).toBe(true);
+    expect(node?.locked).toBe(true);
   });
 
   it('throws on duplicate addNode', () => {
@@ -250,14 +250,14 @@ describe('GraphStore — positions', () => {
     ).toThrow(/xy.length/);
   });
 
-  it('setPinned + isPinned + pinnedIds round-trip', () => {
+  it('setLocked + isLocked + lockedIds round-trip', () => {
     const store = new GraphStore();
-    store.addNodesBulk([{ type: 'node', id: 'a' }, { type: 'node', id: 'b' }, { type: 'node', id: 'c', pinned: true }]);
-    store.setPinned('a', true);
-    expect(store.isPinned('a')).toBe(true);
-    expect(store.isPinned('b')).toBe(false);
-    expect(store.isPinned('c')).toBe(true);
-    expect([...store.pinnedIds()].sort()).toEqual(['a', 'c']);
+    store.addNodesBulk([{ type: 'node', id: 'a' }, { type: 'node', id: 'b' }, { type: 'node', id: 'c', locked: true }]);
+    store.setLocked('a', true);
+    expect(store.isLocked('a')).toBe(true);
+    expect(store.isLocked('b')).toBe(false);
+    expect(store.isLocked('c')).toBe(true);
+    expect([...store.lockedIds()].sort()).toEqual(['a', 'c']);
   });
 });
 
@@ -364,7 +364,7 @@ describe('GraphStore — clear and compact', () => {
   it('compact preserves data through a rebuild', () => {
     const store = new GraphStore();
     store.addNodesBulk([
-      { type: 'node', id: 'a', position: { x: 1, y: 2 }, pinned: true },
+      { type: 'node', id: 'a', position: { x: 1, y: 2 }, locked: true },
       { type: 'node', id: 'b' },
       { type: 'node', id: 'c' },
     ]);
@@ -374,7 +374,7 @@ describe('GraphStore — clear and compact', () => {
     expect(store.nodeCount()).toBe(2);
     expect(store.edgeCount()).toBe(1);
     expect(store.getPosition('a')).toEqual({ x: 1, y: 2 });
-    expect(store.isPinned('a')).toBe(true);
+    expect(store.isLocked('a')).toBe(true);
     expect(store.outDegree('a')).toBe(1);
   });
 });

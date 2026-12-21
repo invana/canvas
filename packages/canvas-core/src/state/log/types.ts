@@ -108,7 +108,7 @@ export interface LogStepInfo {
  * The one shape data changes take — `GraphStore.applyDelta`'s argument, and a
  * playbook step's `data`. Applied in this order: `removed` (edges, then nodes,
  * cascading), `added` (nodes, then edges; an existing id merges), `updated`
- * (nodes, then edges), then `hidden`, `shown` and `pinned`. Unknown ids are
+ * (nodes, then edges), then `hidden`, `shown` and `locked`. Unknown ids are
  * skipped.
  *
  * Generic over the record types so the vocabulary stays domain-free; a graph
@@ -126,10 +126,11 @@ export interface Delta<N extends { id: string } = { id: string }, E extends { id
   /** Clear the explicit hidden flag on these ids. */
   shown?: { nodeIds?: readonly string[]; edgeIds?: readonly string[] };
   /**
-   * Pin (default) or unpin nodes. `x` / `y`, when both are given, also move the
-   * node there — a drag's final position.
+   * Lock (default) or unlock nodes' positions. `x` / `y`, when both are given,
+   * also move the node there — a drag's final position. A position lock, not the
+   * board's pinned set (`CanvasView.definition.pinned`).
    */
-  pinned?: ReadonlyArray<{ id: string; pinned?: boolean; x?: number; y?: number }>;
+  locked?: ReadonlyArray<{ id: string; locked?: boolean; x?: number; y?: number }>;
 }
 
 /**

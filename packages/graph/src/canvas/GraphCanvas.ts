@@ -32,7 +32,7 @@ import { GraphClipboard } from '../clipboard/GraphClipboard';
 import { GraphLayer } from '../layer/GraphLayer';
 import type { Vec2 } from '../store';
 import { edgeShape } from './graphActions';
-import { hiddenElementCount, registerGraphCommands, type GraphCanvasCommandMap } from './graphCommands';
+import { hiddenElementCount, pinnedNodeIds, registerGraphCommands, type GraphCanvasCommandMap } from './graphCommands';
 import { DEFAULT_LAYOUT_PRESETS, expandLayoutPreset, type LayoutPresetSpec } from './layoutPresets';
 import { isAnnotationElement } from '../annotations/annotations';
 
@@ -243,7 +243,15 @@ export class GraphCanvas extends Canvas {
       layer.store,
       this.clipboardOptions.pasteOffset ? { pasteOffset: this.clipboardOptions.pasteOffset } : {},
     );
-    let pinned = [...layer.store.pinnedIds()].length;
+    let pinned = pinnedNodeIds(this, layer).length;
+    // The pinned set lives in the view; its present count moves when the set
+    // changes or a pinned node leaves or returns to the data.
+    const onPinned = () => {
+      const now = pinnedNodeIds(this, layer).length;
+      if (now === pinned) return;
+      pinned = now;
+      invalidate();
+    };
     let hidden = hiddenElementCount(layer);
     const onVisibility = () => {
       const now = hiddenElementCount(layer);
@@ -253,14 +261,9 @@ export class GraphCanvas extends Canvas {
     };
     const offs = [
       clipboard.events.on('change', invalidate),
-      layer.store.events.on('node:update', ({ patch }) => {
-        if (patch.pinned === undefined) return;
-        const now = [...layer.store.pinnedIds()].length;
-        if (now !== pinned) {
-          pinned = now;
-          invalidate();
-        }
-      }),
+      this.store.view.subscribe(onPinned),
+      layer.store.events.on('node:add', onPinned),
+      layer.store.events.on('node:remove', onPinned),
       layer.store.events.on('node:visibility', onVisibility),
       layer.store.events.on('edge:visibility', onVisibility),
       layer.events.on('style:changed', ({ scope }) => {
@@ -352,7 +355,7 @@ export class GraphCanvas extends Canvas {
         annotations.add(nodeId);
         if (node?.position) handPlaced.add(nodeId);
       }
-      if (layer.store.isPinned(nodeId)) handPlaced.add(nodeId);
+      if (layer.store.isLocked(nodeId)) handPlaced.add(nodeId);
     });
     const offRemove = layer.store.events.on('node:remove', ({ nodeId }) => void removed.push(nodeId));
     const off = layer.events.on('data:changed', (e) => {

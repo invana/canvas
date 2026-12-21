@@ -241,8 +241,8 @@ function DrawingTools() {
   // One per target, consumed by the `<Graph*ContextMenu>` rendered below. Each
   // action is a single engine call: structural edits (add / delete) are one
   // titled `applyDelta` — the store records it (cascading incident edges), so
-  // the toolbar's Undo / Redo reverse it. Pin and reverse are direct store sugar
-  // (`setPinned` / `reverseEdge`). The right-clicked `id` and the live `canvas`
+  // the toolbar's Undo / Redo reverse it. Lock and reverse are direct store sugar
+  // (`setLocked` / `reverseEdge`). The right-clicked `id` and the live `canvas`
   // arrive on each builder's `ctx`.
 
   // Add a fresh node at `pos`, as one undoable entry. `shapeKey` picks the drawn
@@ -284,9 +284,9 @@ function DrawingTools() {
           }
         },
         {
-          id: 'pin',
-          label: store.isPinned(id) ? 'Unpin' : 'Pin',
-          onClick: () => store.setPinned(id, !store.isPinned(id))
+          id: 'lock',
+          label: store.isLocked(id) ? 'Unlock position' : 'Lock position',
+          onClick: () => store.setLocked(id, !store.isLocked(id))
         },
         {
           id: 'add-connected',

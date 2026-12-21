@@ -143,7 +143,7 @@ export const CombinedStory: Story = {
         whenLoaded(canvas, 'Valjean', ({ store }) => {
           store.setNodeState('Javert', 'staged');
           store.setNodeState('Javert', 'selected');
-          store.setPinned('Javert', true);
+          canvas?.store.actions.pinned.pin('graph', ['Javert']);
           store.setNodeState('Cosette', 'proposed');
           store.setNodeState('Cosette', 'drift');
         }),

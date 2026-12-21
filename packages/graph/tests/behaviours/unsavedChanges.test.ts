@@ -54,7 +54,7 @@ describe('UnsavedChangesBehaviour', () => {
 
   it('marks a new node and an edited one, and an edit typed back stops counting', async () => {
     const { canvas, store, tracker } = board();
-    store.addNode({ id: 'c', type: 'person', position: { x: 50, y: 50 }, pinned: true });
+    store.addNode({ id: 'c', type: 'person', position: { x: 50, y: 50 }, locked: true });
     store.updateNode('a', { data: { name: 'Anne' } });
     expect(tracker.current.nodes.new).toEqual(['c']);
     expect(tracker.current.nodes.edited).toEqual(['a']);
@@ -109,7 +109,7 @@ describe('UnsavedChangesBehaviour', () => {
   it('data from the engine, and a move, are never unsaved', () => {
     const { canvas, store, tracker } = board();
     store.applyDelta({ added: { nodes: [{ id: 'x', type: 'person' }] } }, { actor: 'engine' });
-    store.applyDelta({ pinned: [{ id: 'a', x: 30, y: 30 }] });
+    store.applyDelta({ locked: [{ id: 'a', x: 30, y: 30 }] });
     expect(tracker.count).toBe(0);
     canvas.destroy();
   });

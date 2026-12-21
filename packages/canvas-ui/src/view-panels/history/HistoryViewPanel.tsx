@@ -66,7 +66,7 @@ function summariseDelta(delta: Delta<DeltaRecord, DeltaRecord>): string[] {
   const updated = (delta.updated?.nodes?.length ?? 0) + (delta.updated?.edges?.length ?? 0);
   const hidden = (delta.hidden?.nodeIds?.length ?? 0) + (delta.hidden?.edgeIds?.length ?? 0);
   const shown = (delta.shown?.nodeIds?.length ?? 0) + (delta.shown?.edgeIds?.length ?? 0);
-  const pinned = delta.pinned?.length ?? 0;
+  const locked = delta.locked?.length ?? 0;
   if (addedNodes) out.push(`+${count(addedNodes, 'node')}`);
   if (addedEdges) out.push(`+${count(addedEdges, 'edge')}`);
   if (removedNodes) out.push(`−${count(removedNodes, 'node')}`);
@@ -74,7 +74,7 @@ function summariseDelta(delta: Delta<DeltaRecord, DeltaRecord>): string[] {
   if (updated) out.push(`${updated} updated`);
   if (hidden) out.push(`${hidden} hidden`);
   if (shown) out.push(`${shown} shown`);
-  if (pinned) out.push(`${pinned} pinned`);
+  if (locked) out.push(`${locked} locked`);
   return out;
 }
 

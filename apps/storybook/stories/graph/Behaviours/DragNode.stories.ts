@@ -1,11 +1,11 @@
 /**
- * `DragNodeBehaviour` — drag a graph node and (optionally) pin it on release.
+ * `DragNodeBehaviour` — drag a graph node and (optionally) lock it on release.
  *
  * The lil-gui panel surfaces every constructor option:
  *
  *   - `enabled` toggles the behaviour at runtime via `BehaviourRegistry.setEnabled`.
- *   - `pinOnRelease` flips the post-drag pin. When `true`, the released node
- *     gets `GraphNode.pinned = true` and `D3ForceLayout` holds it via `fx/fy`
+ *   - `lockOnRelease` flips the post-drag lock. When `true`, the released node
+ *     gets `GraphNode.locked = true` and `D3ForceLayout` holds it via `fx/fy`
  *     across future ticks; when `false`, the sim is free to nudge it again.
  *   - `dragCursor` is read at drag-start; changing it remounts the behaviour
  *     so the next gesture picks the new cursor.
@@ -15,9 +15,9 @@
  *     predicate (`'all' | 'even-only' | 'odd-only'`); odd-only means only
  *     nodes at odd indices can be grabbed.
  *
- * Pinned nodes are visualised through a layer-level `'is-pinned'` state
+ * Locked nodes are visualised through a layer-level `'is-locked'` state
  * (orange stroke + outer halo) toggled in lockstep with the store's
- * `pinned` field. A `pinned` count + "Unpin all" button live next to the
+ * `locked` field. A `locked` count + "Unlock all" button live next to the
  * options.
  */
 
@@ -65,11 +65,11 @@ export const DragNodeStory: Story = {
       options: {
         initData: { nodes, edges: lesMiserables.edges },
         node: {
-          // Custom layer-level state so a pinned node is unmistakable from
-          // an un-pinned one. The state is toggled in the `node:update`
-          // subscriber below whenever `patch.pinned` flips.
+          // Custom layer-level state so a locked node is unmistakable from
+          // an unlocked one. The state is toggled in the `node:update`
+          // subscriber below whenever `patch.locked` flips.
           state: {
-            'is-pinned': {
+            'is-locked': {
               bgStrokeColor: 0xf97316,
               bgStrokeWidth: 3
             }
@@ -107,11 +107,11 @@ export const DragNodeStory: Story = {
     };
     await canvas.init({ container, autoResize: true, config: canvasOptions });
 
-    // Mirror the store's `pinned` flag onto the layer's `is-pinned` state so
-    // a pin gets an orange stroke (and unpin removes it).
+    // Mirror the store's `locked` flag onto the layer's `is-locked` state so
+    // a lock gets an orange stroke (and unlock removes it).
     graph.store.events.on('node:update', ({ nodeId, patch }) => {
-      if (!('pinned' in patch)) return;
-      graph.store.setNodeState(nodeId, 'is-pinned', patch.pinned === true);
+      if (!('locked' in patch)) return;
+      graph.store.setNodeState(nodeId, 'is-locked', patch.locked === true);
     });
 
     // ─── Behaviour wiring ─────────────────────────────────────────────────
@@ -120,14 +120,14 @@ export const DragNodeStory: Story = {
     // `enabled` itself routes through `setEnabled` so no remount is needed.
     const settings = {
       enabled: true,
-      pinOnRelease: false,
+      lockOnRelease: false,
       dragCursor: 'grabbing' as 'grabbing' | 'grab' | 'move' | 'crosshair' | 'none',
       groupAware: true,
       filterMode: 'all' as 'all' | 'even-only' | 'odd-only',
-      pinnedCount: 0,
-      unpinAll: () => {
+      lockedCount: 0,
+      unlockAll: () => {
         for (const n of graph.store.nodes()) {
-          if (n.pinned) graph.store.setPinned(n.id, false);
+          if (n.locked) graph.store.setLocked(n.id, false);
         }
       }
     };
@@ -137,7 +137,7 @@ export const DragNodeStory: Story = {
         id: 'drag-node',
         targetLayerId: 'graph',
         enabled: settings.enabled,
-        pinOnRelease: settings.pinOnRelease,
+        lockOnRelease: settings.lockOnRelease,
         dragCursor: settings.dragCursor,
         groupAware: settings.groupAware
       };
@@ -166,12 +166,12 @@ export const DragNodeStory: Story = {
     };
     remount();
 
-    // Keep the `pinned` counter in the GUI live.
+    // Keep the `locked` counter in the GUI live.
     graph.store.events.on('node:update', ({ patch }) => {
-      if (!('pinned' in patch)) return;
+      if (!('locked' in patch)) return;
       let count = 0;
-      for (const n of graph.store.nodes()) if (n.pinned) count++;
-      settings.pinnedCount = count;
+      for (const n of graph.store.nodes()) if (n.locked) count++;
+      settings.lockedCount = count;
       gui.controllersRecursive().forEach((c) => c.updateDisplay());
     });
 
@@ -182,7 +182,7 @@ export const DragNodeStory: Story = {
     gui
       .add(settings, 'enabled')
       .onChange((v: boolean) => canvas.behaviours.setEnabled('drag-node', v));
-    gui.add(settings, 'pinOnRelease').onChange(remount);
+    gui.add(settings, 'lockOnRelease').onChange(remount);
     gui
       .add(settings, 'dragCursor', ['grabbing', 'grab', 'move', 'crosshair', 'none'])
       .onChange(remount);
@@ -190,7 +190,7 @@ export const DragNodeStory: Story = {
     gui
       .add(settings, 'filterMode', ['all', 'even-only', 'odd-only'])
       .onChange(remount);
-    gui.add(settings, 'pinnedCount').name('pinned (count)').disable();
-    gui.add(settings, 'unpinAll').name('Unpin all');
+    gui.add(settings, 'lockedCount').name('locked (count)').disable();
+    gui.add(settings, 'unlockAll').name('Unlock all');
   }
 };

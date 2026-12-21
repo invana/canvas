@@ -13,9 +13,8 @@ type Story = StoryObj;
  * in `states[]` just has to match a key in `state` — no `setNodeStateConfig`
  * call required.
  *
- * Two tiles use `'criticalAlert'`, one uses `'pinned'`. Both states are
- * defined per-node via the v3 shape; the canonical 8 states are
- * unaffected.
+ * Two tiles use `'criticalAlert'`, one uses `'flagged'`. Both states are
+ * defined per-node via the v3 shape; the canonical states are unaffected.
  */
 export const Custom: Story = {
   render: () => createContainer({ id: 'graph-states-custom' }),
@@ -75,27 +74,27 @@ export const Custom: Story = {
         states: ['criticalAlert']
       },
       { type: 'node',
-        id: 'pinned',
+        id: 'flagged',
         position: { x: 180, y: 0 },
         style: {
           shape: { kind: 'rect', width: 120, height: 56, cornerRadius: 8 },
           bgFill: 0xffffff,
           bgStrokeColor: 0x4a90e2,
           bgStrokeWidth: 2,
-          labelText: 'pinned',
+          labelText: 'flagged',
           labelColor: 0x2c3e50,
           labelPlacement: 'center',
           labelFontSize: 14,
           labelFontWeight: 700
         },
         state: {
-          pinned: {
+          flagged: {
             bgFill: 0xfde68a,
             bgStrokeColor: 0xb45309,
             bgStrokeWidth: 3
           }
         },
-        states: ['pinned']
+        states: ['flagged']
       },
     ];
 

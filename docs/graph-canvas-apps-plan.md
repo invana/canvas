@@ -203,6 +203,9 @@ A panel is an item of type `panel` plus its body:
 **Pinned** is a set of nodes saved with the view: a pin badge on each, the Pinned panel, and
 *Show all pinned* fitting the camera to them. The position lock that `pinned: true` means today
 is renamed **`locked`** (*Lock position*).
+Landed by `rfc:feat-2026-12-21-pinning-a-node-also-freezes-it`: the set is
+`view.definition.pinned` (per graph layer, saved with the board), projected as the `pinned`
+node state (a pin badge), toggled by `graph.pin` and *P*.
 
 ---
 

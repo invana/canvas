@@ -9,7 +9,7 @@ export function optionsToForm(o: DragNodeOptions = {}): DragNodeFields {
   return {
     dragCursor: o.dragCursor,
     groupAware: o.groupAware,
-    pinOnRelease: o.pinOnRelease,
+    lockOnRelease: o.lockOnRelease,
     dragSelection: o.dragSelection,
     selectionState: o.selectionState,
     selectionBodyDrag: o.selectionBodyDrag,
@@ -27,7 +27,7 @@ export function formToOptions(f: DragNodeFields): DragNodeOptions {
   const out: DragNodeOptions = {};
   if (f.dragCursor !== undefined) out.dragCursor = f.dragCursor;
   if (f.groupAware !== undefined) out.groupAware = f.groupAware;
-  if (f.pinOnRelease !== undefined) out.pinOnRelease = f.pinOnRelease;
+  if (f.lockOnRelease !== undefined) out.lockOnRelease = f.lockOnRelease;
   if (f.dragSelection !== undefined) out.dragSelection = f.dragSelection;
   if (f.selectionState !== undefined) out.selectionState = f.selectionState;
   if (f.selectionBodyDrag !== undefined) out.selectionBodyDrag = f.selectionBodyDrag;

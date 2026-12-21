@@ -21,6 +21,7 @@ export {
 
 export {
   COLLAPSED_STATE,
+  PINNED_STATE,
   DEFAULT_EDGE_STATES,
   DEFAULT_NODE_STATES,
   GraphLayer,
