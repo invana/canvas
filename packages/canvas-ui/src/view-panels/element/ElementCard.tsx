@@ -14,7 +14,7 @@
 import type { Canvas } from '@invana/canvas';
 import type { GraphLayer } from '@invana/graph';
 import { Badge, Button, Eyebrow, cn } from '@invana/ui';
-import { ArrowRight, Crosshair, EyeOff, Maximize2, X } from 'lucide-react';
+import { ArrowRight, Crosshair, EyeOff, Maximize2, PanelRight, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { PropertyDetailView, type PropertyRenderer } from '../../components';
@@ -42,6 +42,8 @@ export interface ElementCardProps {
   hints?: Record<string, string>;
   /** `popover`: closes the card — draws a ✕ when given. */
   onClose?: () => void;
+  /** `popover`: opens the same element in the rail's Element panel — draws *Open in panel* when given. */
+  onOpenPanel?: () => void;
   /** `panel`: the rest of the panel's props — editing, schema, footer. */
   panel?: Omit<ElementViewPanelProps, 'canvas' | 'elementId' | 'layerId' | 'hiddenKeys'>;
   /** Extra classes on the card. */
@@ -63,6 +65,7 @@ export function ElementCard({
   renderers,
   hints,
   onClose,
+  onOpenPanel,
   panel,
   className,
 }: ElementCardProps): ReactNode {
@@ -88,10 +91,19 @@ export function ElementCard({
       <Badge variant="outline" size="xs" className="shrink-0 font-mono">
         {type}
       </Badge>
-      {onClose && size === 'popover' && (
-        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close" className="ml-auto shrink-0">
-          <X />
-        </Button>
+      {size === 'popover' && (onOpenPanel || onClose) && (
+        <div className="ml-auto flex shrink-0 items-center">
+          {onOpenPanel && (
+            <Button variant="ghost" size="icon-sm" onClick={onOpenPanel} aria-label="Open in panel" title="Open in panel">
+              <PanelRight />
+            </Button>
+          )}
+          {onClose && (
+            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close" title="Close">
+              <X />
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

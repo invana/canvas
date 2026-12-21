@@ -5,3 +5,5 @@ export { useElementPanel } from './useElementPanel';
 export type { ElementPanelState, UseElementPanelOptions } from './useElementPanel';
 export { ElementCard } from './ElementCard';
 export type { ElementCardProps, ElementCardSize } from './ElementCard';
+export { ElementPopover } from './ElementPopover';
+export type { ElementPopoverProps } from './ElementPopover';

@@ -1087,6 +1087,7 @@ export type {
   ZoomFieldProps,
   DefaultExplorerPanelsOptions,
   ExplorerLayoutRun,
+  ExplorerInspect,
   ExplorerPolicies,
   ExplorerAppProps,
 } from './apps';
@@ -1273,6 +1274,7 @@ export type { HistoryViewPanelProps } from './view-panels/history';
 export {
   ElementViewPanel,
   ElementCard,
+  ElementPopover,
   editElement,
   elementKey,
   isEditingNewElement,
@@ -1280,7 +1282,7 @@ export {
   useElementEditing,
   useElementPanel,
 } from './view-panels/element';
-export type { ElementCardProps, ElementCardSize, ElementEdit, ElementFooter, ElementPanelState, ElementTarget, ElementViewPanelProps, UseElementPanelOptions } from './view-panels/element';
+export type { ElementCardProps, ElementCardSize, ElementPopoverProps, ElementEdit, ElementFooter, ElementPanelState, ElementTarget, ElementViewPanelProps, UseElementPanelOptions } from './view-panels/element';
 
 // Unsaved changes: the rail's Changes panel over `UnsavedChangesBehaviour` —
 // added · edited · deleted, each revertible, Discard all · Save; Save runs the

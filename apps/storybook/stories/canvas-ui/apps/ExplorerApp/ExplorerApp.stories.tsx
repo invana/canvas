@@ -8,7 +8,8 @@
  * | bottom-left | the minimap over zoom · fit · lock, in work modes |
  * | right-click | board · node · relationship · selection menus |
  *
- * Click a character: the Element panel opens on it. Switch to Edit: *N* adds a
+ * Click a character: its Element card opens at the node (the panel icon moves it
+ * to the rail's Element panel). Switch to Edit, where a click opens the rail: *N* adds a
  * node, *C* connects, Shift held connects while it is held. No backend — Save
  * in Changes runs the board's own `unsaved.save`.
  */

@@ -38,6 +38,8 @@ const NARROW_PX = 480;
  * never remounted, so moved nodes and the board's story carry over; Esc
  * returns. A panel with no title has no header and no Maximise, so Controls
  * floats at the top right of its body instead.
+ * A click on a node opens its Element card at the node in every density
+ * ({@link ExplorerPolicies.inspect} `'popover'`), and nothing while the panel is narrow.
  * `panels` names the rail's panels. Modeller and Visualiser panels
  * draw their whole app, as before.
  */
@@ -156,6 +158,9 @@ export function AppCanvasPanel({ options }: PanelRendererProps<AppCanvasPanelOpt
               onStylingChange={setStyling}
               defaultPanel={options.defaultPanel ?? null}
               canvasId={canvasId}
+              // A click opens the node's card at the node in every density — quiet has no
+              // rail, so it is the only way to read a node there; too narrow, nothing opens.
+              policies={{ inspect: narrow ? 'none' : 'popover' }}
               {...(expand ? { expand } : {})}
               {...(typeName ? { typeName } : {})}
               {...(menus ? { menus } : {})}

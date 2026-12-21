@@ -9,6 +9,9 @@
  * | `full` | the app's whole layout over the board, on the same engine, so the board's story keeps driving it | Maximise; Esc returns |
  *
  * A panel 480px wide or less stays quiet, and its Controls opens the full view.
+ * A click on a node opens its Element card at the node in every density — quiet
+ * has no rail, so it is the only way to read a node there — and nothing while the
+ * panel is narrow.
  * `panels` names the rail's panels, in order; a panel the board draws beside the
  * canvas is left off the list.
  *

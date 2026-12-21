@@ -182,7 +182,7 @@ A panel is an item of type `panel` plus its body:
 
 | Kind | Ability | Today | Lands as |
 |---|---|---|---|
-| Panel | Element card — hover, popover, panel | `element` · `selection` · `hover-preview-card` | one component, three sizes |
+| Panel | Element card — hover, popover, panel | `element` · `selection` · `hover-preview-card` | one component, three sizes; a click in Explore opens the popover at the node (`ElementPopover`, `inspect: 'popover'`) |
 | Panel | Styling — colour, label property, size by, template pick | `styling` · `node-styling` | one panel |
 | Panel | Template editor — structure, then style | `node-structure` · `node-style` | one editor |
 | Panel | Legend — show / hide per type or model | `legend` · `graph-types` | one panel |

@@ -41,6 +41,7 @@ import { deepMerge, mergeConfig, mergeItems } from '@invana/canvas';
 import {
   BackgroundLayer,
   type AppModeSpec,
+  APP_MODE_COMMAND,
   AppModes,
   AppToolKeys,
   BrushSelectBehaviour,
@@ -106,7 +107,7 @@ import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { useApplyTypeStyling } from '../../view-panels/styling/useApplyTypeStyling';
 import { AnnotationsOverlay } from '../../annotations/AnnotationsOverlay';
 import { AnnotationsBridgeContext, AnnotationsBridgeSource, type AnnotationsContextValue } from '../../annotations/AnnotationsProvider';
-import { ElementCard } from '../../view-panels/element';
+import { ElementCard, ElementPopover } from '../../view-panels/element';
 import { AnnotationsCountCommand } from '../../annotations/AnnotationsCountCommand';
 import { AnnotationsProjection } from '../../annotations/AnnotationsProjection';
 import { AnnotationsProvider } from '../../annotations/AnnotationsProvider';
@@ -136,10 +137,18 @@ import {
 } from './presets';
 import { APP_DOCK, APP_EDGE } from '../dock';
 
+/** What a click on an element opens — see {@link ExplorerPolicies.inspect}. */
+export type ExplorerInspect = 'popover' | 'panel' | 'none';
+
 /** What the board does on its own; every one on by default. */
 export interface ExplorerPolicies {
-  /** A click on an element opens the Element panel. */
-  openElementOnInspect?: boolean;
+  /**
+   * What a click on an element opens. `'popover'` (default): in Explore, a node's
+   * Element card at the node ({@link ElementPopover}), which *Open in panel* moves to
+   * the rail; an edge, and every other mode, opens the rail's Element panel. `'panel'`:
+   * always the rail. `'none'`: nothing. Edit always opens the rail — editing needs the form.
+   */
+  inspect?: ExplorerInspect;
   /** Leaving the page while anything is unsaved asks first. */
   unsavedGuard?: boolean;
   /** Leaving Edit puts its tools down; the minimap shows only in work modes; Present opens on step 1. */
@@ -471,7 +480,7 @@ export function ExplorerApp({
       <LassoSelectBehaviour id="lasso-select" targetLayerId={EXPLORER_IDS.graph} modes={NOT_HAND} />
       <ClickViewBehaviour id="click-view" targetLayerId={EXPLORER_IDS.graph} />
       <KeyboardShortcutsBehaviour id={EXPLORER_IDS.keys} bindings={EXPLORER_SHORTCUTS} />
-      <ExplorerHoverCard />
+      <ExplorerHoverCard inspect={policies?.inspect ?? 'popover'} />
       <TextResolutionLODBehaviour id="label-lod" targetLayerId={EXPLORER_IDS.graph} />
 
       <AppModes modes={explorerModes} escapeTo="explore" />
@@ -545,6 +554,7 @@ export function ExplorerApp({
       <ExplorerMenus menus={explorerMenus} expand={expand} canvasId={canvasId} typeName={typeName} />
       <AppLayoutPopover />
       <ApplyExplorerPolicies {...(policies ?? {})} playbook={playbook} />
+      <ExplorerElementInspect inspect={policies?.inspect ?? 'popover'} />
       <LayoutProgress
         onLayoutStart={onLayoutStart}
         onLayoutEnd={onLayoutEnd}
@@ -634,7 +644,6 @@ function EditTools() {
 
 /** The board's own conduct — see {@link ExplorerPolicies}. */
 function ApplyExplorerPolicies({
-  openElementOnInspect = true,
   unsavedGuard = true,
   modeTidy = true,
   playbook,
@@ -648,19 +657,6 @@ function ApplyExplorerPolicies({
     canvas.behaviours.get('drag-node')?.setModes?.(['select', 'add', 'delete']);
   }, [canvas]);
 
-  useEffect(() => {
-    if (!openElementOnInspect) return;
-    return canvas.behaviours
-      .get<ClickInspect>(EXPLORER_IDS.clickInspect)
-      ?.events.on('inspect:change', (t) => {
-        if (t === null) return;
-        // An annotation's card, pill or frame opens in the Annotations panel, never as data.
-        const layer = canvas.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph);
-        const el = t.kind === 'edge' ? layer?.store.getEdge(t.id) : layer?.store.getNode(t.id);
-        if (isAnnotationElement(el)) return;
-        openAppPanel(canvas, 'element');
-      });
-  }, [canvas, openElementOnInspect]);
 
   useEffect(() => {
     if (playbook) void canvas.playbook.load(playbook);
@@ -684,7 +680,7 @@ function ApplyExplorerPolicies({
  * Who it is, beside the node the pointer rests on — the Element card's smallest
  * size. Live in the work modes only: Focus and Present keep the board clear.
  */
-function ExplorerHoverCard(): ReactNode {
+function ExplorerHoverCard({ inspect }: { inspect: ExplorerInspect }): ReactNode {
   const canvas = useGraphCanvas();
   const mode = useAppMode(canvas);
   return (
@@ -692,13 +688,94 @@ function ExplorerHoverCard(): ReactNode {
       id={EXPLORER_IDS.hoverPreview}
       targetLayerId={EXPLORER_IDS.graph}
       enabled={mode !== null && WORK_MODES.includes(mode)}
-      renderCard={(snapshot) => (
-        <div className="bg-popover text-popover-foreground border-border pointer-events-none w-56 rounded-md border shadow-md">
-          <ElementCard canvas={canvas} elementId={snapshot.id} size="hover" />
-        </div>
-      )}
+      renderCard={(snapshot) =>
+        // The node whose card is open at it shows no hover card on top of that card.
+        inspect === 'popover' &&
+        mode === 'explore' &&
+        canvas.behaviours.get<ClickInspect>(EXPLORER_IDS.clickInspect)?.getTarget()?.id === snapshot.id ? null : (
+          <div className="bg-popover text-popover-foreground border-border pointer-events-none w-56 rounded-md border shadow-md">
+            <ElementCard canvas={canvas} elementId={snapshot.id} size="hover" />
+          </div>
+        )
+      }
     />
   );
+}
+
+/**
+ * What a click on an element opens ({@link ExplorerPolicies.inspect}): the Element
+ * card at the node in Explore — the card's popover size, following the node — else
+ * the rail's Element panel. The card closes on its ✕, Esc, a click on empty canvas,
+ * the node leaving the board or being hidden, or leaving Explore.
+ */
+function ExplorerElementInspect({ inspect }: { inspect: ExplorerInspect }): ReactNode {
+  const canvas = useGraphCanvas();
+  const mode = useAppMode(canvas);
+  const [nodeId, setNodeId] = useState<string | null>(null);
+  // Read at effect time, not render time: the inspect behaviour registers in its own effect.
+  const inspector = useCallback(() => canvas.behaviours.get<ClickInspect>(EXPLORER_IDS.clickInspect), [canvas]);
+
+  useEffect(() => {
+    if (inspect === 'none') return;
+    return inspector()?.events.on('inspect:change', (t) => {
+      if (t === null) {
+        setNodeId(null);
+        return;
+      }
+      // An annotation's card, pill or frame opens in the Annotations panel, never as data.
+      const layer = canvas.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph);
+      const el = t.kind === 'edge' ? layer?.store.getEdge(t.id) : layer?.store.getNode(t.id);
+      if (isAnnotationElement(el)) return;
+      // The mode now, from the command — a render may not have caught up with it yet.
+      const now = canvas.commands.value(APP_MODE_COMMAND) ?? 'explore';
+      if (inspect === 'popover' && now === 'explore' && t.kind === 'node') {
+        setNodeId(t.id);
+        return;
+      }
+      setNodeId(null);
+      openAppPanel(canvas, 'element');
+    });
+  }, [canvas, inspect, inspector]);
+
+  const close = useCallback(() => {
+    setNodeId(null);
+    inspector()?.clear();
+  }, [inspector]);
+
+  // Leaving Explore puts the card away — and the inspection with it, so a click on
+  // the same node back in Explore opens the card again.
+  const openRef = useRef(false);
+  openRef.current = nodeId !== null;
+  useEffect(() => {
+    if (mode !== 'explore' && openRef.current) close();
+  }, [mode, close]);
+
+  // The node leaving the board, or being hidden, closes its card.
+  useEffect(() => {
+    if (nodeId === null) return;
+    const store = canvas.layers.get<GraphLayerEngine>(EXPLORER_IDS.graph)?.store;
+    if (!store) return;
+    const offs = [
+      store.events.on('node:remove', (e) => {
+        if (e.nodeId === nodeId) close();
+      }),
+      store.events.on('node:visibility', (e) => {
+        if (e.nodeId === nodeId && e.hidden) close();
+      }),
+    ];
+    return () => {
+      for (const off of offs) off();
+    };
+  }, [canvas, nodeId, close]);
+
+  // The rail's Element panel reads the same inspected element.
+  const openPanel = useCallback(() => {
+    setNodeId(null);
+    openAppPanel(canvas, 'element');
+  }, [canvas]);
+
+  if (inspect !== 'popover') return null;
+  return <ElementPopover canvas={canvas} nodeId={nodeId} layerId={EXPLORER_IDS.graph} onClose={close} onOpenPanel={openPanel} />;
 }
 
 
