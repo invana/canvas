@@ -26,7 +26,7 @@ overrides:
   flatted: ">=3.4.2"
   linkify-it: ">=5.0.1 <6"
   markdown-it: ">=14.2.0"
-  rollup: ">=4.59.0"
+  rollup: ">=4.59.0 <5"
   js-yaml: ">=4.2.0 <5"
   # Multiple majors coexist (ESLint + build tooling); scope each to its major
   # so the fix is a backward-compatible patch bump, never a breaking major.
