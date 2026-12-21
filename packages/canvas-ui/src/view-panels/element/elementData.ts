@@ -12,6 +12,29 @@ import { displayNameOf, labelOfEdge } from '../element-display';
 export type ResolvedElement = { kind: 'node'; node: GraphNode } | { kind: 'edge'; edge: GraphEdge } | null;
 
 /**
+ * Whether node `nodeId` is in layer `layerId`'s pinned set
+ * (`view.definition.pinned`), kept current as the set changes — a pin made with
+ * *P*, the node menu or another card. Null-safe: with no canvas, or no node, it
+ * is `false` (the card may render before its canvas is ready, where the command
+ * hooks would throw).
+ */
+export function usePinnedNode(canvas: Canvas | GraphCanvas | null, layerId: string, nodeId: string | null): boolean {
+  const [pinned, setPinned] = useState(() => isPinned(canvas, layerId, nodeId));
+  useEffect(() => {
+    const read = (): void => setPinned(isPinned(canvas, layerId, nodeId));
+    read();
+    if (!canvas) return;
+    return canvas.store.view.subscribe(read);
+  }, [canvas, layerId, nodeId]);
+  return pinned;
+}
+
+/** Whether `nodeId` is in layer `layerId`'s pinned set right now. */
+function isPinned(canvas: Canvas | GraphCanvas | null, layerId: string, nodeId: string | null): boolean {
+  return !!canvas && !!nodeId && (canvas.store.view.getState().definition.pinned?.[layerId] ?? []).includes(nodeId);
+}
+
+/**
  * The node or edge `id` names in `layerId`, kept current: the store is mutable, so
  * a rename changes no dependency and a plain memo would never re-run. Resolves to
  * `null` for an id that is gone — a node can be removed while it is still the click

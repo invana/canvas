@@ -205,7 +205,7 @@ A panel is an item of type `panel` plus its body:
 is renamed **`locked`** (*Lock position*).
 Landed by `rfc:feat-2026-12-21-pinning-a-node-also-freezes-it`: the set is
 `view.definition.pinned` (per graph layer, saved with the board), projected as the `pinned`
-node state (a pin badge), toggled by `graph.pin` and *P*.
+node state (a pin badge), toggled by `graph.pin`: *P*, the node menu, a selection's *Pin all*, and the node card (*Pin* in the popover, a pin toggle beside *Focus* in the Element panel — `rfc:feat-2026-12-21-a-node-cannot-be-pinned-from-its-card`).
 
 **Filter** is rules on node fields (`airport.routes > 40`, `country.iso = IE`), each scoped to a
 type, and a *Dim | Hide* switch for the nodes that don't match. Built by

@@ -5,8 +5,10 @@
 // you *clicked* (`ClickInspectBehaviour`), not the selection: a selection holds
 // many, and a panel has room for one. That behaviour is not in any default bundle,
 // so a host registers one; with none the panel says so rather than sitting empty.
-// `elementId` drives it from a host's own list instead. Its only effect on the
-// canvas is the camera (**Focus**).
+// `elementId` drives it from a host's own list instead. Its effects on the canvas
+// are the camera (**Focus**) and, for a node, **Pin** — the toggle beside Focus that
+// puts it in the board's pinned set (`graph.pin`, one undoable step), drawn while
+// that command is registered.
 //
 // **The editor.** When `editable`, *Edit* — the panel's own button, or
 // `editElement` from a context menu or a drawing tool — swaps in the generated form
@@ -41,12 +43,13 @@ import type {
 } from '@invana/graph';
 import { useBehaviourInstance, useEntityEditor } from '@invana/canvas-react';
 import { Badge, Button, Card, Eyebrow, PropertyList, PropertyRow, cn } from '@invana/ui';
-import { ArrowLeft, ArrowRight, Check, Copy, Crosshair, HelpCircle, MousePointerClick, Pencil } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, Crosshair, HelpCircle, MousePointerClick, Pencil, Pin, PinOff } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { ElementEditorPanel, type ElementEditorValues, type ElementTypeSchema } from '../../components/ElementEditorPanel';
 import { NO_TYPE, displayNameOf, isRecord, labelOfEdge, labelOfNode, nodeSwatchColor } from '../element-display';
-import { formatValue, elementTitle, relationshipsOf, useResolvedElement } from './elementData';
+import { ACTIVE_CLASS } from '../../components/styles';
+import { formatValue, elementTitle, relationshipsOf, usePinnedNode, useResolvedElement } from './elementData';
 import { editElement, elementKey, isEditingNewElement, stopEditingElement, useElementEditing } from './editing';
 
 /** The panel's footer: acts, or acts for the shown element. */
@@ -103,7 +106,7 @@ export interface ElementViewPanelProps {
   /** A host's controls beside **Focus** in the view's header, before *Edit*. */
   actions?: ReactNode;
   /**
-   * Draw Focus · Edit (and `actions`) in the view's own top row. Default `true`.
+   * Draw Focus · Pin · Edit (and `actions`) in the view's own top row. Default `true`.
    * A host that has a panel bar puts them there instead — from
    * {@link useElementPanel} — and passes `false`.
    */
@@ -554,6 +557,10 @@ function ElementDetailContent({
   const inspectedId = controlled ? (elementId ?? null) : (target?.id ?? null);
 
   const { resolved } = useResolvedElement(canvas, layerId, inspectedId);
+  // The pin toggle beside Focus: nodes only, while `graph.pin` is registered.
+  const pinNodeId = resolved?.kind === 'node' ? resolved.node.id : null;
+  const pinned = usePinnedNode(canvas, layerId, pinNodeId);
+  const canPin = pinNodeId !== null && canvas.commands.has('graph.pin');
 
   const footerNode = !resolved
     ? null
@@ -644,6 +651,19 @@ function ElementDetailContent({
                     >
                       <Crosshair />
                     </Button>
+                    {canPin && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-pressed={pinned}
+                        onClick={() => void canvas.commands.run('graph.pin', { layerId, target: { kind: 'node', id: pinNodeId } })}
+                        aria-label={pinned ? 'Unpin' : 'Pin'}
+                        title={pinned ? 'Unpin — take it out of the Pinned panel' : 'Pin — keep it in the Pinned panel'}
+                        className={cn(pinned && ACTIVE_CLASS)}
+                      >
+                        {pinned ? <PinOff /> : <Pin />}
+                      </Button>
+                    )}
                     {actions}
                   </span>
                 )}

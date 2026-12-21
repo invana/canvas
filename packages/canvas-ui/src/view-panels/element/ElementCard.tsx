@@ -3,7 +3,7 @@
 // | Size | Where | Shows |
 // |---|---|---|
 // | `hover` | beside the node, while the pointer rests on it | who it is: colour, name, type, a one-line summary |
-// | `popover` | at the node, after a click | the card: key properties, what it connects to, *Expand* · *Centre* · *Hide* |
+// | `popover` | at the node, after a click | the card: key properties, what it connects to, *Expand* · *Centre* · *Pin* · *Hide* |
 // | `panel` | the app's rail | the {@link ElementViewPanel}: every property, its relationships, *Edit* |
 //
 // The sizes are one component so what a person sees on hover, in the popover and in
@@ -14,13 +14,13 @@
 import type { Canvas } from '@invana/canvas';
 import type { GraphLayer } from '@invana/graph';
 import { Badge, Button, Eyebrow, cn } from '@invana/ui';
-import { ArrowRight, Crosshair, EyeOff, Maximize2, PanelRight, X } from 'lucide-react';
+import { ArrowRight, Crosshair, EyeOff, Maximize2, PanelRight, Pin, PinOff, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { PropertyDetailView, type PropertyRenderer } from '../../components';
 import { labelOfEdge, labelOfNode, nodeSwatchColor } from '../element-display';
 import { ElementViewPanel, type ElementViewPanelProps } from './ElementViewPanel';
-import { elementTitle, formatValue, relationshipsOf, useResolvedElement } from './elementData';
+import { elementTitle, formatValue, relationshipsOf, usePinnedNode, useResolvedElement } from './elementData';
 
 /** How much of the element a card shows. */
 export type ElementCardSize = 'hover' | 'popover' | 'panel';
@@ -54,6 +54,8 @@ export interface ElementCardProps {
 const EXPAND = 'graph.expand';
 const CENTRE = 'graph.focus';
 const HIDE = 'graph.hide';
+/** Toggles the node in the board's pinned set (`view.definition.pinned`); one undoable step. */
+const PIN = 'graph.pin';
 
 /** One element, at the size asked for. */
 export function ElementCard({
@@ -70,6 +72,9 @@ export function ElementCard({
   className,
 }: ElementCardProps): ReactNode {
   const { layer, store, resolved } = useResolvedElement(canvas, layerId, elementId);
+  // Pin vs Unpin. Read here, before any return, and null-safe: the card may draw
+  // before its canvas is ready, where the command-state hooks throw.
+  const pinned = usePinnedNode(canvas, layerId, resolved?.kind === 'node' ? elementId : null);
 
   if (size === 'panel') {
     return <ElementViewPanel {...panel} canvas={canvas} layerId={layerId} elementId={elementId} {...(hiddenKeys ? { hiddenKeys } : {})} {...(className ? { className } : {})} />;
@@ -154,6 +159,17 @@ export function ElementCard({
         {can(CENTRE) && (
           <Button variant="outline" size="sm" onClick={() => run(CENTRE)} className="gap-1.5 [&_svg]:size-3.5">
             <Crosshair /> Centre
+          </Button>
+        )}
+        {resolved.kind === 'node' && can(PIN) && (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={pinned}
+            onClick={() => void canvas?.commands.run(PIN, { layerId, target })}
+            className="gap-1.5 [&_svg]:size-3.5"
+          >
+            {pinned ? <PinOff /> : <Pin />} {pinned ? 'Unpin' : 'Pin'}
           </Button>
         )}
         {can(HIDE) && (
