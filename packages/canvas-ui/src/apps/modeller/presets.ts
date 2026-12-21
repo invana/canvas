@@ -11,7 +11,9 @@
  * | `medium` | Cards | a card: icon, name, frame, description, `n properties · key x`, badge | `labelCard` |
  * | `low` | Schema | its schema card, one row per property | `schema:<type>` from `schemaCardStructure` |
  *
- * A type with no `data.icon` draws `lucide/hexagon`. A host-passed
+ * A type's `data.icon` is `lucide/<name>`, a name of `TYPE_ICONS`; the layers carry
+ * `TYPE_ICON_SET`, so it draws with no network. A type with no `data.icon` draws
+ * `lucide/hexagon`. A host-passed
  * `data.change` marks a staged type on the card and schema levels: `added` a
  * green chip and dashed green border, `changed` an amber chip and border. The
  * selection is an outline in the theme's accent. A frame's tab is rounded
@@ -27,6 +29,7 @@ import type { AppMenus } from '../../menus/AppContextMenus';
 import { APP_DOCK, APP_EDGE } from '../dock';
 import type { AppSpec } from '../../shell/appSpec';
 import type { DetailTemplates } from './detailTemplates';
+import { TYPE_ICON_SET } from './typeIcons';
 
 /** `node.type` of a frame — a group holding its types through `parentId`. */
 export const SCHEMA_FRAME_TYPE = 'schema.frame';
@@ -82,6 +85,27 @@ const frameGroup = (padding: number) => ({
   showToggle: false,
 });
 
+/** How the board draws an edge type: its name bold and horizontal on a chip of the board's colour. */
+const BOARD_EDGE_STYLE = {
+  strokeWidth: 1.5,
+  strokeAlpha: 0.85,
+  arrowTargetShape: 'triangle',
+  arrowTargetSize: 6,
+  // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
+  labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
+  // Bold, horizontal and on a chip of the board's colour that cuts the line, as every board draws them.
+  labelFontSize: 12,
+  labelFontWeight: 700,
+  labelAlpha: 1,
+  labelAutoRotate: false,
+  labelBackgroundFill: 0x0b0d12,
+  labelBackgroundAlpha: 1,
+  labelBackgroundPadding: 3,
+  colorRoles: { labelBackgroundFill: 'surface' },
+  // Circles pack edges tight; the names come in once the board is readable.
+  labelMinZoom: 0.5,
+};
+
 /** The config `<ModellerApp>` mounts on, Detail `medium` merged in by the board. */
 export const MODELLER_CONFIG = {
   activeLayout: 'elk',
@@ -89,6 +113,8 @@ export const MODELLER_CONFIG = {
   layers: {
     background: { type: 'pattern', patternType: 'dots', size: 1.5, spacing: 24, alpha: 0.7 },
     [SCHEMA_LAYER]: {
+      // The type icon set, so `data.icon` draws with no network.
+      iconSet: TYPE_ICON_SET,
       nodeStructureTemplates: {
         frame: {
           name: 'frame',
@@ -100,20 +126,23 @@ export const MODELLER_CONFIG = {
         labelDot: {
           name: 'labelDot',
           kind: 'freeform',
-          width: 60,
-          height: 60,
-          frame: { kind: 'ellipse' },
+          // The box is the name's width, so the layout keeps names apart; the silhouette (border,
+          // selection, hit area) is a 36 px circle at its centre — a polygon is drawn about its own
+          // centre — with the name under it.
+          width: 84,
+          height: 72,
+          frame: { kind: 'polygon', points: [{ x: 0.7143, y: 0.5 }, { x: 0.7102, y: 0.5488 }, { x: 0.698, y: 0.5957 }, { x: 0.6782, y: 0.6389 }, { x: 0.6515, y: 0.6768 }, { x: 0.6191, y: 0.7079 }, { x: 0.582, y: 0.731 }, { x: 0.5418, y: 0.7452 }, { x: 0.5, y: 0.75 }, { x: 0.4582, y: 0.7452 }, { x: 0.418, y: 0.731 }, { x: 0.3809, y: 0.7079 }, { x: 0.3485, y: 0.6768 }, { x: 0.3218, y: 0.6389 }, { x: 0.302, y: 0.5957 }, { x: 0.2898, y: 0.5488 }, { x: 0.2857, y: 0.5 }, { x: 0.2898, y: 0.4512 }, { x: 0.302, y: 0.4043 }, { x: 0.3218, y: 0.3611 }, { x: 0.3485, y: 0.3232 }, { x: 0.3809, y: 0.2921 }, { x: 0.418, y: 0.269 }, { x: 0.4582, y: 0.2548 }, { x: 0.5, y: 0.25 }, { x: 0.5418, y: 0.2548 }, { x: 0.582, y: 0.269 }, { x: 0.6191, y: 0.2921 }, { x: 0.6515, y: 0.3232 }, { x: 0.6782, y: 0.3611 }, { x: 0.698, y: 0.4043 }, { x: 0.7102, y: 0.4512 }] },
           bgRole: 'cardBg',
           strokeLookup: HUE,
-          strokeWidth: 3,
+          strokeWidth: 2.5,
           strokeMark: { lookup: CHANGE, dash: CHANGE_DASH },
           elements: [
-            { id: 'icon', type: 'icon', x: 16, y: 16, size: 28, bind: 'data.icon', icon: SCHEMA_DEFAULT_ICON, colorLookup: HUE, strokeWidth: 2 },
+            { id: 'icon', type: 'icon', x: 32, y: 26, size: 20, bind: 'data.icon', icon: SCHEMA_DEFAULT_ICON, colorLookup: HUE, strokeWidth: 2 },
             {
               id: 'name',
               type: 'text',
-              x: 30,
-              y: 54,
+              x: 42,
+              y: 48,
               bind: 'data.label',
               anchor: 'center',
               fontSize: 13,
@@ -261,25 +290,7 @@ export const MODELLER_CONFIG = {
         },
       },
       edge: {
-        style: {
-          strokeWidth: 1.5,
-          strokeAlpha: 0.85,
-          arrowTargetShape: 'triangle',
-          arrowTargetSize: 6,
-          // An edge type reads by its name — the host's `data.label` (a stitch's `≡ tag = code`), else its type.
-          labelText: (e: GraphEdge) => String((e.data as { label?: unknown } | undefined)?.label ?? e.type ?? ''),
-          // Bold, horizontal and on a chip of the board's colour that cuts the line, as every board draws them.
-          labelFontSize: 12,
-          labelFontWeight: 700,
-          labelAlpha: 1,
-          labelAutoRotate: false,
-          labelBackgroundFill: 0x0b0d12,
-          labelBackgroundAlpha: 1,
-          labelBackgroundPadding: 3,
-          colorRoles: { labelBackgroundFill: 'surface' },
-          // Circles pack edges tight; the names come in once the board is readable.
-          labelMinZoom: 0.5,
-        },
+        style: BOARD_EDGE_STYLE,
       },
     },
   },
@@ -338,7 +349,7 @@ const level = (
 /** The three Detail levels — circles, cards, schema cards. */
 export const SCHEMA_DETAIL: DetailTemplates<SchemaDetailLevel> = {
   templates: {
-    high: level('labelDot', 28, { width: 60, height: 84 }, 80, 120),
+    high: level('labelDot', 28, { width: 84, height: 72 }, 80, 100),
     medium: level('labelCard', 30, { width: 264, height: 116 }, 90, 80),
     low: level('schema:*', 32, { width: 300, height: 240 }, 110, 100),
   },
@@ -524,3 +535,81 @@ export const MODELLER_NODE_TOOL_ITEM = { key: 'node-tool', icon: 'hexagon', labe
  * host's `connect.label`.
  */
 export const MODELLER_CONNECT_TOOL_ITEM = { key: 'connect-tool', icon: 'share', label: 'Connect (C)', before: 'd-history' } as const;
+
+/** `node.type` every lens node is drawn as, whatever type the host gave it (the lens has one look). */
+export const MODELLER_LENS_NODE = 'lens.type';
+/** `edge.type` of a lens edge with a hidden end: drawn dashed and faint. */
+export const MODELLER_LENS_HIDDEN_EDGE = 'lens.hidden';
+/** `edge.type` the lens gives an edge from a type to itself: a loop above the circle, clear of the largest one. */
+export const MODELLER_LENS_LOOP_EDGE = 'lens.loop';
+/** The lens's one node structure: a circle sized by its edges, named under it. */
+const LENS_DOT = 'lensDot';
+/** The lens's layout id: a force layout that settles before it draws. */
+export const MODELLER_LENS_LAYOUT = 'lens-force';
+
+/**
+ * The lens (`<ModellerApp variant="lens">`): what a World sees of the models
+ * and nothing else.
+ *
+ * | Part | Lens |
+ * |---|---|
+ * | `app` | floating, no regions, panels or menus — no pill, chip, rail, minimap or zoom dock |
+ * | a type | drawn as `MODELLER_LENS_NODE` whatever its `type`, as Detail › Circles draws one: a circle tinted with its model's `data.hue`, ringed in it, its icon in it (`data.icon`, else the hexagon), `data.label` bold under it, sized by its edges (`degree-size`) |
+ * | a hidden type | `data.hidden: true` and no `data.hue`: a `muted` ring, dashed, its icon `muted` |
+ * | an edge | labelled with `data.label`, else its type; where labels meet an edge label gives way to a name (shown again on zoom); `type: 'lens.hidden'` (`MODELLER_LENS_HIDDEN_EDGE`) dashed and faint, its label always shown; one from a type to itself drawn as a loop above it (`MODELLER_LENS_LOOP_EDGE`) |
+ * | layout | `MODELLER_LENS_LAYOUT`: a d3 force layout that settles before it draws, spread to the box's shape; fit on its end |
+ *
+ * The host passes every number in `data.label` (`airport · 1,204`); the lens
+ * counts nothing.
+ */
+export const MODELLER_LENS = {
+  app: { layout: 'floating' } satisfies AppSpec,
+  config: {
+    activeLayout: MODELLER_LENS_LAYOUT,
+    fitOnLoad: false,
+    layers: {
+      background: { type: 'pattern', patternType: 'dots', size: 1.5, spacing: 24, alpha: 0.7 },
+      [SCHEMA_LAYER]: {
+        iconSet: TYPE_ICON_SET,
+        nodeStructureTemplates: {
+          [LENS_DOT]: { name: LENS_DOT, kind: 'simple', shape: { kind: 'circle', radius: 10 }, slots: { label: true, icon: true } },
+        },
+        nodeStylingTemplates: {
+          [LENS_DOT]: {
+            name: LENS_DOT,
+            // Detail › Circles' look: the hue as a tint, a ring in the hue, the type's icon in the hue.
+            fillLookup: { ...HUE, fallback: 'surface' },
+            fillAlpha: 0.16,
+            strokeLookup: { ...HUE, fallback: 'muted' },
+            strokeWidth: 2.5,
+            // The type's own icon (`data.icon`, from the type icon set), else the hexagon.
+            icon: { kind: 'named', name: SCHEMA_DEFAULT_ICON, nameBind: 'data.icon', strokeWidth: 2, sizeRatio: 0.6 },
+            iconColorLookup: { ...HUE, fallback: 'muted' },
+            strokeDashLookup: { bind: 'data.hidden', map: { true: [4, 4] } },
+            label: { placement: 'bottom', offsetY: 6, fontSize: 13, fontWeight: 700, colorRole: 'heading' },
+          },
+        },
+        nodeTypes: { [MODELLER_LENS_NODE]: { structure: LENS_DOT, styling: LENS_DOT, bindings: { label: 'data.label' } } },
+        edge: { style: { ...BOARD_EDGE_STYLE, labelMinZoom: 0 } },
+        edgeTypes: {
+          // Its label always shows, even where the lens's label pass hides an edge label: it says why a type is hidden.
+          [MODELLER_LENS_HIDDEN_EDGE]: { strokeDashArray: [4, 4], strokeAlpha: 0.45, arrowTargetShape: 'none', labelForceShow: true },
+          [MODELLER_LENS_LOOP_EDGE]: {
+            arrowTargetShape: 'none',
+            shape: {
+              pathType: 'loop-curve',
+              sourceAnchor: 'center',
+              targetAnchor: 'center',
+              pathStyleOpts: { side: 'top', baseOffset: 2, radius: 62, width: 14, bulge: 30 },
+            },
+          },
+        },
+      },
+    },
+    behaviours: {
+      pan: { enabled: true },
+      wheel: { enabled: true },
+      theme: { enabled: true, mode: 'system', active: 'default', accent: 'css-var' },
+    },
+  } as unknown as CanvasConfig,
+};

@@ -394,8 +394,14 @@ export interface FreeformStructure {
  *
  * A record with no number at the path draws the icon unrotated (its own static
  * `rotation`, if any, still applies). The bound value replaces the static one.
+ *
+ * A `named` icon may also take its **name** from the record: `nameBind` is a dotted
+ * path (`'data.icon'`) whose string names an icon in the layer's `iconSet`; the icon's
+ * own `name` is drawn when the path holds no string or the set has no such icon.
  */
 export type TemplateIcon = NodeIcon & {
+  /** Dotted path to the record's icon name, for a `named` icon; its `name` is the fallback. */
+  readonly nameBind?: string;
   readonly rotationBind?: string;
   readonly rotationUnit?: 'deg' | 'rad';
   readonly rotationOffset?: number;
@@ -434,6 +440,16 @@ export interface NodeStylingTemplate {
   fillLookup?: ValueLookup<TemplateColor>;
   /** Border from a record field; wins over {@link strokeRole} / {@link stroke}. `simple` structures. */
   strokeLookup?: ValueLookup<TemplateColor>;
+  /**
+   * The border's `[dash, gap]` from a record field — `{ bind: 'data.hidden', map: { true: [4, 4] } }`
+   * draws a World's hidden type as a dashed ring. Solid when it does not resolve. `simple` structures.
+   */
+  strokeDashLookup?: ValueLookup<readonly [number, number]>;
+  /**
+   * The {@link icon}'s colour from a record field — `{ bind: 'data.hue', categorical: true }` draws each
+   * type's icon in its model's hue. Wins over the icon's own `color` when it resolves. `simple` structures.
+   */
+  iconColorLookup?: ValueLookup<TemplateColor>;
 
   /**
    * Opacity of the **fill only**, `0`–`1`. Default opaque.

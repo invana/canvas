@@ -5,7 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint && node scripts/check-renderer-boundary.mjs && node scripts/check-api-surface.mjs && node scripts/check-node-import.mjs",
+    "lint": "turbo run lint && node scripts/check-renderer-boundary.mjs && node scripts/check-api-surface.mjs && node scripts/check-node-import.mjs && node scripts/check-type-icons.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "test": "turbo run test",

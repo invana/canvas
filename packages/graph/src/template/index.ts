@@ -28,6 +28,7 @@ export {
   compileFreeform,
   compileBadges,
   compileIcon,
+  type IconLookup,
   compileSize,
   resolveLookup,
   resolveColorLookup,
