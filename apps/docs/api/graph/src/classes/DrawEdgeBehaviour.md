@@ -32,6 +32,11 @@ What `BehaviourRegistry` sees.
 
 > `protected` **\_enabled**: `boolean`
 
+Whether the behaviour is **live**: the developer's flag ([enabled](#enabled))
+*and* the current interaction mode being one of [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes).
+Subclasses gate their handlers on this (or [isEnabled](#isenabled)); only the base
+writes it.
+
 #### Inherited from
 
 [`Behaviour`](../../../canvas/src/classes/Behaviour.md).[`_enabled`](../../../canvas/src/classes/Behaviour.md#_enabled)
@@ -79,7 +84,7 @@ config from here (or from fields re-synced in [onOptionsChanged](#onoptionschang
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'drag-pan'`,
-`'wheel-zoom'`). Distinct from [id](EdgeLODBehaviour.md#id) (the per-instance key): all
+`'wheel-zoom'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/DrawGeoFeatureBehaviour.md#id) (the per-instance key): all
 `DragPanBehaviour` instances share `kind: 'drag-pan'`. Concrete behaviours
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -130,6 +135,8 @@ from the constructor — subclasses don't need to re-declare.
 
 > **get** **enabled**(): `boolean`
 
+The developer's enable flag. A behaviour suspended by its `modes` still reports `true`.
+
 ##### Returns
 
 `boolean`
@@ -165,7 +172,7 @@ Does this behaviour currently hold the gesture?
 > **get** `protected` **isEnabled**(): `boolean`
 
 Convenience `if (!enabled) return;` for use inside event handlers
-(without rebinding `this` cost).
+(without rebinding `this` cost). `false` while suspended by `modes`.
 
 ##### Returns
 
@@ -292,6 +299,18 @@ Snapshot of the current (merged) options — seeds a settings editor.
 
 ***
 
+### getPending()
+
+> **getPending**(): [`DrawEdgePending`](../interfaces/DrawEdgePending.md)
+
+The line kept after a drop, or `null`.
+
+#### Returns
+
+[`DrawEdgePending`](../interfaces/DrawEdgePending.md)
+
+***
+
 ### onDestroy()
 
 > `protected` **onDestroy**(): `void`
@@ -410,6 +429,36 @@ behaviours.
 
 ***
 
+### recordOptions()
+
+> `protected` **recordOptions**(`changes`): `void`
+
+Merge `changes` into the options [getOptions](#getoptions) returns — and nothing
+else: no enable / disable, no mode re-wiring, no [onOptionsChanged](#onoptionschanged).
+
+For subclasses that override [setOptions](#setoptions) with their own apply logic
+and don't call `super`: call this first so `getOptions()` (a settings
+editor's seed, the engine's undo baseline) stays current. Prefer it to
+`super.setOptions` there: the engine routes `enabled` / `modes` through
+the registry itself, and the base's direct `enable()` would pre-empt the
+registry's `scene:behaviour:enable` event.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+[`Behaviour`](../../../canvas/src/classes/Behaviour.md).[`recordOptions`](../../../canvas/src/classes/Behaviour.md#recordoptions)
+
+***
+
 ### register()
 
 > **register**(`ctx`): `void`
@@ -469,6 +518,29 @@ JSON-serialisable options should override and spread `super.serializeDefinition(
 
 ***
 
+### setModes()
+
+> **setModes**(`modes`): `void`
+
+Replace [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes) and re-evaluate liveness against the
+current interaction mode. `undefined` = live in every mode.
+
+#### Parameters
+
+##### modes
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+[`Behaviour`](../../../canvas/src/classes/Behaviour.md).[`setModes`](../../../canvas/src/classes/Behaviour.md#setmodes)
+
+***
+
 ### setOptions()
 
 > **setOptions**(`changes`): `void`
@@ -497,3 +569,25 @@ to keep `_options` — and thus [getOptions](#getoptions) — coherent.
 #### Inherited from
 
 [`Behaviour`](../../../canvas/src/classes/Behaviour.md).[`setOptions`](../../../canvas/src/classes/Behaviour.md#setoptions)
+
+***
+
+### setPending()
+
+> **setPending**(`pending`): `void`
+
+Keep a dashed line from `pending.source` to `pending.target` — with its
+pill, both ends in `sourceState` / `targetState` — until `null` clears it:
+the drop a host's form is still about. Replaces any line kept before. Not
+gated by `enabled` / `modes`: the form may outlive the tool. A missing end
+draws nothing.
+
+#### Parameters
+
+##### pending
+
+[`DrawEdgePending`](../interfaces/DrawEdgePending.md)
+
+#### Returns
+
+`void`

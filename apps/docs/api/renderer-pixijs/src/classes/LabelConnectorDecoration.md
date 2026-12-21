@@ -143,6 +143,38 @@ See `LabelDecoration.setResolution`.
 
 ***
 
+### setTextScale()
+
+> **setTextScale**(`scale`): `void`
+
+Draw the label at `scale` × its natural size (the renderer's label-size
+policy). The label stays centred on its path point; its style `offset`
+scales with it, so the gap to the path keeps its proportion. Idempotent.
+
+#### Parameters
+
+##### scale
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
+### textFontSize()
+
+> **textFontSize**(): `number`
+
+See `LabelDecoration.textFontSize`.
+
+#### Returns
+
+`number`
+
+***
+
 ### tick()
 
 > **tick**(`_deltaMs`): `boolean`

@@ -1,0 +1,3 @@
+# Variable: ANNOTATION\_VALUE\_CARD\_HEIGHT
+
+> `const` **ANNOTATION\_VALUE\_CARD\_HEIGHT**: `112` = `112`

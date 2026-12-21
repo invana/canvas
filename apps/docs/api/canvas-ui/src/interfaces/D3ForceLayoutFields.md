@@ -127,6 +127,24 @@ the nested groups.
 
 ***
 
+### separateGroups?
+
+> `optional` **separateGroups?**: `boolean`
+
+***
+
+### separateGroupsPadding?
+
+> `optional` **separateGroupsPadding?**: `number`
+
+***
+
+### separateGroupsStrength?
+
+> `optional` **separateGroupsStrength?**: `number`
+
+***
+
 ### velocityDecay?
 
 > `optional` **velocityDecay?**: `number`

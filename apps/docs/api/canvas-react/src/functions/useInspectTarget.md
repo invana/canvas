@@ -8,7 +8,8 @@ element is targeted (or the behaviour isn't registered).
 
 Distinct from [useSelection](useSelection.md): selection can hold many elements (for
 highlighting / multi-drag), whereas this is always the *one* element a
-property editor should edit.
+property editor should edit. Follows the behaviour through
+[useBehaviourInstance](useBehaviourInstance.md) — late registration, removal, re-registration.
 
 ## Parameters
 

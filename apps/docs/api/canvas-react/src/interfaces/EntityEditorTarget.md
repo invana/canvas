@@ -8,16 +8,17 @@ The single selected node/edge, its current label + data, and a commit action.
 
 > **commit**: (`values`) => `void`
 
-Write the editor's values back to the store, undoable as one entry when a
-`<GraphHistoryProvider>` is present (a direct mutation otherwise). Replaces
-`data` wholesale. A **node** also overwrites `style.labelText` (spreading the
-prior style); an **edge** writes its `type` instead — edges have no label.
+Write the editor's values back to the store, undoable as one entry when
+there is a graph history (a direct mutation otherwise). Replaces
+`data` wholesale and writes `type` when the values carry one. A **node**
+also overwrites `style.labelText` (spreading the prior style); edges have
+no label.
 
 #### Parameters
 
 ##### values
 
-`PropertiesEditorValues`
+`ElementEditorValues`
 
 #### Returns
 
@@ -58,7 +59,7 @@ Effective (resolved) label text. Empty for edges (they have no label field).
 > `optional` **reverse?**: () => `void`
 
 Swap an edge's `source`/`target` (reverse its direction). Present only for
-edges; undoable as one entry when a `<GraphHistoryProvider>` is present.
+edges; undoable as one entry when there is a graph history.
 
 #### Returns
 
@@ -70,4 +71,4 @@ edges; undoable as one entry when a `<GraphHistoryProvider>` is present.
 
 > `optional` **type?**: `string`
 
-The element's free-form `type` tag. Present for edges (`'' ` when unset).
+The element's free-form `type` tag (`''` when unset).

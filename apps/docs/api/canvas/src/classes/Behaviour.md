@@ -9,11 +9,13 @@ What `BehaviourRegistry` sees.
 - [`WheelZoomBehaviour`](WheelZoomBehaviour.md)
 - [`PinchZoomBehaviour`](PinchZoomBehaviour.md)
 - [`KeyboardCameraInputBehaviour`](KeyboardCameraInputBehaviour.md)
+- [`KeyboardShortcutsBehaviour`](KeyboardShortcutsBehaviour.md)
 - [`ElementScaleLODBehaviour`](ElementScaleLODBehaviour.md)
 - [`HoverActivateBehaviour`](../../../graph/src/classes/HoverActivateBehaviour.md)
 - [`ClickSelectBehaviour`](../../../graph/src/classes/ClickSelectBehaviour.md)
 - [`ClickInspectBehaviour`](../../../graph/src/classes/ClickInspectBehaviour.md)
 - [`ClickViewBehaviour`](../../../graph/src/classes/ClickViewBehaviour.md)
+- [`FocusBehaviour`](../../../graph/src/classes/FocusBehaviour.md)
 - [`HoverElementPreviewBehaviour`](../../../graph/src/classes/HoverElementPreviewBehaviour.md)
 - [`ColorByBehaviour`](../../../graph/src/classes/ColorByBehaviour.md)
 - [`BrushSelectBehaviour`](../../../graph/src/classes/BrushSelectBehaviour.md)
@@ -28,9 +30,16 @@ What `BehaviourRegistry` sees.
 - [`LabelCollisionBehaviour`](../../../graph/src/classes/LabelCollisionBehaviour.md)
 - [`TextResolutionLODBehaviour`](../../../graph/src/classes/TextResolutionLODBehaviour.md)
 - [`ParallelEdgeBehaviour`](../../../graph/src/classes/ParallelEdgeBehaviour.md)
+- [`FisheyeBehaviour`](../../../graph/src/classes/FisheyeBehaviour.md)
+- [`UnsavedChangesBehaviour`](../../../graph/src/classes/UnsavedChangesBehaviour.md)
 - [`NodeCentralityBehaviour`](../../../graph/src/classes/NodeCentralityBehaviour.md)
+- [`ZoomStateBehaviour`](../../../graph/src/classes/ZoomStateBehaviour.md)
+- [`TrackingBehaviour`](../../../graph/src/classes/TrackingBehaviour.md)
 - [`EdgeLODBehaviour`](../../../graph/src/classes/EdgeLODBehaviour.md)
 - [`ThemeBehaviour`](../../../graph/src/classes/ThemeBehaviour.md)
+- [`EntranceBehaviour`](../../../graph/src/classes/EntranceBehaviour.md)
+- [`GeoPositionBehaviour`](../../../graph-layer-maplibre/src/classes/GeoPositionBehaviour.md)
+- [`AreaQueryBehaviour`](../../../graph-layer-maplibre/src/classes/AreaQueryBehaviour.md)
 
 ## Type Parameters
 
@@ -63,6 +72,11 @@ What `BehaviourRegistry` sees.
 ### \_enabled
 
 > `protected` **\_enabled**: `boolean`
+
+Whether the behaviour is **live**: the developer's flag ([enabled](#enabled))
+*and* the current interaction mode being one of [BehaviourOptions.modes](../interfaces/BehaviourOptions.md#modes).
+Subclasses gate their handlers on this (or [isEnabled](#isenabled)); only the base
+writes it.
 
 ***
 
@@ -99,7 +113,7 @@ config from here (or from fields re-synced in [onOptionsChanged](#onoptionschang
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'drag-pan'`,
-`'wheel-zoom'`). Distinct from [id](../../../graph/src/classes/EdgeLODBehaviour.md#id) (the per-instance key): all
+`'wheel-zoom'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/DrawGeoFeatureBehaviour.md#id) (the per-instance key): all
 `DragPanBehaviour` instances share `kind: 'drag-pan'`. Concrete behaviours
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -146,6 +160,8 @@ from the constructor — subclasses don't need to re-declare.
 
 > **get** **enabled**(): `boolean`
 
+The developer's enable flag. A behaviour suspended by its `modes` still reports `true`.
+
 ##### Returns
 
 `boolean`
@@ -177,7 +193,7 @@ Does this behaviour currently hold the gesture?
 > **get** `protected` **isEnabled**(): `boolean`
 
 Convenience `if (!enabled) return;` for use inside event handlers
-(without rebinding `this` cost).
+(without rebinding `this` cost). `false` while suspended by `modes`.
 
 ##### Returns
 
@@ -392,6 +408,32 @@ behaviours.
 
 ***
 
+### recordOptions()
+
+> `protected` **recordOptions**(`changes`): `void`
+
+Merge `changes` into the options [getOptions](#getoptions) returns — and nothing
+else: no enable / disable, no mode re-wiring, no [onOptionsChanged](#onoptionschanged).
+
+For subclasses that override [setOptions](#setoptions) with their own apply logic
+and don't call `super`: call this first so `getOptions()` (a settings
+editor's seed, the engine's undo baseline) stays current. Prefer it to
+`super.setOptions` there: the engine routes `enabled` / `modes` through
+the registry itself, and the base's direct `enable()` would pre-empt the
+registry's `scene:behaviour:enable` event.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
+
+#### Returns
+
+`void`
+
+***
+
 ### register()
 
 > **register**(`ctx`): `void`
@@ -440,6 +482,29 @@ JSON-serialisable options should override and spread `super.serializeDefinition(
 #### Returns
 
 `Record`\<`string`, `unknown`\>
+
+***
+
+### setModes()
+
+> **setModes**(`modes`): `void`
+
+Replace [BehaviourOptions.modes](../interfaces/BehaviourOptions.md#modes) and re-evaluate liveness against the
+current interaction mode. `undefined` = live in every mode.
+
+#### Parameters
+
+##### modes
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IBehaviour`](../interfaces/IBehaviour.md).[`setModes`](../interfaces/IBehaviour.md#setmodes)
 
 ***
 

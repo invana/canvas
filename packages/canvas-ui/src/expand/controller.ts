@@ -222,7 +222,7 @@ export class ExpandController {
 
     let entryId: string | undefined;
     if (nodes.length + edges.length > 0) {
-      live.applyDelta({ added: { nodes, edges } }, { actor: 'engine', title: `expand ${subject}` });
+      live.applyDelta({ added: { nodes, edges } }, { actor: 'engine', title: `Expanded ${subject} (+${nodes.length})` });
       entryId = newestUndoableId(this.canvas as Canvas);
       this.mark(nodes.map((n) => n.id), edges.map((e) => e.id));
     }
@@ -301,7 +301,7 @@ export class ExpandController {
     this.unmark();
     store.applyDelta(
       { removed: { nodeIds: plan.removeNodes, edgeIds: plan.removeEdges } },
-      { actor: 'engine', title: `collapse ${subject}` },
+      { actor: 'engine', title: `Collapsed ${subject}` },
     );
     this.ledger.forget(plan.kept.map((k) => k.id));
     const step: Step = { kind: 'collapse', entryId: newestUndoableId(this.canvas as Canvas), nodes, edges };
@@ -333,12 +333,12 @@ export class ExpandController {
             edgeIds: step.edgeIds.filter((id) => store.hasEdge(id)),
           },
         },
-        { actor: 'engine', title: 'undo expand' },
+        { actor: 'engine', title: 'Undid the expansion' },
       );
     } else {
       store.applyDelta(
         { added: { nodes: step.nodes.filter((n) => !store.hasNode(n.id)), edges: step.edges.filter((e) => !store.hasEdge(e.id)) } },
-        { actor: 'engine', title: 'undo collapse' },
+        { actor: 'engine', title: 'Undid the collapse' },
       );
     }
     this.setStatus(null);

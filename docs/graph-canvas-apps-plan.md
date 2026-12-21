@@ -190,7 +190,7 @@ A panel is an item of type `panel` plus its body:
 | Panel | Find in canvas — one box, "k of n", ↵ steps through the drawn matches | `find-in-canvas` (was a form of field filters) | the *Find* tool and `/` open it, off the rail (`rfc:feat-2026-12-21-finding-a-node-takes-a-form-not-a-word`); field queries are the Filter's |
 | Panel | Pinned — list, *Show all pinned*, *Only pinned* | — | new |
 | Panel | Annotations | `annotations` | kept |
-| Panel | Changes — draft steps, board changes, session undo | `changes` · `history` | one panel |
+| Panel | Changes — draft steps, board changes, session undo | `changes` · `history` | one rail icon: exploring, the board's steps (`board-changes`, `BoardChangesViewPanel`), each taken back on its own (`history.takeBack`); editing, the unsaved content (`changes`); a host's draft drawn with `ChangeStepsViewPanel`. History is off Explorer's rail (`rfc:feat-2026-12-21-a-viewer-cannot-see-or-take-back-what-they-changed-on-a-board`) |
 | Panel | Layers · Playbook · Export · Settings | `layers` · `playbook` · `export` · `canvas-settings` | kept (Export and Settings move to ⋯) |
 | Panel | Lens | — | host-supplied list, drawn by the canvas |
 | Tool | Select ▾ (click · box · lasso) · Pan · Node type · Connect · Find · Annotate | the select / pan / create / draw-edge behaviours | items |

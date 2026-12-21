@@ -320,7 +320,9 @@ export class GraphStore implements DataSource {
     if (log) {
       const adapter: DataOpAdapter = {
         sourceId,
-        applyOps: (ops, direction) => this.replayOps(ops, direction),
+        applyOps: (ops, direction, opts) => this.replayOps(ops, direction, opts?.record === true),
+        // A take-back replays ops recorded: the store records what it really does.
+        recordsReplay: true,
         applyDelta: (delta, opts) => this.applyDelta(delta as Delta<GraphNode, GraphEdge>, opts),
         hasElement: (id) => this.hasNode(id) || this.hasEdge(id),
         toDelta: (ops) => opsToDelta(ops as readonly HistoryOp[]),
@@ -483,18 +485,24 @@ export class GraphStore implements DataSource {
     return out;
   }
 
-  /** {@link DataOpAdapter.applyOps} — replay recorded ops, unrecorded, as one flush. */
-  private replayOps(ops: readonly unknown[], direction: 'forward' | 'back'): void {
+  /**
+   * {@link DataOpAdapter.applyOps} — replay recorded ops as one flush;
+   * unrecorded (undo, redo, a playbook), unless `record` (a take-back, which
+   * the log groups into a new entry: the store records the ops it really
+   * applies, a cascade included).
+   */
+  private replayOps(ops: readonly unknown[], direction: 'forward' | 'back', record = false): void {
     const list = ops as readonly HistoryOp[];
-    this.unrecorded(() =>
+    const apply = (): void =>
       this.batch(() => {
         if (direction === 'forward') {
           for (const op of list) this.applyForward(op);
         } else {
           for (let i = list.length - 1; i >= 0; i--) this.applyInverse(list[i]!);
         }
-      }),
-    );
+      });
+    if (record) apply();
+    else this.unrecorded(apply);
   }
 
   private applyForward(op: HistoryOp): void {
@@ -555,6 +563,9 @@ export class GraphStore implements DataSource {
         break;
       case 'moveNode':
         this.setPosition(op.id, op.before);
+        // Positions are never recorded on their own; a recorded replay (a
+        // take-back of a drag) journals the move so it can be undone too.
+        if (this.recording) this.record({ kind: 'moveNode', id: op.id, before: op.after, after: op.before });
         break;
       case 'addEdge':
         if (this.hasEdge(op.edge.id)) this.removeEdge(op.edge.id);

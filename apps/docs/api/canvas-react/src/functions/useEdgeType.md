@@ -8,9 +8,12 @@ which re-renders every edge and becomes the default for edges added later —
 the engine-side `pathType` shorthand resolves to the right router + pathStyle
 pair (e.g. `'orth'`, `'bezier'`, `'rounded'`).
 
-The prior `shape` is spread before patching so anchors / waypoints survive
-(`setEdgeDefaults` replaces structured fields wholesale). State is owned by
-the hook and seeded from `layer.edgeDefaults` on mount.
+The rule is `@invana/graph`'s `edgePathType` / `setEdgePathType` — the same
+functions the `graph.edgeType` command calls — so on any canvas (a
+`GraphCanvas` or a plain `Canvas` holding a `GraphLayer`) this picker and a
+saved panel agree. `edgeType` is the layer's actual path type, re-read on the
+layer's `style:changed`, so it follows every writer; `initial` (then the
+first of `types`) only fills in while the layer sets none.
 
 ## Parameters
 

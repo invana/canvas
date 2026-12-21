@@ -11,9 +11,10 @@ bus: `show` and `move` both publish the latest PreviewSnapshot (so the
 card repositions as the camera pans / zooms), `hide` clears it. Pair with
 HoverElementPreviewCard to draw it, or just use [HoverElementPreviewBehaviour](../../../canvas/src/variables/SpecStore.md).
 
-Mirrors [useViewTarget](useViewTarget.md)'s late-registration handling: if the behaviour
-registers *after* this hook mounts (its wrapper is a sibling whose effect runs
-later), it attaches as soon as `behaviour:registered` fires for `previewId`.
+Follows the behaviour through [useBehaviourInstance](useBehaviourInstance.md): it attaches when
+the behaviour registers after this hook mounts (its wrapper is a sibling whose
+effect runs later), clears when it unregisters, and re-attaches to a new
+instance registered under the same id.
 
 ## Parameters
 

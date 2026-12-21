@@ -2,8 +2,8 @@
 
 > **resolveAccentVar**(`varName?`): `number`
 
-Read a CSS custom property (default `--color-primary`) off the document root
-and parse it to a number. SSR-safe (`undefined` when there's no `document`).
+Read a CSS custom property (default `--color-primary`) as a colour number —
+in any form the browser takes (`hsl`, `oklch`, hex). SSR-safe.
 
 ## Parameters
 

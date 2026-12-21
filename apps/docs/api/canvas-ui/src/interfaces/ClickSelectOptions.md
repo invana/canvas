@@ -27,6 +27,24 @@ user-tunable scalars/enums round-trip. `trigger` keeps the engine's
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`[]
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: `ClickSelectGroupExclusion`
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`[]
+
+***
+
 ### multiple?
 
 > `optional` **multiple?**: `boolean`

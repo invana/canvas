@@ -212,8 +212,13 @@ const EDIT_ACTION_PREFIX = 'edit:';
 const NO_LAYOUTS: ReadonlySet<string> = new Set();
 /** Same-action edits closer together than this merge into one undo step. */
 const EDIT_MERGE_MS = 600;
-/** A `Canvas.history` undo / redo of a user edit (the log's replay action names). */
-const HISTORY_EDIT_ACTION = /^(undo|redo):edit:/;
+/**
+ * A `Canvas.history` write of a user edit's past state: an undo / redo (the
+ * log's replay action names) or a take-back (`edit:take-back:…`,
+ * `history.takeBack`). Each moves `definition` without going through
+ * `update()`, so the instances are reconciled from it.
+ */
+const HISTORY_EDIT_ACTION = /^(undo|redo):edit:|^edit:take-back:/;
 /** Interaction slices recorded as view intent (logged, but plain undo steps over them). */
 const RECORDED_INTERACTION = new Set<string | number>(['selection', 'focus', 'inspect', 'cameraIntent']);
 

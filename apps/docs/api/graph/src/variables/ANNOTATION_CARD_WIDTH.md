@@ -1,0 +1,5 @@
+# Variable: ANNOTATION\_CARD\_WIDTH
+
+> `const` **ANNOTATION\_CARD\_WIDTH**: `224` = `224`
+
+The card's width; its height is [ANNOTATION\_CARD\_HEIGHT](ANNOTATION_CARD_HEIGHT.md) or, with a value line, [ANNOTATION\_VALUE\_CARD\_HEIGHT](ANNOTATION_VALUE_CARD_HEIGHT.md).

@@ -106,6 +106,19 @@ channel is per-renderer because the payloads name elements it owns.
 
 ***
 
+### clearShapeDisplayOverrides()
+
+> **clearShapeDisplayOverrides**(): `void`
+
+Clear every display override this renderer holds. Same re-routing caveat
+as [setShapeDisplayOverride](#setshapedisplayoverride).
+
+#### Returns
+
+`void`
+
+***
+
 ### collapsedShapeSpec()
 
 > **collapsedShapeSpec**(`spec`): `Record`\<`string`, `unknown`\>
@@ -392,6 +405,27 @@ Visual centre of a shape — its bounds' midpoint, not its origin.
 #### Returns
 
 [`HitResult`](../../../renderer-pixijs/src/interfaces/HitResult.md)
+
+***
+
+### isTextVisible()
+
+> **isTextVisible**(`id`): `boolean`
+
+What the text-LOD channel last asked for this shape or connector (`true`
+when a display override's `showText` forces it on); `false` for an unknown
+id. Lets label collision ignore labels LOD has hidden, so an invisible
+label never blocks a visible one.
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
 
 ***
 
@@ -683,6 +717,31 @@ know, and picking falls back to asking the instance.
 
 ***
 
+### setConnectorTextVisible()
+
+> **setConnectorTextVisible**(`id`, `visible`): `void`
+
+Text-LOD visibility of a connector's `'label'` decoration. Same two-channel
+rule as [setShapeTextVisible](#setshapetextvisible): collision's
+`setDecorationVisible(id, 'label', …)` is a separate channel, and the label
+is drawn only when both allow it. No-op for unknown ids.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### visible
+
+`boolean`
+
+#### Returns
+
+`void`
+
+***
+
 ### setDecoration()
 
 > **setDecoration**\<`TStyle`\>(`targetId`, `slot`, `decoration`): `void`
@@ -787,6 +846,41 @@ itself (transform delta or style override).
 
 ***
 
+### setLabelSizePolicy()
+
+> **setLabelSizePolicy**(`target`, `policy`): `void`
+
+Set (or, with `null`, clear) how this renderer sizes the `'label'`
+decorations of every shape or every connector across camera zoom — see
+[LabelSizePolicy](LabelSizePolicy.md). The backend re-applies it whenever the camera
+scale, a host's visual scale or a label changes; a caller pushes it once
+per configuration change, never per frame. Clearing restores each label's
+natural size.
+
+**Cost.** The pixi backend sizes only labels that are drawn (not hidden by a
+label LOD) and on screen on a zoom frame, catching off-screen ones up while
+the zoom holds still — so a zoomed-in view or a visibility band keeps it
+under ~1 ms a frame at 10 000 labels. The known limit is every label on
+screen at once with no band (a zoomed-out hairball): each still costs one
+transform write per zoom frame, ~3–4 ms at 10 000. Pair a size policy with
+a band (`NodeLabelLODBehaviour.minZoom`) on large graphs.
+
+#### Parameters
+
+##### target
+
+[`LabelSizeTarget`](../type-aliases/LabelSizeTarget.md)
+
+##### policy
+
+[`LabelSizePolicy`](LabelSizePolicy.md)
+
+#### Returns
+
+`void`
+
+***
+
 ### setLabelsResolution()
 
 > **setLabelsResolution**(`resolution`): `void`
@@ -812,6 +906,33 @@ itself (transform delta or style override).
 ##### ids
 
 `Iterable`\<`string`\>
+
+#### Returns
+
+`void`
+
+***
+
+### setShapeDisplayOverride()
+
+> **setShapeDisplayOverride**(`id`, `override`): `void`
+
+Set (or, with `null`, clear) a shape's [ShapeDisplayOverride](ShapeDisplayOverride.md). The
+drawn shape, its connectors' anchors and its hit area follow the override;
+[getShapePosition](#getshapeposition) keeps answering the **logical** position, because
+its callers (drag, resize, collapse) write that position back. Connectors
+are **not** re-routed here — the caller re-routes the ones it cares about
+with `updateConnector(id, {})`, once per batch. No-op for unknown ids.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### override
+
+[`ShapeDisplayOverride`](ShapeDisplayOverride.md)
 
 #### Returns
 
@@ -862,6 +983,12 @@ itself (transform delta or style override).
 ### setShapeTextVisible()
 
 > **setShapeTextVisible**(`id`, `visible`): `void`
+
+Text-LOD visibility of a shape's text: its `'label'` decoration **and** any
+text the shape draws inside itself (composite `label` parts). This is the
+LOD channel only — label collision writes its own channel through
+`setDecorationVisible(id, 'label', …)`, and a label is drawn only when both
+allow it (a display override's `showText` forces it on).
 
 #### Parameters
 

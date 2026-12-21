@@ -106,7 +106,7 @@ Set by `mount(ctx)`; cleared by `unmount()`.
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'background-layer'`,
-`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/MapLayer.md#id) (the per-instance key): all
+`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/GeoFeaturesLayer.md#id) (the per-instance key): all
 `BackgroundLayer` instances share `kind: 'background-layer'`. Concrete layers
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -544,6 +544,32 @@ Remove a set by id. Returns `true` if anything was removed.
 #### Returns
 
 `boolean`
+
+***
+
+### setOptions()
+
+> **setOptions**(`patch`): `void`
+
+Apply a config patch — the seam `canvas.update({ layers: { [id]: … } })`
+(and therefore the settings editor and `config.layers[id]`) drives. Merges
+over the current options and schedules a recompute, so the algorithm
+fields (`pixelGroup`, radii, `morphBuffer`, smoothing) are live-editable.
+
+`sets`, when present, replaces the set list (same as [setSets](#setsets)).
+`graphLayerId` is identity, read once on mount — patching it has no
+effect; re-add the layer to retarget it. `recompute` (`'auto'` / `'manual'`)
+is likewise read on mount, because it decides which subscriptions exist.
+
+#### Parameters
+
+##### patch
+
+`Partial`\<[`BubbleSetsLayerOptions`](../interfaces/BubbleSetsLayerOptions.md)\>
+
+#### Returns
+
+`void`
 
 ***
 

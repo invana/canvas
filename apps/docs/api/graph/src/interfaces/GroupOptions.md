@@ -15,10 +15,40 @@ These options describe the frame itself; the state describes its condition,
 and `state.collapsed` overlays describe how it looks in that condition.
 
 - **Expanded** (the `collapsed` state absent):
-  - The node renders behind its children (z-index pushed underneath when
-    `behindChildren !== false`) and is **non-hittable** — pointer events
-    pass through the frame to the canvas background. The frame is a pure
-    drawing, not an interactive node.
+  - The node renders behind its children — z-index pushed underneath when
+    `behindChildren !== false`, and into the `'backdrop'` paint plane so the
+    frame sits below its members' connectors too
+    (`docs/rfcs/fix/2026-08-05-group-frame-occludes-edges.md`).
+  - **It is still hit-tested like any other node.** `plane` and `zIndex`
+    govern painting, not picking (`BaseShapeSpec.plane` says so outright),
+    and the frame is indexed by `PickingIndex` on the same terms as a card.
+    That is deliberate — it is what lets `DragNodeBehaviour` translate a
+    group by its frame, `NodeResizeBehaviour` mount handles on it, and
+    `CollapseExpandBehaviour` close it on a double-click.
+
+    The cost is that with `autoFit` most of a frame's area is *uncovered*,
+    so a pointer in the padding or between two children resolves to the
+    frame — which reads wrong for a backdrop, and with an `inactiveState`
+    lets a stray hover dim the whole graph.
+
+    **So hover and click-select decline an expanded frame by default**
+    (`excludeGroups: 'expanded'` on both). A frame is scenery in every graph
+    that draws one, and the layer already knows which nodes are frames, so
+    no graph has to name its own. Set `excludeGroups: 'never'` on either
+    behaviour to opt a diagram back in — hovering a frame to raise its
+    members is a real design, and that is how to ask for it. Scenery that
+    *isn't* a group still opts out by type, via
+    `HoverActivateBehaviourOptions.excludeNodeTypes` /
+    `ClickSelectBehaviourOptions.excludeNodeTypes`.
+
+    Either way the frame stays **picked**: declining *input* rather than
+    removing it from *picking* is what keeps drag / resize / collapse
+    working, and it is why no other behaviour is affected. A **collapsed**
+    frame is excluded by neither default — it is the only visible stand-in
+    for the members it hides. See
+    `docs/rfcs/fix/2026-09-21-group-frames-hover-and-select-as-nodes.md`
+    and
+    `docs/rfcs/feat/2026-09-22-a-group-frame-is-scenery-but-every-graph-must-say-so.md`.
   - With `autoFit: true`, the layer recomputes `width` / `height` (rect)
     or `radius` (circle) every flush from the children's bounding box,
     plus `padding` and optional `headerHeight`. The declared `width` /
@@ -117,13 +147,28 @@ Ignored for rect frames.
 
 > `readonly` `optional` **showCollapsedCount?**: `boolean`
 
-Show a badge with the number of hidden descendants while collapsed.
-Default `false`.
+Show the number of hidden descendants, as white bold text in the middle of
+the collapsed frame. Default `false`.
 
-Off by default because the badge is placed `inside-center`, and on a
+Off by default because the label is placed `inside-center`, and on a
 `tabbed-rect` inside placements route into the **tab** — so the count
 lands on top of the group's own title. Turn it on for frames whose title
-is elsewhere (or absent).
+is elsewhere (or absent). For a corner badge instead, leave this off and
+set `countBadge` on `CollapseExpandBehaviour`.
+
+***
+
+### showToggle?
+
+> `readonly` `optional` **showToggle?**: `boolean`
+
+Draw the `+` / `−` toggle button on this frame. Default `true`.
+
+`false` mounts no button, so the frame shows no expand / collapse
+affordance — it reads as a plain container. The group can still be
+toggled another way: a double-click on the frame
+(`CollapseExpandBehaviour.doubleClickToToggle`) or the store API. To make
+a frame not collapsible at all, disable the behaviour instead.
 
 ***
 
@@ -132,6 +177,28 @@ is elsewhere (or absent).
 > `readonly` `optional` **tabAlign?**: `"center"` \| `"left"` \| `"right"`
 
 Which side of the frame the tab hugs. Default `'left'`.
+
+***
+
+### tabNote?
+
+> `readonly` `optional` **tabNote?**: `string`
+
+A second, muted run after the title in a `tabbed-rect` frame's tab — a
+version, a count: `AirRoutes  v1 · v2 draft`. A template over the frame
+node, `{data.path}` filled from it (`'{data.version}'`); a frame whose
+note comes out empty draws its title alone. The note is the title's colour
+at reduced alpha, [tabNoteFontSize](#tabnotefontsize) px, regular weight, and the
+auto-sized tab widens to hold both. Ignored by other shape kinds and when
+[tabWidth](#tabwidth) pins the tab. Default: none.
+
+***
+
+### tabNoteFontSize?
+
+> `readonly` `optional` **tabNoteFontSize?**: `number`
+
+Font size of [tabNote](#tabnote), in px. Default: the title's size minus 2.
 
 ***
 

@@ -1,9 +1,9 @@
 # Function: backgroundLayerOptionsToForm()
 
-> **backgroundLayerOptionsToForm**(`o?`): [`BackgroundLayerOptions`](../interfaces/BackgroundLayerOptions.md)
+> **backgroundLayerOptionsToForm**(`o?`): [`BackgroundLayerFields`](../interfaces/BackgroundLayerFields.md)
 
 Map a `BackgroundLayerOptions`-shaped patch to the flat
-[BackgroundLayerFields](../type-aliases/BackgroundLayerFields.md). Colours are normalised to strings; everything
+[BackgroundLayerFields](../interfaces/BackgroundLayerFields.md). Colours are normalised to strings; everything
 else passes through.
 
 ## Parameters
@@ -14,4 +14,4 @@ else passes through.
 
 ## Returns
 
-[`BackgroundLayerOptions`](../interfaces/BackgroundLayerOptions.md)
+[`BackgroundLayerFields`](../interfaces/BackgroundLayerFields.md)

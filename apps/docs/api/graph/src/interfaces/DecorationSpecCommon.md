@@ -7,6 +7,18 @@ state is active). When `id` is absent, identity falls back to `kind + array inde
 
 ## Properties
 
+### colorRole?
+
+> `readonly` `optional` **colorRole?**: `string`
+
+The decoration's colour from the layer's active theme palette — a
+selection ring in the theme's `accent` (`'accent'`, `'selectionRing'`, …).
+Wins over the style's own `color` whenever the palette has the role, and
+follows a theme switch. Any palette key resolves, so a categorical slot
+(`'categorical.3'`) does too.
+
+***
+
 ### id?
 
 > `readonly` `optional` **id?**: `string`

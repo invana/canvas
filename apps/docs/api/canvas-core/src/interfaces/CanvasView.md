@@ -1,21 +1,5 @@
 # Interface: CanvasView
 
-`CanvasView` — the reactive, observable, syncable half of `CanvasStore`: how a
-visualisation is **defined**, **viewed**, and its small transient **runtime**
-status. Small + human-rate → it lives on a [ReactiveStore](ReactiveStore.md). Bulk data
-(nodes/edges/positions) is the **other** half (`CanvasStore.data`, typed-array,
-never reactive).
-
-Three compartments, three sync physics (see `docs/canvas-state-plan.md` §9):
-- **`definition`** — "what it IS": persisted, converges (a CRDT doc later).
-- **`interaction`** — "the live view": ephemeral / per-user (Awareness later).
-- **`runtime`** — small observable transient status (layout run, message):
-  reactive so UIs can react, but **never synced**.
-
-Per-instance option bags are intentionally loose (`Record<string, unknown>`) at
-this layer — the engine and the schema-driven editors give them concrete shape,
-and the kernel stays domain-free (it treats element `style` as opaque).
-
 ## Properties
 
 ### definition
@@ -48,11 +32,31 @@ Canvas/scene-level config (background, zoom limits, world bounds, …).
 
 Layer options keyed by instance id (a rendering layer binds a data source).
 
+#### layoutPreset
+
+> **layoutPreset**: [`CanvasLayoutPreset`](CanvasLayoutPreset.md)
+
+The layout preset the layout, edge and layout-option slices were last set
+from, and the options changed over it — `null` when none was applied. The
+expanded slices are what take effect; this names them, for the picker,
+*Reset to preset* and a replayed walkthrough step.
+
 #### layouts
 
 > **layouts**: `Record`\<`string`, `Record`\<`string`, `unknown`\>\>
 
 Layout options keyed by instance id.
+
+#### pinned
+
+> **pinned**: `Record`\<`string`, readonly `string`[]\>
+
+The **pinned set**: the ids a person pinned, keyed by the graph layer they
+belong to. Saved with the board (it is definition, so every viewer sees it
+and `exportCanvasState` keeps it). Pinning never moves a node: that is the
+position lock, `GraphNode.locked`. An id whose node is not in the data
+stays here and is pinned again when the node returns. Write it through
+`actions.pinned`.
 
 #### templates
 
@@ -65,6 +69,13 @@ Authored node/edge templates (designer output).
 > **theme**: `Record`\<`string`, `unknown`\>
 
 Theme **config** (registry + active family + mode + accent). The *resolved* theme is derived.
+
+#### toolbars
+
+> **toolbars**: `Record`\<`string`, [`ToolbarSpec`](ToolbarSpec.md)\>
+
+Floating toolbars over the canvas, keyed by panel id. Pure JSON —
+items name commands / icons / widgets by string (see [ToolbarSpec](ToolbarSpec.md)).
 
 ***
 
@@ -79,6 +90,26 @@ Theme **config** (registry + active family + mode + accent). The *resolved* them
 > **camera**: `CameraTransform`
 
 Abstract camera transform — renderer-agnostic; throttled/ephemeral.
+
+#### cameraIntent
+
+> **cameraIntent**: `object`
+
+The latest request to frame the camera — `'focus'` (the focus set),
+`'visible'` (every visible element) or `'all'` (all content, hidden
+included) — or `null` before any. An **intent, not pixels** (RFC D-4):
+whoever owns that framing performs it once the canvas settles (the
+engine frames `'visible'` / `'all'`, `FocusBehaviour` frames `'focus'`).
+`seq` increases on every request, so asking for the same intent twice
+frames twice. Recorded as view intent — plain undo steps over it.
+
+##### cameraIntent.intent
+
+> **intent**: [`CameraIntent`](../type-aliases/CameraIntent.md)
+
+##### cameraIntent.seq
+
+> **seq**: `number`
 
 #### focus
 
@@ -101,6 +132,16 @@ write (see `canvas-state-plan.md` §7.1B). `null` when no focus is active.
 > **hover**: `string`
 
 Hovered element id, or `null`.
+
+#### inspect
+
+> **inspect**: `string`
+
+The element whose properties are open (a node or edge id), or `null`.
+Written by a playbook step, the assistant or a panel; a property-view
+behaviour (`ClickViewBehaviour`) follows it and writes it back when the
+user opens or closes one. Recorded as view intent — plain undo steps
+over it.
 
 #### raised
 
@@ -139,14 +180,27 @@ Visual state sets (highlighted / context-open / …) keyed by state name (presen
 > **transientPins**: `ReadonlySet`\<`string`\>
 
 Nodes transiently locked during a drag/resize gesture — held against the
-layout for the gesture's duration. **Distinct from data `pinned`** (the
+layout for the gesture's duration. **Distinct from data `locked`** (the
 permanent, synced user flag); these are ephemeral and never synced.
 
 #### viewMode
 
 > **viewMode**: `string`
 
-Active interaction mode.
+Active interaction mode — the modeller "tool" (`'select'`, `'add'`,
+`'connect'`, `'delete'`, or any string a host defines). Per-user and
+ephemeral like the rest of `interaction`. Behaviours opt into following it
+through `BehaviourOptions.modes`; commands switch it (`tool.active`).
+Seeded from `definition.canvas.defaultViewMode` when a canvas starts.
+
+#### viewModeArgs
+
+> **viewModeArgs**: `Readonly`\<`Record`\<`string`, `string`\>\>
+
+Parameters of the active mode, as plain strings keyed by name — e.g.
+`{ nodeKind: 'circle' }` for an "add node" tool. A bag rather than typed
+fields so the kernel stays domain-free: what a key means is the
+business of whoever reads it (the graph's `tool.nodeKind` command).
 
 ***
 

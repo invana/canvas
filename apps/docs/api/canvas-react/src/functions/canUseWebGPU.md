@@ -3,10 +3,9 @@
 > **canUseWebGPU**(): `boolean`
 
 Whether WebGPU can be used for rendering here. Currently equivalent to
-[hasWebGPUApi](hasWebGPUApi.md) — we trust API presence and let PixiJS select WebGPU. This
-is the gate consumers should hang a "use WebGPU" toggle on; if a browser-specific
-exclusion ever needs to come back (see module header), add it here so every
-consumer and [resolveRenderPreference](resolveRenderPreference.md) pick it up at once.
+[hasWebGPUApi](hasWebGPUApi.md). This is the gate consumers should hang a "use WebGPU"
+toggle on, so any future browser-specific exclusion lands here once and every
+consumer and [resolveRenderPreference](resolveRenderPreference.md) pick it up.
 
 ## Returns
 

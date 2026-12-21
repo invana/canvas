@@ -8,7 +8,8 @@ Constructor options shared by every content-LOD behaviour.
 
 ## Extended by
 
-- [`TextLODBehaviourOptions`](TextLODBehaviourOptions.md)
+- [`NodeLabelLODBehaviourOptions`](NodeLabelLODBehaviourOptions.md)
+- [`EdgeLabelLODBehaviourOptions`](EdgeLabelLODBehaviourOptions.md)
 
 ## Properties
 
@@ -38,7 +39,7 @@ Default `false` — the developer explicitly enables.
 
 > `readonly` `optional` **maxZoom?**: `number`
 
-Show at/below this camera scale. Omit for "no upper bound".
+Show at/below this camera scale. Omit (or `null`) for "no upper bound".
 
 #### Inherited from
 
@@ -50,11 +51,30 @@ Show at/below this camera scale. Omit for "no upper bound".
 
 > `readonly` `optional` **minZoom?**: `number`
 
-Show at/above this camera scale. Omit for "no lower bound".
+Show at/above this camera scale. Omit (or `null`) for "no lower bound".
 
 #### Inherited from
 
 [`ZoomBand`](ZoomBand.md).[`minZoom`](ZoomBand.md#minzoom)
+
+***
+
+### modes?
+
+> `optional` **modes?**: readonly `string`[]
+
+Interaction modes (`view.interaction.viewMode` values) this behaviour is live
+in. Omitted = every mode. An enabled behaviour outside its modes is
+suspended — its `onDisable` runs, `enabled` is unchanged — and resumes when
+the mode comes back. E.g. `modes: ['connect']` on an edge-drawing behaviour
+makes the modeller's Connect tool switch it on and off with no host wiring.
+A `'!'` entry excludes a mode: `modes: ['!hand']` is live in every mode but
+`'hand'`. Positive and `'!'` entries combine — listed modes, minus the
+excluded ones.
+
+#### Inherited from
+
+[`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`modes`](../../../canvas/src/interfaces/BehaviourOptions.md#modes)
 
 ***
 

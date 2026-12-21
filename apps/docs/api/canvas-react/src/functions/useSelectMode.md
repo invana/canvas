@@ -12,7 +12,10 @@ registered those behaviours; this hook can't be turnkey.
 *writes* through `canvas.update({ behaviours })`. So the mode reflects — and
 drives — the same state any other UI (e.g. a settings panel) reads/writes:
 flip a tool in the panel and this picker follows, and vice-versa, with no
-event wiring. The initial mode is enforced on mount. Memoize `behaviourIds`
+event wiring. The initial mode is enforced on mount. The rule and the patch
+are `@invana/graph`'s `resolveSelectMode` / `selectModePatch`, shared with the
+`select.mode` command (which reads the live behaviours instead of the
+definition). Memoize `behaviourIds`
 (module scope or `useMemo`) so `setMode` stays stable.
 
 ## Parameters

@@ -9,7 +9,8 @@ Constructor options for `MiniMapLayer`.
 > `optional` **backgroundColor?**: [`MiniMapColor`](../type-aliases/MiniMapColor.md)
 
 Background fill used when [backgroundLayerId](#backgroundlayerid) is unset / unresolved. A
-`0xRRGGBB` or a `{ light, dark }` pair resolved against `mode`. Default
+`0xRRGGBB`, a `{ light, dark }` pair resolved against `mode`, or a palette
+`{ role, fallback }` that follows the theme. Default
 `0x1a1a2e`.
 
 ***

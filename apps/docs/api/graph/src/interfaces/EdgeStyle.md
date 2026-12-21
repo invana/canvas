@@ -70,6 +70,18 @@ Resolver semantics match [decorations](#decorations): concatenate across base
 
 ***
 
+### colorRoles?
+
+> `readonly` `optional` **colorRoles?**: `Readonly`\<`Partial`\<`Record`\<[`EdgeColorField`](../type-aliases/EdgeColorField.md), `string`\>\>\>
+
+Colour fields that follow the active theme: each named field takes the
+palette's colour for that role (`'selectionRing'`, `'surface'`, …) when the
+palette names it, the field's own number staying the fallback. A state
+overlay's roles merge into the base's, so a selected edge keeps its
+label chip's role.
+
+***
+
 ### decorations?
 
 > `readonly` `optional` **decorations?**: readonly `any`[]
@@ -81,6 +93,16 @@ decoration's style payload. See [EdgeDecorationSpec](../type-aliases/EdgeDecorat
 Resolver semantics match [NodeStyle.decorations](NodeStyle.md#decorations): concatenate
 across base + active state overlays, dedupe by `id`, later precedence
 wins.
+
+***
+
+### effects?
+
+> `readonly` `optional` **effects?**: [`EdgeEffects`](EdgeEffects.md)
+
+Host-modulation effects attached to the edge, keyed by registered
+connector-effect kind. See [EdgeEffects](EdgeEffects.md) for the merge and removal
+semantics; the node-side mirror is [NodeStyle.effects](NodeStyle.md#effects).
 
 ***
 

@@ -2,6 +2,17 @@
 
 ## Properties
 
+### actor?
+
+> `optional` **actor?**: `string`
+
+The session actor — who `canvas.history` attributes a change to when the
+write names nobody (`applyDelta(delta, { actor })` names one). Free text:
+`'user'`, `'user:ravi'`, `'engine'`, `'assistant'`. Default `'user'`;
+settable later through [Canvas.actor](../classes/Canvas.md#actor).
+
+***
+
 ### antialias?
 
 > `optional` **antialias?**: `boolean`

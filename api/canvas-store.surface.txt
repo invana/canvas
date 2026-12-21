@@ -1,7 +1,7 @@
 # @invana/canvas-store — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (342 exports)
+## . (347 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -12,6 +12,10 @@ BadgePlacement
 BadgeShapeSpec
 BaseConnectorSpec
 BaseShapeSpec
+BoardStep
+BoardStepKind
+BoardStepsOptions
+BoardStepsSource
 CANVAS_SOURCE
 CameraIntent
 CameraTransform
@@ -250,6 +254,7 @@ Vec2
 ViewLogPart
 ViewPatchMode
 applyDeepPartial
+boardSteps
 boundsOfArc
 boundsOfCircle
 boundsOfComposite

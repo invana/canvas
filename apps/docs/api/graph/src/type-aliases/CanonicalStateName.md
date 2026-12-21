@@ -1,6 +1,6 @@
 # Type Alias: CanonicalStateName
 
-> **CanonicalStateName** = `"hovered"` \| `"selected"` \| `"highlighted"` \| `"dimmed"` \| `"disabled"` \| `"collapsed"`
+> **CanonicalStateName** = `"hovered"` \| `"selected"` \| `"highlighted"` \| `"dimmed"` \| `"disabled"` \| `"proposed"` \| `"staged"` \| `"added"` \| `"drift"` \| `"collapsed"` \| `"pinned"`
 
 /**
  * Canonical interaction-state names with sensible defaults baked into the
@@ -31,6 +31,10 @@
  * | `highlighted` | 1-hop neighbours of the hovered / selected | Transient — clears with the driver | 0–N per layer    |
  * | `dimmed`      | Complement of the focal-emphasis set      | Transient — clears with the driver | 0–N per layer    |
  * | `disabled`    | Data flag — "not interactive"             | Sticky — owned by the data feed   | 0–N per layer     |
+ * | `proposed`    | The assistant suggests the element        | Sticky until accepted or rejected | 0–N per layer     |
+ * | `staged`      | The element is in the draft               | Sticky until saved or reverted    | 0–N per layer     |
+ * | `added`       | Expand brought the element in             | Transient — the host clears it    | 0–N per layer     |
+ * | `drift`       | The host marks the element as drifted     | Sticky — owned by the host        | 0–N per layer     |
  *
  * ### Sticky chosen set — `selected`
  *
@@ -56,9 +60,19 @@
  * ### Data-driven — `disabled`
  *
  * Sticky and owned by the data feed (not by an interaction behaviour).
- * `disabled` is "this node isn't interactive — don't let the user pick
- * it". Visually overlaps `dimmed` but they're semantically distinct:
+ * `disabled` means "this node isn't interactive". Visually overlaps
+ * `dimmed` but they're semantically distinct:
  * - `dimmed` says *"you're focusing elsewhere"* (transient, behaviour).
  * - `disabled` says *"you can't interact with me"* (sticky, data).
  * Conflating them would couple interaction code to data code — keep them
  * separate even if the visual treatment is similar.
+ *
+ * **Today `disabled` is a visual state only — nothing enforces it.** Naming
+ * it in `states[]` applies whatever `state.disabled` overlay you author and
+ * nothing more: the node stays pickable, hoverable and selectable. No
+ * behaviour consults it, and no picking path filters on it. To actually stop
+ * interaction, exclude the node's `type` on the behaviours that shouldn't
+ * respond to it (`excludeNodeTypes` on `HoverActivateBehaviour` /
+ * `ClickSelectBehaviour`), or veto it with their `enable` predicate. Making
+ * this state load-bearing would mean routing it through the same behaviours —
+ * a change worth its own RFC, not an assumption to build on.

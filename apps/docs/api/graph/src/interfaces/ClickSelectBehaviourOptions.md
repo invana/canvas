@@ -54,6 +54,87 @@ Default `false` — the developer explicitly enables.
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`[]
+
+Edge types that can never be selected by a click. The
+[excludeNodeTypes](#excludenodetypes) sibling, keyed on `GraphEdge.type`, with the same
+focal-only scope and the same "leaves the existing selection alone"
+semantics. Default `[]`.
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: [`GroupExclusion`](../type-aliases/GroupExclusion.md)
+
+Which group frames can never be selected by a click — the **structural**
+counterpart of [excludeNodeTypes](#excludenodetypes), which keys on a domain string.
+See [GroupExclusion](../type-aliases/GroupExclusion.md).
+
+Default `'expanded'`: a click on an expanded frame is a no-op that leaves
+the selection exactly as it was — clicking scenery never costs the user
+their selection — while a collapsed frame selects like an ordinary node.
+That is a change of behaviour from before 2026-09-22, when a frame was
+selectable unless the graph named its type; see
+`rfc:feat-2026-09-22-a-group-frame-is-scenery-but-every-graph-must-say-so`.
+
+With `autoFit`, most of a frame's area is uncovered, so a click aimed at
+the gap between two cards used to select the frame. Scoped to the
+**clicked** element: with `degree > 0`, a frame reached from a legitimate
+seed is still selected as a neighbour. Set `'never'` to opt back in.
+
+Unaffected paths, as with the type lists: `selectAll` /
+`selectNeighbourhood`, and `sym:BrushSelectBehaviour` /
+`sym:LassoSelectBehaviour`, which select by geometry through their own
+code and do not consult this.
+
+#### Example
+
+```ts
+`excludeGroups: 'never'` — frames are selectable content here.
+```
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`[]
+
+Node types that can never be selected by a click. A click landing on a
+node whose `GraphNode.type` appears here is a no-op: the selection is left
+exactly as it was — **not** cleared, so clicking scenery never costs the
+user their selection.
+
+The serialisable counterpart of [enable](#enable): same veto, expressed as
+data so it round-trips through a saved `CanvasConfig` and shows up in the
+settings editor. Prefer it; reach for `enable` only when the predicate
+needs something no list can say.
+
+The motivating case is **scenery** — a node that is drawn but isn't
+content, an expanded group frame above all: it is picked like any other
+shape, and with `autoFit` most of its area is uncovered, so a click aimed
+at the gap between two cards selects the frame.
+
+Scoped to the **clicked** element. Neighbour expansion is untouched: with
+`degree > 0`, an excluded node reached from a legitimate seed is still
+selected as a neighbour. This option says "don't seed a selection at me".
+
+Applies to clicks only — it never revises a selection already made, so
+adding a type here leaves anything currently selected selected.
+`selectAll` / `selectNeighbourhood` and the rubber-band behaviours
+(`BrushSelectBehaviour` / `LassoSelectBehaviour`) have their own paths and
+do not consult this list. Default `[]`.
+
+#### Example
+
+```ts
+`excludeNodeTypes: ['package']` — package frames are scenery.
+```
+
+***
+
 ### id
 
 > **id**: `string`
@@ -61,6 +142,25 @@ Default `false` — the developer explicitly enables.
 #### Inherited from
 
 [`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`id`](../../../canvas/src/interfaces/BehaviourOptions.md#id)
+
+***
+
+### modes?
+
+> `optional` **modes?**: readonly `string`[]
+
+Interaction modes (`view.interaction.viewMode` values) this behaviour is live
+in. Omitted = every mode. An enabled behaviour outside its modes is
+suspended — its `onDisable` runs, `enabled` is unchanged — and resumes when
+the mode comes back. E.g. `modes: ['connect']` on an edge-drawing behaviour
+makes the modeller's Connect tool switch it on and off with no host wiring.
+A `'!'` entry excludes a mode: `modes: ['!hand']` is live in every mode but
+`'hand'`. Positive and `'!'` entries combine — listed modes, minus the
+excluded ones.
+
+#### Inherited from
+
+[`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`modes`](../../../canvas/src/interfaces/BehaviourOptions.md#modes)
 
 ***
 

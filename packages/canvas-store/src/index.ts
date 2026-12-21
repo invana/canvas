@@ -149,6 +149,8 @@ export {
 } from './log/createOperationLog';
 export { historyView } from './log/historyView';
 export type { HistoryViewOptions } from './log/historyView';
+export { boardSteps } from './log/boardSteps';
+export type { BoardStep, BoardStepKind, BoardStepsOptions, BoardStepsSource } from './log/boardSteps';
 export { createPlaybook, PlaybookStepError } from './log/createPlaybook';
 export type { PlaybookEnv, PlaybookOptions } from './log/createPlaybook';
 export type {

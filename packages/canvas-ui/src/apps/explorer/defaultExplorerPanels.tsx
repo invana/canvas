@@ -1,7 +1,8 @@
 /**
  * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Filter ·
- * Styling · History · Element · Pinned · Annotations · Changes · Export, in that
- * order. Filter's count is the filter's matches while it has a rule. Find is
+ * Styling · Element · Pinned · Annotations · Changes · Export, in that order.
+ * Changes is the board's steps in Explore and Annotate (`board-changes`) and
+ * the unsaved content in Edit (`changes`); the canvas history folds into it. Filter's count is the filter's matches while it has a rule. Find is
  * declared too, off the rail: the *Find* tool and `/` open it. Each names
  * a body in the panel catalog and takes its props as `options`, so a host adds
  * what only it knows — a model to edit against, a save, a block under the
@@ -68,15 +69,6 @@ export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): Pa
       options: { value: styling, onChange: onStylingChange, apply: false },
     },
     {
-      id: 'history',
-      component: 'history',
-      title: 'Canvas history',
-      icon: 'history',
-      width,
-      actions: [...HISTORY_TOOLBAR_ITEMS],
-      options: { showUndoRedo: false },
-    },
-    {
       id: 'element',
       component: 'element',
       title: 'Element',
@@ -94,12 +86,25 @@ export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): Pa
       width,
       count: ANNOTATIONS_COUNT_COMMAND,
     },
+    // Changes, per mode. Exploring, it is what was done on the board — expands,
+    // hides, pins, filters — each taken back on its own. Editing, it is the
+    // unsaved content and its Save. One rail icon either way.
+    {
+      id: 'board-changes',
+      component: 'board-changes',
+      title: 'Changes',
+      icon: 'changes',
+      width,
+      modes: ['explore', 'annotate'],
+      actions: [...HISTORY_TOOLBAR_ITEMS],
+    },
     {
       id: 'changes',
       component: 'changes',
       title: 'Changes',
       icon: 'changes',
       width,
+      modes: ['edit'],
       badge: UNSAVED_COUNT_COMMAND,
       count: UNSAVED_COUNT_COMMAND,
       // Session undo: step back through what this session changed, before it is saved.

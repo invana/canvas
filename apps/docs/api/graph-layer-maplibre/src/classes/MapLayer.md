@@ -97,7 +97,7 @@ Set by `mount(ctx)`; cleared by `unmount()`.
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'background-layer'`,
-`'minimap-layer'`). Distinct from [id](#id) (the per-instance key): all
+`'minimap-layer'`). Distinct from [id](GeoFeaturesLayer.md#id) (the per-instance key): all
 `BackgroundLayer` instances share `kind: 'background-layer'`. Concrete layers
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -144,6 +144,20 @@ Convenience accessor; throws when called pre-mount.
 #### Inherited from
 
 [`Layer`](../../../canvas/src/classes/Layer.md).[`context`](../../../canvas/src/classes/Layer.md#context)
+
+***
+
+### gesturesSuspended
+
+#### Get Signature
+
+> **get** **gesturesSuspended**(): `boolean`
+
+Whether any tool currently holds the map's gestures.
+
+##### Returns
+
+`boolean`
 
 ***
 
@@ -259,6 +273,29 @@ Default: no-op. Override when the layer batches work via `dirty.mark(...)`.
 #### Inherited from
 
 [`Layer`](../../../canvas/src/classes/Layer.md).[`applyDirty`](../../../canvas/src/classes/Layer.md#applydirty)
+
+***
+
+### cameraDriver()
+
+> **cameraDriver**(): [`MapCameraDriver`](../interfaces/MapCameraDriver.md)
+
+A camera driver for `@invana/graph`'s `TrackingBehaviour` follow mode. Under
+a `MapLayer` the canvas camera is a mirror of the map, so following means
+moving the **map**; the canvas camera then follows through `move`.
+
+```ts
+new TrackingBehaviour({ id: 'tracking', targetLayerId: 'vessels', cameraDriver: map.cameraDriver() });
+```
+
+`centerOn` takes world coordinates and keeps the zoom; `onUserGesture` fires
+when the user **presses on the map** (a wheel zoom keeps the follow). It is a
+press, not a drag: a follow camera re-centres every frame, which would stop a
+drag from ever starting.
+
+#### Returns
+
+[`MapCameraDriver`](../interfaces/MapCameraDriver.md)
 
 ***
 
@@ -525,6 +562,31 @@ automatically. No-op if the value is unchanged.
 #### Inherited from
 
 [`Layer`](../../../canvas/src/classes/Layer.md).[`setVisible`](../../../canvas/src/classes/Layer.md#setvisible)
+
+***
+
+### suspendGestures()
+
+> **suspendGestures**(): () => `void`
+
+Stop the map panning, double-click-zooming and box-zooming under a drawing
+tool, and start reporting its raw pointer as `map:pointer` events. Returns the
+**release** function. It is refcounted: two tools can hold the map, and it is
+handed back only when the last lets go. Releasing twice is harmless, and an
+unmounted layer restores everything itself.
+
+The wheel still zooms and the keyboard still works — a tool does not need
+them off, and an analyst can zoom while drawing.
+
+```ts
+const release = map.suspendGestures();
+// … draw …
+release(); // always: on Escape, on tool exit, on unmount
+```
+
+#### Returns
+
+() => `void`
 
 ***
 

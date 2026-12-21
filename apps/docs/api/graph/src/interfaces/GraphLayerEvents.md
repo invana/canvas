@@ -21,6 +21,14 @@ arrive in later phases; today this is just the aggregated lifecycle.
 
 > **addedNodes**: `number`
 
+#### hiddenNodes
+
+> **hiddenNodes**: `number`
+
+Nodes whose **explicit** hidden flag was set / cleared in this flush
+(`hideNodes` / `showNodes` / a delta's `hidden` / `shown`). Visibility
+derived from a collapsed ancestor or pending placement is not counted.
+
 #### removedEdges
 
 > **removedEdges**: `number`
@@ -29,6 +37,10 @@ arrive in later phases; today this is just the aggregated lifecycle.
 
 > **removedNodes**: `number`
 
+#### shownNodes
+
+> **shownNodes**: `number`
+
 #### updatedEdges
 
 > **updatedEdges**: `number`
@@ -36,6 +48,20 @@ arrive in later phases; today this is just the aggregated lifecycle.
 #### updatedNodes
 
 > **updatedNodes**: `number`
+
+***
+
+### filter:changed
+
+> **filter:changed**: `object`
+
+The filter's last pass changed its result ([GraphLayer.filterResult](../classes/GraphLayer.md#filterresult)):
+the match count, the count it looked at, or the mode. `null` when the
+filter has no rules.
+
+#### result
+
+> **result**: [`FilterResult`](FilterResult.md)
 
 ***
 
@@ -86,8 +112,8 @@ A user-driven node drag began. Behaviours emitting this signal the
 intent to hold a node's position against any physics / layout that
 would otherwise move it. Layouts (e.g. `D3ForceLayout`) subscribe and
 apply a *transient* lock — they MUST NOT mutate the store's
-`GraphNode.pinned` flag in response, since that is reserved for
-user-data semantics (permanent pin). The matching `node:drag-end`
+`GraphNode.locked` flag in response, since that is reserved for
+user-data semantics (a permanent position lock). The matching `node:drag-end`
 releases the transient lock.
 
 `nodeId` is the *grabbed* node (the gesture's primary). `nodeIds` is the

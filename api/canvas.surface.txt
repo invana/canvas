@@ -1,7 +1,7 @@
 # @invana/canvas — public API surface (generated; do not hand-edit)
 # Regenerate: pnpm build && node scripts/check-api-surface.mjs --write
 
-## . (476 exports)
+## . (481 exports)
 AnchorCtx
 AnchorShapeRef
 AnchorSpec
@@ -22,6 +22,10 @@ Behaviour
 BehaviourOptions
 BehaviourRegistry
 BehaviourRegistryOptions
+BoardStep
+BoardStepKind
+BoardStepsOptions
+BoardStepsSource
 CANVAS_STATE_VERSION
 Camera
 CameraChangeKind
@@ -345,6 +349,7 @@ WorldLayerHit
 animatePositions
 assertSerialisableInDev
 bezierPathStyle
+boardSteps
 boundaryAnchor
 boundsOfArc
 boundsOfCircle

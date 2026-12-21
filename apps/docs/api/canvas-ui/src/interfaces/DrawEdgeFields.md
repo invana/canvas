@@ -13,6 +13,14 @@ Flat form-field shape the `@invana/forms` generator renders. The nested
 
 ***
 
+### dimState?
+
+> `optional` **dimState?**: `string`
+
+The dim state; `''` dims none (`dimState: null`).
+
+***
+
 ### draftAlpha?
 
 > `optional` **draftAlpha?**: `number`
@@ -24,6 +32,14 @@ Flat form-field shape the `@invana/forms` generator renders. The nested
 > `optional` **draftColor?**: `string`
 
 Preview stroke colour as a `#rrggbb` hex string (the swatch's format).
+
+***
+
+### draftColorRole?
+
+> `optional` **draftColorRole?**: `string`
+
+Theme role of the preview (`draftStyle.colorRole`); `'none'` = use the colour.
 
 ***
 
@@ -46,3 +62,23 @@ Dash length (`draftStyle.dash[0]`).
 ### draftWidth?
 
 > `optional` **draftWidth?**: `number`
+
+***
+
+### modes?
+
+> `optional` **modes?**: `string`[]
+
+Ticked modes; empty = every mode.
+
+***
+
+### sourceState?
+
+> `optional` **sourceState?**: `string`
+
+***
+
+### targetState?
+
+> `optional` **targetState?**: `string`

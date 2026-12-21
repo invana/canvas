@@ -117,6 +117,18 @@ Arc spacing used to auto-derive [radius](#radius) when it's omitted. Default `50
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](../../../canvas/src/interfaces/LayoutDataRunOptions.md).
+
+#### Inherited from
+
+`SubgraphLayoutOptions.onData`
+
+***
+
 ### radius?
 
 > `optional` **radius?**: `number`

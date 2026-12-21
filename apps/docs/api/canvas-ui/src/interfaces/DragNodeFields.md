@@ -23,9 +23,9 @@ Flat form-field shape the `@invana/forms` generator renders. Maps 1:1 to
 
 ***
 
-### pinOnRelease?
+### lockOnRelease?
 
-> `optional` **pinOnRelease?**: `boolean`
+> `optional` **lockOnRelease?**: `boolean`
 
 ***
 

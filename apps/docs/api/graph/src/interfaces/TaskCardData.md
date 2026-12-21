@@ -26,13 +26,13 @@ Data for [taskCard](../functions/taskCard.md) — a Kanban-style task card.
 
 ### priority
 
-> **priority**: `"high"` \| `"med"` \| `"low"`
+> **priority**: `"high"` \| `"low"` \| `"med"`
 
 ***
 
 ### tags?
 
-> `optional` **tags?**: [`TaskTag`](TaskTag.md)[]
+> `optional` **tags?**: [`CardTag`](CardTag.md)[]
 
 ***
 

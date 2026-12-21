@@ -88,6 +88,27 @@ What `BehaviourRegistry` sees.
 
 ***
 
+### setModes()?
+
+> `optional` **setModes**(`modes`): `void`
+
+Replace the interaction modes this behaviour is live in (`undefined` = all).
+The engine calls it directly for a `modes` patch, like it routes `enabled`
+through the registry, because some behaviours override `setOptions`
+without calling `super`.
+
+#### Parameters
+
+##### modes
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+***
+
 ### setOptions()
 
 > **setOptions**(`changes`): `void`

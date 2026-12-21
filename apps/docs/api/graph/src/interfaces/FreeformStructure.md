@@ -66,6 +66,30 @@ the card that shape — fill, border and decorations follow it.
 
 ***
 
+### strokeLookup?
+
+> `optional` **strokeLookup?**: [`ValueLookup`](ValueLookup.md)\<[`TemplateColor`](../type-aliases/TemplateColor.md)\>
+
+Border colour read off the record; wins over the pair above.
+
+On the **structure** rather than on an element because the silhouette is
+the card's own outline — a card accented by cluster traces that colour
+round the whole frame, not just the bar inside it. (There is deliberately
+no `bgLookup` yet: no caller needs a per-record card *fill*, and an unused
+door is a door to maintain.)
+
+***
+
+### strokeMark?
+
+> `optional` **strokeMark?**: [`FreeformStrokeMark`](FreeformStrokeMark.md)
+
+A mark on the silhouette read off the record, over every stroke above — a
+staged type's green dashed `added` / amber `changed` border. See
+[FreeformStrokeMark](FreeformStrokeMark.md).
+
+***
+
 ### strokeRole?
 
 > `optional` **strokeRole?**: [`ColorRole`](../type-aliases/ColorRole.md)

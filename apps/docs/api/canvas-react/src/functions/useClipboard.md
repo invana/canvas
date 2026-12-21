@@ -2,14 +2,20 @@
 
 > **useClipboard**(`options?`, `canvas?`): [`UseClipboardResult`](../interfaces/UseClipboardResult.md)
 
-Cut / copy / paste / delete for the current selection, wired to the
-`GraphClipboard` from a `<GraphClipboardProvider>` ancestor. Operations route
-through the `<GraphHistoryProvider>`'s history when present, so they're
+Cut / copy / paste / delete for the current selection, over the
+`GraphClipboard` ([useGraphClipboard](useGraphClipboard.md): a `<GraphClipboardProvider>`
+ancestor's, else the one the `GraphCanvas` owns for `layerId`). Each edit is
+one entry in `canvas.history` (the layer's store records it), so it's
 undoable. Reads the selection (and re-selects pasted items) via a
 `ClickSelectBehaviour`.
 
 `canPaste` tracks the buffer (recomputed after each op); `hasSelection` is
 reactive via [useSelection](useSelection.md).
+
+The actions are `@invana/graph`'s `cutSelection` / `copySelection` /
+`deleteSelection` / `pasteAndSelect` — the same functions the `clipboard.*`
+commands run — and read the click-selection at call time, so they never act
+on a selection captured in a stale closure.
 
 ## Parameters
 

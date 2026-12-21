@@ -23,6 +23,53 @@ Default interaction mode the view starts in.
 
 ***
 
+### entrance?
+
+> `optional` **entrance?**: `object`
+
+Fade the world content in once, the first time it is worth showing. See
+`CanvasConfig.entrance`.
+
+#### durationMs?
+
+> `optional` **durationMs?**: `number`
+
+#### easing?
+
+> `optional` **easing?**: [`EasingName`](../../../canvas/src/type-aliases/EasingName.md)
+
+#### kind
+
+> **kind**: `"fade"`
+
+***
+
+### fitAnimation?
+
+> `optional` **fitAnimation?**: `object`
+
+Ease the first auto-fit instead of snapping to it. See
+`CanvasConfig.fitAnimation`.
+
+#### durationMs?
+
+> `optional` **durationMs?**: `number`
+
+#### easing?
+
+> `optional` **easing?**: [`EasingName`](../../../canvas/src/type-aliases/EasingName.md)
+
+***
+
+### fitOnLoad?
+
+> `optional` **fitOnLoad?**: `boolean`
+
+Frame the camera on the content once on load. See
+`CanvasConfig.fitOnLoad`.
+
+***
+
 ### initialCamera?
 
 > `optional` **initialCamera?**: `CameraTransform`

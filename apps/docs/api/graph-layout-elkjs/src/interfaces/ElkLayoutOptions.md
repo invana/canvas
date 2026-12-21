@@ -51,9 +51,13 @@ the node has no resolvable `style.shape`. Default `{ width: 40, height: 40 }`.
 > `optional` **edgeRouting?**: `"ORTHOGONAL"` \| `"POLYLINE"` \| `"SPLINES"`
 
 `elk.edgeRouting`. When set, ELK computes node-avoiding edge geometry and
-`ElkLayout` writes the resulting bend points back as each edge's
-`style.shape.waypoints` (with `pathType: 'orth'`). Leaving it unset keeps
-the previous behaviour — only node positions are written, no edge geometry.
+`ElkLayout` hands each route to the layer as **layout geometry**
+(`GraphLayer.setLayoutGeometry`) — never onto the edge — typed by the mode:
+`ORTHOGONAL` → `orth`, `SPLINES` → `spline` (the points are Bézier control
+points), `POLYLINE` → `straight`. A route draws only under a layer edge
+type of its family (Straight · Curved · Orthogonal), so the layer's edge
+type still decides, and it is cleared when another layout runs. Unset:
+only node positions are written. Ignored by `radial`.
 
 `'ORTHOGONAL'` is the intended value for `layered` graphs. Routing assumes
 nodes whose `node.position` is their CENTRE (circle natively; the
@@ -67,6 +71,62 @@ nodes whose `node.position` is their CENTRE (circle natively; the
 > `optional` **edgeSpacing?**: `number`
 
 `elk.spacing.edgeEdge` — gap between parallel edges.
+
+***
+
+### feedbackEdges?
+
+> `optional` **feedbackEdges?**: (`edge`) => `boolean`
+
+Names the edges that are **returns** rather than forward flow — a retry
+arc, a state-machine transition back to an earlier state, a BPMN loop.
+
+A layered algorithm cannot draw a cycle, so ELK breaks it: it reverses one
+edge of the cycle and threads **dummy nodes** through every layer the
+reversed edge spans. Those dummies take real vertical slots, which pushes
+the nodes either side of them out of line — the "staggered band" a
+feedback loop always produces. ELK is doing the right general thing; it
+just has no way of knowing the edge *means* "go back".
+
+Edges this predicate accepts are **withheld from the ELK graph entirely**,
+so ELK lays out the remaining DAG with no cycle to break and no dummies.
+They are then routed afterwards along a reserved lane clear of every node
+box (see `elk.layered.spacing` notes in the package CLAUDE.md), which is
+how BPMN and yFiles draw the same picture.
+
+Opt-in, and deliberately a predicate rather than automatic cycle
+detection: which edge of a cycle is "the return" is a question about what
+the diagram means, not about its topology, and the answer belongs to the
+author. Mirrors [ElkLayoutOptions.nodeSize](#nodesize) in shape.
+
+Withholding an edge changes only its **routing**; both endpoints are still
+laid out, and an edge whose removal disconnects the graph simply leaves
+ELK placing the two components independently.
+
+#### Parameters
+
+##### edge
+
+`GraphEdge`
+
+#### Returns
+
+`boolean`
+
+#### Example
+
+```ts
+new ElkLayout({ feedbackEdges: (e) => e.type === 'RETRY' })
+```
+
+***
+
+### feedbackLaneGap?
+
+> `optional` **feedbackLaneGap?**: `number`
+
+Gap between the outermost node box and the first return lane, and between
+consecutive lanes when several returns stack. Default `36`.
 
 ***
 
@@ -175,11 +235,128 @@ blow up the final layout.
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](../../../canvas/src/interfaces/LayoutDataRunOptions.md).
+
+#### Inherited from
+
+`OneShotLayoutOptions.onData`
+
+***
+
+### packAspectRatio?
+
+> `optional` **packAspectRatio?**: `number`
+
+The block's target width : height when [packGroups](#packgroups) packs the
+frames — `elk.aspectRatio`. Default `1.6`, a landscape screen's.
+
+***
+
+### packGroups?
+
+> `optional` **packGroups?**: `boolean`
+
+**Pack the group frames in a block** instead of laying them out as one
+layered problem. Each group's members are still laid out by the
+[algorithm](#algorithm) (`layered`, along [direction](#direction)) inside their frame;
+the top level — the frames and any node outside every frame — is then
+packed by ELK's `rectpacking` into a block whose width : height is near
+[packAspectRatio](#packaspectratio), in data order (the first frame top-left).
+
+What changes against the default: a frame is placed by size, not by the
+edges between frames, so an edge that crosses frames is not laid out by
+ELK (it is drawn straight, end to end, or routed by the layer's edge type),
+and with [edgeRouting](#edgerouting) only the edges inside one frame get ELK routes.
+
+Applies only to `algorithm: 'layered'` (the default), with no
+[partition](#partition), on a run with **two or more** expanded group frames at
+the top level; otherwise the run is exactly as without it. Default `false`.
+
+***
+
+### packSpacing?
+
+> `optional` **packSpacing?**: `number`
+
+The gap between packed frames, px. Default [nodeSpacing](#nodespacing), else `40`.
+
+***
+
+### packToViewport?
+
+> `optional` **packToViewport?**: `boolean`
+
+Take the block's width : height from the canvas viewport the layout runs
+on (`GraphLayer.viewportAspectRatio`) instead of [packAspectRatio](#packaspectratio),
+so the frames pack to the screen they open on; [packAspectRatio](#packaspectratio) is
+the fallback before the layer mounts. Default `false`.
+
+***
+
 ### padding?
 
 > `optional` **padding?**: [`ElkPadding`](../type-aliases/ElkPadding.md)
 
 `elk.padding` — graph-level padding.
+
+***
+
+### partition?
+
+> `optional` **partition?**: `ValueLookup`\<`number`\>
+
+Pins every node to a numbered **column** — ELK's partitioning
+(`elk.partitioning.activate`, per node `elk.partitioning.partition`). The
+lookup reads the column off the record, as data, so a saved config carries
+it: `{ bind: 'data.lane', map: { source: 0, step: 1, sink: 2 } }`.
+
+Columns run along [direction](#direction) in ascending order; an edge from a
+higher column to a lower one is drawn backwards rather than moving a node.
+A node the lookup matches nothing for gets ValueLookup.fallback,
+else column `0`. A column `map` names that no node fills keeps its place
+(one [defaultNodeSize](#defaultnodesize) wide) when a filled column lies beyond it, so
+the columns after it do not close up. Setting it drops the `layered` root pin
+([rootNodeId](#rootnodeid)): the columns already say where each node starts.
+
+Honoured by `layered` only; other algorithms ignore it.
+
+***
+
+### ringSpacing?
+
+> `optional` **ringSpacing?**: `number`
+
+`elk.radial.radius` — the gap between a `radial` layout's rings. ELK's default is small (about 60).
+
+***
+
+### root?
+
+> `optional` **root?**: `"auto"` \| `"selection"`
+
+How the root is chosen when [rootNodeId](#rootnodeid) is unset. `'auto'` (the
+default) follows the rule above; `'selection'` starts from the first
+selected node, read when the run starts, and falls back to the rule when
+nothing is selected.
+
+***
+
+### rootNodeId?
+
+> `optional` **rootNodeId?**: `string`
+
+The node a rooted algorithm starts from. `layered`: the node is put in the
+first layer (`elk.layered.layering.layerConstraint: FIRST`). `radial`: the node is
+the centre. Ignored when it isn't a top-level node of the run.
+
+Unset, the root follows `resolveLayoutRoot` from `@invana/graph`:
+`layered` starts from the nodes with no incoming edge and names one only
+when there are none (the selection, else the most-connected node);
+`radial` centres on the selection, else the most-connected node.
 
 ***
 
@@ -237,15 +414,17 @@ UI (no paint, no input) for the whole computation. That is especially
 visible when a one-shot algorithm re-runs on every streaming update. The
 worker keeps the main thread responsive while ELK works.
 
-The default factory does
-`new Worker(new URL('elkjs/lib/elk-worker.min.js', import.meta.url), { type: 'classic' })`,
-which modern bundlers (Vite, webpack 5, Rollup) resolve and bundle as a
-worker asset. Override this when your bundler needs a different idiom to
-locate the worker (e.g. Vite's `new ElkWorker()` from a `?worker` import).
+The default factory loads `dist/elk-worker.min.js`, shipped beside the
+bundle, with `new Worker(new URL('./elk-worker.min.js', import.meta.url))`
+— the form bundlers (Vite, webpack 5, Rollup) emit as a worker asset. In
+Vite dev, exclude `@invana/graph-layout-elkjs` from `optimizeDeps` so the
+URL stays beside the bundle. Override only for a bundler that needs
+another idiom.
 
-When no `Worker` global exists (Node, SSR, test runners) or worker
-construction throws, `ElkLayout` falls back to the synchronous
-`elkjs/lib/elk.bundled.js` build — correct, but main-thread-blocking.
+When no `Worker` global exists (Node, SSR, test runners), worker
+construction throws, or the worker fails (its script did not load),
+`ElkLayout` falls back to the synchronous `elkjs/lib/elk.bundled.js` build
+— correct, but main-thread-blocking. A run never waits on a dead worker.
 
 #### Parameters
 

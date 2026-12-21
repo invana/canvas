@@ -2,6 +2,5 @@
 
 > `const` **DEFAULT\_EDGE\_TYPES**: readonly `EdgePathType`[]
 
-Default path types surfaced by an edge-type picker, in display order. A
-curated subset of EdgePathType that maps cleanly to the three common
-routing styles plus their rounded/smooth orthogonal variants.
+Default path types an edge-type picker offers, in display order — the three
+common routing styles plus the rounded / smooth orthogonal variants.

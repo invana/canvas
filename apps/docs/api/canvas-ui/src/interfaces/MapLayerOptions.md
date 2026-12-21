@@ -9,6 +9,14 @@ engine's `[lng, lat]` tuple encoding — the form flattens it (see `types` /
 
 ## Properties
 
+### basemap?
+
+> `optional` **basemap?**: `"light"` \| `"dark"` \| `"auto"` \| `"themed"`
+
+Built-in basemap: a fixed light / dark one, `auto` (follows the theme), or `themed` (auto + palette tint).
+
+***
+
 ### center?
 
 > `optional` **center?**: \[`number`, `number`\]
@@ -47,6 +55,14 @@ Make the Pixi canvas pointer-transparent so MapLibre receives all input
 > `optional` **styleUrl?**: `string`
 
 MapLibre style URL (string form only).
+
+***
+
+### styleUrlDark?
+
+> `optional` **styleUrlDark?**: `string`
+
+Basemap style while the canvas theme is dark (string form only).
 
 ***
 

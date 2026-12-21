@@ -26,6 +26,15 @@ elements were mounted, moved and removed.
 
 ***
 
+### displayOverrides
+
+> `readonly` **displayOverrides**: `Map`\<`string`, [`ShapeDisplayOverride`](../interfaces/ShapeDisplayOverride.md)\>
+
+Display overrides by shape id — recorded so a test can assert what a
+behaviour asked to draw. Nothing is drawn, and positions stay logical.
+
+***
+
 ### events
 
 > `readonly` **events**: [`EventEmitter`](EventEmitter.md)\<[`PrimitivesRendererEventMap`](../../../renderer-pixijs/src/interfaces/PrimitivesRendererEventMap.md)\>
@@ -37,6 +46,14 @@ channel is per-renderer because the payloads name elements it owns.
 #### Implementation of
 
 [`IElementRenderer`](../interfaces/IElementRenderer.md).[`events`](../interfaces/IElementRenderer.md#events)
+
+***
+
+### labelSizePolicies
+
+> `readonly` **labelSizePolicies**: `Record`\<[`LabelSizeTarget`](../type-aliases/LabelSizeTarget.md), [`LabelSizePolicy`](../interfaces/LabelSizePolicy.md) \| `null`\>
+
+The label-size policy last pushed per target — recorded for assertions.
 
 ***
 
@@ -53,6 +70,16 @@ channel is per-renderer because the payloads name elements it owns.
 ### shapes
 
 > `readonly` **shapes**: `Map`\<`string`, \{ `kind`: `string`; `x`: `number`; `y`: `number`; \}\>
+
+***
+
+### textHidden
+
+> `readonly` **textHidden**: `Set`\<`string`\>
+
+Ids whose text the LOD channel has hidden (`setShapeTextVisible` /
+`setConnectorTextVisible` with `false`) — recorded so a behaviour test can
+assert what a text LOD asked for.
 
 ## Methods
 
@@ -135,6 +162,23 @@ with no GPU). `undefined` only for unregistered third-party kinds.
 #### Implementation of
 
 [`IElementRenderer`](../interfaces/IElementRenderer.md).[`boundsOfSpec`](../interfaces/IElementRenderer.md#boundsofspec)
+
+***
+
+### clearShapeDisplayOverrides()
+
+> **clearShapeDisplayOverrides**(): `void`
+
+Clear every display override this renderer holds. Same re-routing caveat
+as [setShapeDisplayOverride](../interfaces/IElementRenderer.md#setshapedisplayoverride).
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../interfaces/IElementRenderer.md).[`clearShapeDisplayOverrides`](../interfaces/IElementRenderer.md#clearshapedisplayoverrides)
 
 ***
 
@@ -389,6 +433,31 @@ Visual centre of a shape — its bounds' midpoint, not its origin.
 
 ***
 
+### isTextVisible()
+
+> **isTextVisible**(`id`): `boolean`
+
+What the text-LOD channel last asked for this shape or connector (`true`
+when a display override's `showText` forces it on); `false` for an unknown
+id. Lets label collision ignore labels LOD has hidden, so an invisible
+label never blocks a visible one.
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+#### Implementation of
+
+[`IElementRenderer`](../interfaces/IElementRenderer.md).[`isTextVisible`](../interfaces/IElementRenderer.md#istextvisible)
+
+***
+
 ### measureLabel()
 
 > **measureLabel**(): `null`
@@ -625,6 +694,35 @@ know, and picking falls back to asking the instance.
 
 ***
 
+### setConnectorTextVisible()
+
+> **setConnectorTextVisible**(`id`, `visible`): `void`
+
+Text-LOD visibility of a connector's `'label'` decoration. Same two-channel
+rule as [setShapeTextVisible](../interfaces/IElementRenderer.md#setshapetextvisible): collision's
+`setDecorationVisible(id, 'label', …)` is a separate channel, and the label
+is drawn only when both allow it. No-op for unknown ids.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### visible
+
+`boolean`
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../interfaces/IElementRenderer.md).[`setConnectorTextVisible`](../interfaces/IElementRenderer.md#setconnectortextvisible)
+
+***
+
 ### setDecoration()
 
 > **setDecoration**(): `void`
@@ -685,6 +783,45 @@ itself (transform delta or style override).
 
 ***
 
+### setLabelSizePolicy()
+
+> **setLabelSizePolicy**(`target`, `policy`): `void`
+
+Set (or, with `null`, clear) how this renderer sizes the `'label'`
+decorations of every shape or every connector across camera zoom — see
+[LabelSizePolicy](../interfaces/LabelSizePolicy.md). The backend re-applies it whenever the camera
+scale, a host's visual scale or a label changes; a caller pushes it once
+per configuration change, never per frame. Clearing restores each label's
+natural size.
+
+**Cost.** The pixi backend sizes only labels that are drawn (not hidden by a
+label LOD) and on screen on a zoom frame, catching off-screen ones up while
+the zoom holds still — so a zoomed-in view or a visibility band keeps it
+under ~1 ms a frame at 10 000 labels. The known limit is every label on
+screen at once with no band (a zoomed-out hairball): each still costs one
+transform write per zoom frame, ~3–4 ms at 10 000. Pair a size policy with
+a band (`NodeLabelLODBehaviour.minZoom`) on large graphs.
+
+#### Parameters
+
+##### target
+
+[`LabelSizeTarget`](../type-aliases/LabelSizeTarget.md)
+
+##### policy
+
+[`LabelSizePolicy`](../interfaces/LabelSizePolicy.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../interfaces/IElementRenderer.md).[`setLabelSizePolicy`](../interfaces/IElementRenderer.md#setlabelsizepolicy)
+
+***
+
 ### setLabelsResolution()
 
 > **setLabelsResolution**(): `void`
@@ -710,6 +847,37 @@ itself (transform delta or style override).
 #### Implementation of
 
 [`IElementRenderer`](../interfaces/IElementRenderer.md).[`setRaised`](../interfaces/IElementRenderer.md#setraised)
+
+***
+
+### setShapeDisplayOverride()
+
+> **setShapeDisplayOverride**(`id`, `override`): `void`
+
+Set (or, with `null`, clear) a shape's [ShapeDisplayOverride](../interfaces/ShapeDisplayOverride.md). The
+drawn shape, its connectors' anchors and its hit area follow the override;
+[getShapePosition](../interfaces/IElementRenderer.md#getshapeposition) keeps answering the **logical** position, because
+its callers (drag, resize, collapse) write that position back. Connectors
+are **not** re-routed here — the caller re-routes the ones it cares about
+with `updateConnector(id, {})`, once per batch. No-op for unknown ids.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### override
+
+[`ShapeDisplayOverride`](../interfaces/ShapeDisplayOverride.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../interfaces/IElementRenderer.md).[`setShapeDisplayOverride`](../interfaces/IElementRenderer.md#setshapedisplayoverride)
 
 ***
 
@@ -743,7 +911,23 @@ itself (transform delta or style override).
 
 ### setShapeTextVisible()
 
-> **setShapeTextVisible**(): `void`
+> **setShapeTextVisible**(`id`, `visible`): `void`
+
+Text-LOD visibility of a shape's text: its `'label'` decoration **and** any
+text the shape draws inside itself (composite `label` parts). This is the
+LOD channel only — label collision writes its own channel through
+`setDecorationVisible(id, 'label', …)`, and a label is drawn only when both
+allow it (a display override's `showText` forces it on).
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### visible
+
+`boolean`
 
 #### Returns
 

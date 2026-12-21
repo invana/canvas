@@ -55,7 +55,13 @@ export {
   // attaches to it; `createOperationLog` also backs a standalone graph store).
   createOperationLog,
   historyView,
+  // The history as a person reads it — the Changes panel's steps.
+  boardSteps,
   PlaybookStepError,
+  type BoardStep,
+  type BoardStepKind,
+  type BoardStepsOptions,
+  type BoardStepsSource,
   type OperationLogOptions,
   type ViewPatchMode,
   type ViewLogPart,

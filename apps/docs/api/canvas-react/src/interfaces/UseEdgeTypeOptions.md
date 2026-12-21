@@ -6,8 +6,8 @@
 
 > `optional` **initial?**: `EdgePathType`
 
-Initially-selected path type. When omitted, the hook seeds from the layer's
-current `edgeDefaults.shape.pathType` on mount, falling back to the first
+The path type shown while the layer's edge template sets none. The layer's
+own `edgeDefaults.shape.pathType` always wins; without either, the first
 entry of `types`.
 
 ***

@@ -60,6 +60,20 @@ channel is per-renderer because the payloads name elements it owns.
 
 ***
 
+### hasCapturedPress
+
+#### Get Signature
+
+> **get** **hasCapturedPress**(): `boolean`
+
+Is a press currently captured on this surface? Read by the router for cursor gating.
+
+##### Returns
+
+`boolean`
+
+***
+
 ### shapeCount
 
 #### Get Signature
@@ -197,6 +211,36 @@ flow through the same hook.
 #### Implementation of
 
 [`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`boundsOfSpec`](../../../canvas/src/interfaces/IElementRenderer.md#boundsofspec)
+
+***
+
+### clearDown()
+
+> **clearDown**(): `void`
+
+The press or release resolved somewhere else (another surface, or empty
+canvas). Drop the captured press so a later release on *this* surface
+can't synthesise a click out of two unrelated halves of a gesture.
+
+#### Returns
+
+`void`
+
+***
+
+### clearShapeDisplayOverrides()
+
+> **clearShapeDisplayOverrides**(): `void`
+
+Clear every display override — see [IElementRenderer.clearShapeDisplayOverrides](../../../canvas/src/interfaces/IElementRenderer.md#clearshapedisplayoverrides).
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`clearShapeDisplayOverrides`](../../../canvas/src/interfaces/IElementRenderer.md#clearshapedisplayoverrides)
 
 ***
 
@@ -347,6 +391,136 @@ double-free.
 
 ***
 
+### dispatchDown()
+
+> **dispatchDown**(`hit`, `x`, `y`, `button`, `pointerId`): `void`
+
+This surface won the press: emit `shape:pointerdown` / `connector:pointerdown`
+and remember the target so [dispatchUp](#dispatchup) can gate the click.
+
+#### Parameters
+
+##### hit
+
+[`HitResult`](../interfaces/HitResult.md)
+
+##### x
+
+`number`
+
+##### y
+
+`number`
+
+##### button
+
+`number`
+
+##### pointerId
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
+### dispatchMove()
+
+> **dispatchMove**(`hit`, `x`, `y`): `void`
+
+Apply a resolved hover for this surface: diff it against the currently
+hovered target and emit `pointerover` / `pointerout`, plus the sub-part
+`partover` / `partout` stream.
+
+The router calls this on **every** registered surface each move frame —
+with the resolved hit on the one that won the pick and `null` on all the
+others — so a surface that loses the pick correctly un-hovers whatever it
+was holding. Cursor styling is the router's, not ours: only it knows which
+surface won.
+
+#### Parameters
+
+##### hit
+
+[`HitResult`](../interfaces/HitResult.md)
+
+##### x
+
+`number`
+
+##### y
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
+### dispatchUp()
+
+> **dispatchUp**(`hit`, `x`, `y`, `button`, `pointerId`): `void`
+
+This surface won the release: emit `pointerup`, then — when the press
+landed on the same target with the same button — `click` / `doubleclick`
+(left) or the context-menu pair (right).
+
+#### Parameters
+
+##### hit
+
+[`HitResult`](../interfaces/HitResult.md)
+
+##### x
+
+`number`
+
+##### y
+
+`number`
+
+##### button
+
+`number`
+
+##### pointerId
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
+### emitBackgroundContextMenu()
+
+> **emitBackgroundContextMenu**(`x`, `y`): `void`
+
+Nothing anywhere was hit on a right-button release. The router fans this
+to every surface so per-layer subscribers (`ContextMenuBehaviour` listens
+on its own layer's renderer) keep receiving it as they did when each
+surface routed its own input.
+
+#### Parameters
+
+##### x
+
+`number`
+
+##### y
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
 ### fitShapeSpecToContent()
 
 > **fitShapeSpecToContent**(`spec`, `content`): `Record`\<`string`, `unknown`\>
@@ -458,13 +632,18 @@ treat it as read-only and not mutate the decoration's `style` directly
 
 > **getDecorationWorldBounds**(`targetId`, `slot`): [`Rect`](../interfaces/Rect.md)
 
-Local-space AABB of a decoration's gfx container in world coordinates
-(origin offset by the host). Returns `null` when no host or slot exists.
+World-space AABB of a decoration **as drawn**. Returns `null` when no host
+or slot exists.
 
-Cheaper to call than `getGlobalBounds` because we don't traverse the
-scene; just take the decoration's local bounds and offset by its
-position. Used by `LabelCollisionBehaviour` and any other behaviour
-that needs per-decoration screen geometry.
+The decoration's gfx is a child of the host's gfx, so its drawn box is its
+local bounds through its own scale (a label-size policy), then through the
+host's drawn transform: a shape's origin is `spec + drawn offset` and its
+scale the drawn scale (node-size LOD × a display override); a connector's
+gfx sits at the world origin, unscaled. Rotation is ignored (an AABB of the
+unrotated box), and so are transient effect deltas.
+
+Cheaper than `getGlobalBounds` — no scene traversal. Used by
+`LabelCollisionBehaviour` and any behaviour needing decoration geometry.
 
 #### Parameters
 
@@ -694,6 +873,30 @@ wants to fit content to a selection, or a debug overlay.
 
 ***
 
+### isTextVisible()
+
+> **isTextVisible**(`id`): `boolean`
+
+What the text-LOD channel last asked for `id` — forced `true` by a display
+override's `showText`; `false` for an unknown id. See
+[IElementRenderer.isTextVisible](../../../canvas/src/interfaces/IElementRenderer.md#istextvisible).
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+#### Implementation of
+
+[`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`isTextVisible`](../../../canvas/src/interfaces/IElementRenderer.md#istextvisible)
+
+***
+
 ### measureLabel()
 
 > **measureLabel**(`content`, `wrap?`): `object`
@@ -784,6 +987,34 @@ the transform can't carry them — they're re-anchored here when present.
 #### Implementation of
 
 [`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`moveShape`](../../../canvas/src/interfaces/IElementRenderer.md#moveshape)
+
+***
+
+### pickHoverAt()
+
+> **pickHoverAt**(`x`, `y`): [`HitResult`](../interfaces/HitResult.md)
+
+Hover-path pick at a point already expressed in **this surface's own
+space** (world coordinates for a `world` surface, screen pixels for a
+`screen` one). Exposed for PixiPointerRouter, which owns the
+single canvas-wide hit walk and asks each surface in turn.
+
+Uses the hysteresis-aware pickHover; press picking uses the raw
+[hitTest](#hittest) instead, for the reason documented on pickHover.
+
+#### Parameters
+
+##### x
+
+`number`
+
+##### y
+
+`number`
+
+#### Returns
+
+[`HitResult`](../interfaces/HitResult.md)
 
 ***
 
@@ -1330,6 +1561,34 @@ the stroke is changing.
 
 ***
 
+### setConnectorTextVisible()
+
+> **setConnectorTextVisible**(`id`, `visible`): `void`
+
+Text-LOD visibility of a connector's `'label'` decoration — the connector
+twin of [setShapeTextVisible](#setshapetextvisible). Writes the LOD channel only; label
+collision keeps its own. No-op for unknown ids.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### visible
+
+`boolean`
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`setConnectorTextVisible`](../../../canvas/src/interfaces/IElementRenderer.md#setconnectortextvisible)
+
+***
+
 ### setDecoration()
 
 > **setDecoration**\<`TStyle`\>(`targetId`, `slot`, `decoration`): `void`
@@ -1371,6 +1630,11 @@ the stroke is changing.
 Show / hide a decoration's gfx without destroying it. Used by
 collision-style behaviours that want to suppress overlapping labels for a
 frame without paying the cost of re-mounting on the next reveal.
+
+For the `'label'` slot this is the **label-collision channel**: it is stored
+on the host and combined with the text-LOD channel
+([setShapeTextVisible](#setshapetextvisible) / [setConnectorTextVisible](#setconnectortextvisible)), so the
+label is drawn only when both allow it. Other slots flip `visible` directly.
 
 No-op when `targetId` / `slot` doesn't resolve.
 
@@ -1467,6 +1731,36 @@ this from `onVisibleChange` so a hidden layer's elements aren't clickable.
 
 ***
 
+### setLabelSizePolicy()
+
+> **setLabelSizePolicy**(`target`, `policy`): `void`
+
+Set (or clear) how the `'label'` decorations of every shape / connector are
+sized across camera zoom — see [IElementRenderer.setLabelSizePolicy](../../../canvas/src/interfaces/IElementRenderer.md#setlabelsizepolicy).
+Applied on the next frame tick, then again whenever the camera scale moves;
+labels mounted later and hosts re-scaled by `scaleShape` are sized as they
+change. Badge text and a shape's internal text are never touched.
+
+#### Parameters
+
+##### target
+
+[`LabelSizeTarget`](../../../canvas/src/type-aliases/LabelSizeTarget.md)
+
+##### policy
+
+[`LabelSizePolicy`](../../../canvas/src/interfaces/LabelSizePolicy.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`setLabelSizePolicy`](../../../canvas/src/interfaces/IElementRenderer.md#setlabelsizepolicy)
+
+***
+
 ### setLabelsResolution()
 
 > **setLabelsResolution**(`resolution`): `void`
@@ -1555,6 +1849,36 @@ and never re-add it to a layer.
 
 ***
 
+### setShapeDisplayOverride()
+
+> **setShapeDisplayOverride**(`id`, `override`): `void`
+
+Set or clear a shape's display-only override — see
+[IElementRenderer.setShapeDisplayOverride](../../../canvas/src/interfaces/IElementRenderer.md#setshapedisplayoverride). The gfx transform and the
+text visibility are rewritten at once; the hit index is marked moved
+(re-indexed lazily, like [moveShape](#moveshape)) and badges re-anchor.
+Connectors are left to the caller.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### override
+
+[`ShapeDisplayOverride`](../../../canvas/src/interfaces/ShapeDisplayOverride.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IElementRenderer`](../../../canvas/src/interfaces/IElementRenderer.md).[`setShapeDisplayOverride`](../../../canvas/src/interfaces/IElementRenderer.md#setshapedisplayoverride)
+
+***
+
 ### setShapeIconVisible()
 
 > **setShapeIconVisible**(`id`, `visible`): `void`
@@ -1621,6 +1945,9 @@ Show / hide a shape's **text** — both the external `'label'` decoration
 Gives text zoom-LOD a single entry point that covers atomic and composite
 nodes alike; the companion trio is [setShapeIconVisible](#setshapeiconvisible) /
 [setShapeImageVisible](#setshapeimagevisible). No-op for the pieces a shape doesn't have.
+
+Writes the **LOD channel only** (ShapeInstance.textWanted); label
+collision's channel is untouched, so neither undoes the other.
 
 #### Parameters
 

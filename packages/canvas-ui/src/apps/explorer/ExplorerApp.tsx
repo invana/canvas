@@ -14,7 +14,7 @@
  * | Where | What | From |
  * |---|---|---|
  * | top-left | the mode picker, Select ▾ · Hand, Layout ▾ (the preset cards), then the mode's tools | {@link EXPLORER_ROW_ITEMS} · {@link EXPLORER_VIEW_ROW_ITEMS} |
- * | top-right | the rail — Legend · Filter · Styling · History · Element · Pinned · Annotations · Changes · Export | {@link defaultExplorerPanels} |
+ * | top-right | the rail — Legend · Filter · Styling · Element · Pinned · Annotations · Changes (board steps exploring, unsaved content editing) · Export | {@link defaultExplorerPanels} |
  * | over the graph | the annotations on the records it has loaded — cards, highlights, groups | {@link AnnotationsOverlay} |
  * | bottom-left | the minimap over zoom · fit · lock | {@link EXPLORER_DOCK_ITEMS} |
  * | bottom | in Present, the step's question and answer | `PlaybookPresenter` |

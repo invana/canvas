@@ -9,11 +9,11 @@ consumer wires it in two lines and the shell stays panel-agnostic:
 
 ```tsx
 const dock = useSidePanels([
-  { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <CanvasFiltersViewPanel canvas={c} /> },
+  { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <HiddenViewPanel canvas={c} /> },
   { id: 'find',    icon: Search, label: 'Find',    render: (c) => <FindInCanvasViewPanel  canvas={c} /> },
 ]);
 <GraphCanvasApp
-  header={{ right: <ToolbarItems items={dock.items} /> }}
+  header={{ right: <ToolbarControls items={dock.items} /> }}
   right={dock.region}
 />
 ```

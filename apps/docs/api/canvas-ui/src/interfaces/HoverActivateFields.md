@@ -18,6 +18,30 @@ nested groups or unions in `HoverActivateBehaviourOptions`, so the fields map
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`
+
+Comma-separated `GraphEdge.type` list — encoded, see `mapping.ts`.
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: `GroupExclusion`
+
+Structural group veto — a plain enum, no encoding.
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`
+
+Comma-separated `GraphNode.type` list — encoded, see `mapping.ts`.
+
+***
+
 ### hoverEdges?
 
 > `optional` **hoverEdges?**: `boolean`

@@ -25,6 +25,10 @@ render. Instances are otherwise stateless, so one renders every node of a type.
 - [`UserCard`](UserCard.md)
 - [`StatCard`](StatCard.md)
 - [`TaskCard`](TaskCard.md)
+- [`IDCard`](IDCard.md)
+- [`OrganisationCard`](OrganisationCard.md)
+- [`ProductCard`](ProductCard.md)
+- [`EventCard`](EventCard.md)
 
 ## Type Parameters
 

@@ -8,12 +8,6 @@
 
 ***
 
-### canvasElement?
-
-> `readonly` `optional` **canvasElement?**: `HTMLCanvasElement`
-
-***
-
 ### hitFloorPx?
 
 > `readonly` `optional` **hitFloorPx?**: `number`
@@ -23,6 +17,26 @@
 ### id
 
 > `readonly` **id**: `string`
+
+***
+
+### onDestroy?
+
+> `readonly` `optional` **onDestroy?**: (`surface`) => `void`
+
+Called from [PixiSurface.destroy](../classes/PixiSurface.md#destroy), so the renderer can drop this
+surface from the canvas-wide `PixiPointerRouter`. A surface that stays
+registered after teardown would be picked against a destroyed index.
+
+#### Parameters
+
+##### surface
+
+[`PixiSurface`](../classes/PixiSurface.md)
+
+#### Returns
+
+`void`
 
 ***
 

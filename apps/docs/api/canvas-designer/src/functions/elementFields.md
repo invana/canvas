@@ -8,7 +8,7 @@ Property controls for the selected element, by kind.
 
 ### type
 
-`"image"` \| `"text"` \| `"circle"` \| `"rect"` \| `"line"`
+`"image"` \| `"text"` \| `"circle"` \| `"rect"` \| `"line"` \| `"icon"`
 
 ### dataFields
 

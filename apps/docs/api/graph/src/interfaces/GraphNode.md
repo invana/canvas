@@ -45,7 +45,7 @@ Arbitrary user payload — opaque to the store.
 
 True iff this node is explicitly hidden. A hidden node is culled from the
 render batch, hit-test, bounds/camera, layout, labels and minimap — it is
-*not* merely alpha-0. Sibling of [pinned](#pinned); stored as a bit in the
+*not* merely alpha-0. Sibling of [locked](#locked); stored as a bit in the
 hot `flags` column, not on the cold record. Hiding a node also makes its
 incident edges *effectively* hidden without flagging them (see
 `GraphStore.isEdgeVisible`). Default `false`.
@@ -60,19 +60,21 @@ Stable identity. Must be unique within the store.
 
 ***
 
+### locked?
+
+> `optional` **locked?**: `boolean`
+
+True iff layouts must not move this node (a position lock; `D3ForceLayout`
+holds it as `fx/fy`). Was `pinned` before 2026-12-21: "pinned" now names the
+board's pinned *set* (`view.definition.pinned`), which never moves a node.
+
+***
+
 ### parentId?
 
 > `optional` **parentId?**: `string`
 
 Logical parent. Cycles are rejected at write time.
-
-***
-
-### pinned?
-
-> `optional` **pinned?**: `boolean`
-
-True iff layouts must not move this node.
 
 ***
 

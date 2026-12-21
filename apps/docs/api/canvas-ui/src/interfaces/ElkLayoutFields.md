@@ -66,9 +66,49 @@ matches [ElkLayoutOptions](ElkLayoutOptions.md) 1:1.
 
 ***
 
+### packAspectRatio?
+
+> `optional` **packAspectRatio?**: `number`
+
+***
+
+### packGroups?
+
+> `optional` **packGroups?**: `boolean`
+
+***
+
+### packSpacing?
+
+> `optional` **packSpacing?**: `number`
+
+***
+
+### packToViewport?
+
+> `optional` **packToViewport?**: `boolean`
+
+***
+
 ### padding?
 
 > `optional` **padding?**: `number`
+
+***
+
+### partitionBy?
+
+> `optional` **partitionBy?**: `string`
+
+Dotted path the column is read from (`data.lane`).
+
+***
+
+### partitionOrder?
+
+> `optional` **partitionOrder?**: `string`
+
+The values in column order, comma-separated (`source, step, sink`).
 
 ***
 

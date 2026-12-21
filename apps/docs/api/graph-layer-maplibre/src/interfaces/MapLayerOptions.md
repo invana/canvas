@@ -9,6 +9,33 @@ pixel-accurately with the basemap as the user pans / zooms.
 
 ## Properties
 
+### basemap?
+
+> `optional` **basemap?**: `"light"` \| `"dark"` \| `"auto"` \| `"themed"`
+
+A built-in basemap, so a canvas needs no tile URL of its own. Used when no
+explicit `styleUrl` (or, in dark, `styleUrlDark`) applies — an explicit style
+always wins.
+
+| Value | Basemap |
+|---|---|
+| `'light'` | OpenFreeMap *Positron*, always |
+| `'dark'` | OpenFreeMap *Dark*, always |
+| `'auto'` | Positron while the canvas theme is light, Dark while dark |
+| `'themed'` | `'auto'`, **plus** a tint from the published palette — water, land, roads, buildings, boundaries and labels take the design-kit family's colours (Rose, Ocean, …), and re-tint on every `theme:change` |
+
+`'themed'` tints whatever style is loaded, built-in or explicit, by layer id
+(the ids the OpenFreeMap styles share); a style lacking a layer skips it. It
+does nothing under a theme with an empty palette (the `ThemeBehaviour`
+`{ light, dark }` shorthand). Needs a theme publisher on the canvas — the
+`ThemeBehaviour`, or `<GraphCanvasApp theme>` — or it stays on the light style.
+
+With none set, only `styleUrl` / `styleUrlDark` apply (the blank style if
+neither is). The built-ins load from `tiles.openfreemap.org`, so — like any
+hosted style — they are an outside request the app opts into.
+
+***
+
 ### center?
 
 > `optional` **center?**: [`LngLat`](../type-aliases/LngLat.md)
@@ -58,9 +85,25 @@ priority — you'll then have to drive map pan/zoom by other means.
 
 > `optional` **styleUrl?**: `string` \| `object`
 
-MapLibre style URL. Defaults to the OpenFreeMap "liberty" style
-(https://openfreemap.org) — free, no-key, OSM-based vector tiles. Pass a
-different URL or a full StyleSpecification object to swap basemaps.
+MapLibre style URL, or a full StyleSpecification object. **Required for a
+basemap**: with none, the layer loads a plain blank style and makes no outside
+request (an air-gapped canvas must not call out unasked). For hosted vector
+tiles, https://openfreemap.org is free and keyless, e.g.
+`https://tiles.openfreemap.org/styles/liberty`. `null` clears a previously set
+style (so [basemap](#basemap) applies again).
+
+***
+
+### styleUrlDark?
+
+> `optional` **styleUrlDark?**: `string` \| `object`
+
+The basemap style used while the canvas theme is **dark** — `styleUrl` stays
+the light / default one. The layer follows the canvas theme signal
+(`ctx.theme`, `theme:change`): it loads the matching style at mount and
+`setStyle`s on every flip. With none set, `styleUrl` is used for both kinds
+(the basemap ignores the theme, as before). e.g.
+`https://tiles.openfreemap.org/styles/dark`.
 
 ***
 

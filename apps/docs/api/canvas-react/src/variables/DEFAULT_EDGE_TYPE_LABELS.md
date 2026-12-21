@@ -2,4 +2,4 @@
 
 > `const` **DEFAULT\_EDGE\_TYPE\_LABELS**: `Record`\<`string`, `string`\>
 
-Human labels for the built-in EdgePathType values (picker display).
+Human labels for the built-in EdgePathType values.

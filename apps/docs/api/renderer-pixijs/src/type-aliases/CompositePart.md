@@ -1,6 +1,6 @@
 # Type Alias: CompositePart
 
-> **CompositePart** = `object` & `CompositePartFill` \| `object` & `CompositePartFill` \| \{ `part`: `"line"`; `stroke`: `CompositePartStroke`; `x`: `number`; `x2`: `number`; `y`: `number`; `y2`: `number`; \} \| \{ `align?`: `"left"` \| `"center"` \| `"right"`; `anchor?`: `"left"` \| `"center"` \| `"right"`; `fill?`: `number`; `fontSize?`: `number`; `fontStyle?`: `"normal"` \| `"italic"`; `fontVariant?`: `"normal"` \| `"small-caps"`; `fontWeight?`: `number` \| `string`; `lineHeight?`: `number`; `maxLines?`: `number`; `maxWidth?`: `number`; `overflow?`: `"clip"` \| `"ellipsis"`; `part`: `"label"`; `text`: `string`; `x`: `number`; `y`: `number`; \} \| \{ `background?`: \{ `cornerRadius?`: `number`; `fill`: `number`; `fillAlpha?`: `number`; \}; `hitId?`: `string`; `icon`: `InsetFillLayer`; `part`: `"icon"`; `size`: `number`; `x`: `number`; `y`: `number`; \}
+> **CompositePart** = `object` & `CompositePartFill` \| `object` & `CompositePartFill` \| \{ `part`: `"line"`; `stroke`: `CompositePartStroke`; `x`: `number`; `x2`: `number`; `y`: `number`; `y2`: `number`; \} \| \{ `align?`: `"left"` \| `"center"` \| `"right"`; `anchor?`: `"left"` \| `"center"` \| `"right"`; `fill?`: `number`; `fontSize?`: `number`; `fontStyle?`: `"normal"` \| `"italic"`; `fontVariant?`: `"normal"` \| `"small-caps"`; `fontWeight?`: `number` \| `string`; `lineHeight?`: `number`; `maxLines?`: `number`; `maxWidth?`: `number`; `overflow?`: `"clip"` \| `"ellipsis"`; `part`: `"label"`; `text`: `string`; `vAnchor?`: `"top"` \| `"middle"` \| `"bottom"`; `x`: `number`; `y`: `number`; \} \| \{ `background?`: \{ `cornerRadius?`: `number`; `fill`: `number`; `fillAlpha?`: `number`; \}; `hitId?`: `string`; `icon`: `InsetFillLayer`; `part`: `"icon"`; `size`: `number`; `x`: `number`; `y`: `number`; \}
 
 A child element of a composite shape, positioned at a coordinate relative to
 the composite's top-left origin.
@@ -40,7 +40,7 @@ to make a whole row hoverable.
 
 ### Type Literal
 
-\{ `align?`: `"left"` \| `"center"` \| `"right"`; `anchor?`: `"left"` \| `"center"` \| `"right"`; `fill?`: `number`; `fontSize?`: `number`; `fontStyle?`: `"normal"` \| `"italic"`; `fontVariant?`: `"normal"` \| `"small-caps"`; `fontWeight?`: `number` \| `string`; `lineHeight?`: `number`; `maxLines?`: `number`; `maxWidth?`: `number`; `overflow?`: `"clip"` \| `"ellipsis"`; `part`: `"label"`; `text`: `string`; `x`: `number`; `y`: `number`; \}
+\{ `align?`: `"left"` \| `"center"` \| `"right"`; `anchor?`: `"left"` \| `"center"` \| `"right"`; `fill?`: `number`; `fontSize?`: `number`; `fontStyle?`: `"normal"` \| `"italic"`; `fontVariant?`: `"normal"` \| `"small-caps"`; `fontWeight?`: `number` \| `string`; `lineHeight?`: `number`; `maxLines?`: `number`; `maxWidth?`: `number`; `overflow?`: `"clip"` \| `"ellipsis"`; `part`: `"label"`; `text`: `string`; `vAnchor?`: `"top"` \| `"middle"` \| `"bottom"`; `x`: `number`; `y`: `number`; \}
 
 #### align?
 
@@ -95,6 +95,23 @@ Horizontal anchor of the text block at `(x, y)`. Default `'left'`.
 #### text
 
 > `readonly` **text**: `string`
+
+#### vAnchor?
+
+> `readonly` `optional` **vAnchor?**: `"top"` \| `"middle"` \| `"bottom"`
+
+Vertical anchor of the text block at `(x, y)` — the partner of
+anchor, measured against the **rendered line box** rather than
+`fontSize` (a line box is ascent + descent + line gap, typically
+1.2–1.4 × `fontSize`).
+
+Default `'top'`, which places `y` at the top of the block — the
+historical behaviour, so an existing label never moves.
+
+Use `'middle'` to centre text in a box (a pill, a table row, an avatar
+disc): give `y` the box's centre line and let the renderer do the
+measuring. Don't pre-offset `y` by `(boxHeight - fontSize) / 2` — that
+underestimates the line box and lands the text low.
 
 #### x
 

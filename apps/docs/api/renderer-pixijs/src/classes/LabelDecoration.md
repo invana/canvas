@@ -93,6 +93,19 @@ past one bounds check per label per frame.
 
 ***
 
+### isContained()
+
+> **isContained**(): `boolean`
+
+`true` for `inside-*` placements, whose fit-to-box contract a label-size
+policy may only shrink within, never grow past.
+
+#### Returns
+
+`boolean`
+
+***
+
 ### mount()
 
 > **mount**(`host`): `void`
@@ -148,6 +161,37 @@ with the same value (Pixi short-circuits internally).
 #### Returns
 
 `void`
+
+***
+
+### setTextScale()
+
+> **setTextScale**(`scale`): `void`
+
+Draw the label at `scale` × its natural size (the renderer's label-size
+policy), re-anchored so it stays attached to its host. Idempotent.
+
+#### Parameters
+
+##### scale
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
+### textFontSize()
+
+> **textFontSize**(): `number`
+
+Authored font size of the label's content — see `contentFontSize`.
+
+#### Returns
+
+`number`
 
 ***
 

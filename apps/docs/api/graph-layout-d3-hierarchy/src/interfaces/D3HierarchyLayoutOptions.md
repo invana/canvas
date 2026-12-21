@@ -97,6 +97,18 @@ exclusive with `size`.
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](../../../canvas/src/interfaces/LayoutDataRunOptions.md).
+
+#### Inherited from
+
+`SubgraphLayoutOptions.onData`
+
+***
+
 ### orientation?
 
 > `optional` **orientation?**: [`CartesianOrientation`](../type-aliases/CartesianOrientation.md)

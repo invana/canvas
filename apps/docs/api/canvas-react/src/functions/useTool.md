@@ -2,11 +2,13 @@
 
 > **useTool**(): [`ToolContextValue`](../interfaces/ToolContextValue.md)
 
-Read + switch the active modelling tool (and Add-tool node kind) from a
-`<GraphToolProvider>` ancestor.
+Read + switch the active modelling tool (and the Add tool's node kind).
 
-Gate your drawing behaviours on the result, e.g.
-`<CreateNodeBehaviour enabled={useTool().tool === 'add'} />`.
+The tool is the canvas's interaction mode (`view.interaction.viewMode`), so
+this works under a `<GraphToolProvider>` (anywhere — even above the canvas)
+**or** anywhere inside a canvas root with no provider at all. Behaviours
+declared with `modes` follow it by themselves:
+`<CreateNodeBehaviour enabled modes={['add']} />`.
 
 ## Returns
 
@@ -14,5 +16,4 @@ Gate your drawing behaviours on the result, e.g.
 
 ## Throws
 
-if no `<GraphToolProvider>` is above — a modeller without one is a
-wiring bug, so this fails loudly rather than silently doing nothing.
+with neither a `<GraphToolProvider>` above nor a canvas root around it.

@@ -10,7 +10,7 @@ a `ClickViewBehaviour`, independent of selection).
 
 The read-only analogue of [useEntityEditor](useEntityEditor.md): no `commit` — it never
 writes to the store. The view (`<PropertyDetailView>`) and placement are the
-consumer's — see `NodeDetailView` / `EdgeDetailView` for the turnkey wiring.
+consumer's — see `ElementCard` for the turnkey wiring.
 
 ## Parameters
 

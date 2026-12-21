@@ -237,6 +237,26 @@ Named, action-typed command API (`actions.layers.setStyle`, `actions.camera.zoom
 
 `void`
 
+#### cameraIntent
+
+> **cameraIntent**: `object`
+
+##### cameraIntent.request
+
+> **request**: (`intent`) => `void`
+
+Ask for a framing; the owner performs it once the canvas settles.
+
+###### Parameters
+
+###### intent
+
+[`CameraIntent`](../../../canvas/src/type-aliases/CameraIntent.md)
+
+###### Returns
+
+`void`
+
 #### edge
 
 > **edge**: `object`
@@ -404,6 +424,32 @@ Named, action-typed command API (`actions.layers.setStyle`, `actions.camera.zoom
 `void`
 
 ##### hover.set
+
+> **set**: (`id`) => `void`
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### Returns
+
+`void`
+
+#### inspect
+
+> **inspect**: `object`
+
+##### inspect.clear
+
+> **clear**: () => `void`
+
+###### Returns
+
+`void`
+
+##### inspect.set
 
 > **set**: (`id`) => `void`
 
@@ -733,6 +779,70 @@ Named, action-typed command API (`actions.layers.setStyle`, `actions.camera.zoom
 
 `void`
 
+#### pinned
+
+> **pinned**: `object`
+
+##### pinned.pin
+
+> **pin**: (`layerId`, `ids`) => `void`
+
+Add `ids` to layer `layerId`'s pinned set. One named step; already-pinned ids are skipped.
+
+###### Parameters
+
+###### layerId
+
+`string`
+
+###### ids
+
+readonly `string`[]
+
+###### Returns
+
+`void`
+
+##### pinned.set
+
+> **set**: (`layerId`, `ids`) => `void`
+
+Replace layer `layerId`'s pinned set (empty clears it).
+
+###### Parameters
+
+###### layerId
+
+`string`
+
+###### ids
+
+readonly `string`[]
+
+###### Returns
+
+`void`
+
+##### pinned.unpin
+
+> **unpin**: (`layerId`, `ids`) => `void`
+
+Remove `ids` from layer `layerId`'s pinned set. One named step.
+
+###### Parameters
+
+###### layerId
+
+`string`
+
+###### ids
+
+readonly `string`[]
+
+###### Returns
+
+`void`
+
 #### positions
 
 > **positions**: `object`
@@ -970,6 +1080,92 @@ The renderer projects the union; see `CanvasView.interaction.raised`.
 
 `void`
 
+#### toolbars
+
+> **toolbars**: `object`
+
+##### toolbars.add
+
+> **add**: (`id`, `spec`) => `void`
+
+Add (or replace) the panel `id`.
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### spec
+
+[`ToolbarSpec`](../../../canvas/src/interfaces/ToolbarSpec.md)
+
+###### Returns
+
+`void`
+
+##### toolbars.hide
+
+> **hide**: (`id`) => `void`
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### Returns
+
+`void`
+
+##### toolbars.remove
+
+> **remove**: (`id`) => `void`
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### Returns
+
+`void`
+
+##### toolbars.show
+
+> **show**: (`id`) => `void`
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### Returns
+
+`void`
+
+##### toolbars.update
+
+> **update**: (`id`, `patch`) => `void`
+
+Shallow-merge `patch` into panel `id` (`items` replaces). No-op when absent.
+
+###### Parameters
+
+###### id
+
+`string`
+
+###### patch
+
+`Partial`\<[`ToolbarSpec`](../../../canvas/src/interfaces/ToolbarSpec.md)\>
+
+###### Returns
+
+`void`
+
 #### transientPins
 
 > **transientPins**: `object`
@@ -1005,6 +1201,48 @@ The renderer projects the union; see `CanvasView.interaction.raised`.
 ###### ids
 
 `Iterable`\<`string`\>
+
+###### Returns
+
+`void`
+
+#### viewMode
+
+> **viewMode**: `object`
+
+##### viewMode.set
+
+> **set**: (`mode`, `args?`) => `void`
+
+Switch the active mode. `args`, when given, **replaces** the mode's
+parameters; omit it to keep the current ones (a tool's node kind
+survives a trip through Select).
+
+###### Parameters
+
+###### mode
+
+`string`
+
+###### args?
+
+`Readonly`\<`Record`\<`string`, `string`\>\>
+
+###### Returns
+
+`void`
+
+##### viewMode.setArgs
+
+> **setArgs**: (`patch`) => `void`
+
+Shallow-merge `patch` into the mode parameters.
+
+###### Parameters
+
+###### patch
+
+`Readonly`\<`Record`\<`string`, `string`\>\>
 
 ###### Returns
 

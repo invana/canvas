@@ -44,6 +44,16 @@ read this to find a parent element and to attach native DOM listeners.
 
 ***
 
+### commands?
+
+> `readonly` `optional` **commands?**: [`CommandRegistry`](../classes/CommandRegistry.md)\<`unknown`\>
+
+The canvas's named commands (`canvas.commands`) — for an extension that
+dispatches by name, such as a keyboard-shortcut behaviour. Optional so a
+hand-built context (a test double) needn't supply one.
+
+***
+
 ### events
 
 > `readonly` **events**: [`CanvasEventBus`](../classes/CanvasEventBus.md)
@@ -73,6 +83,17 @@ both the camera and every other gesture.
 > `readonly` **layers**: [`LayerRegistry`](../classes/LayerRegistry.md)
 
 Layer registry — `add / remove / get<T>(id) / list / byZOrder`.
+
+***
+
+### log?
+
+> `readonly` `optional` **log?**: [`OperationLog`](OperationLog.md)
+
+The canvas's operation log — the record behind `canvas.history`. A data
+layer attaches its store here on mount (`GraphStore.attachLog`) so the
+store's recorded writes and the view's edits land in one undo order.
+Optional so a hand-built context (a test double) needn't supply one.
 
 ***
 
@@ -196,6 +217,31 @@ themselves, and is the seam a second backend implements
 
 ***
 
+### runActiveLayout()?
+
+> `optional` **runActiveLayout**(`run?`): `Promise`\<`void`\>
+
+Re-run the canvas's **active** layout (`definition.activeLayout`) — the
+same call as `Canvas.runLayout(activeLayout, run)`. Lets a behaviour ask
+for a re-flow without knowing which layout is showing (e.g.
+`CollapseExpandBehaviour` after a group frame opens or closes). Resolves
+once the run settles; resolves immediately when no layout is active.
+
+Optional so hand-built contexts (tests, the headless double) need not
+provide it — callers use `ctx.runActiveLayout?.(…)`.
+
+#### Parameters
+
+##### run?
+
+[`LayoutRunOptions`](LayoutRunOptions.md)
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
 ### showMessage()
 
 > **showMessage**(`text`, `timeout?`): `void`
@@ -218,3 +264,31 @@ for the bus directly. `timeout` (ms) auto-clears it.
 #### Returns
 
 `void`
+
+***
+
+### whenSettled()?
+
+> `optional` **whenSettled**(`opts?`): `Promise`\<`void`\>
+
+Resolve on the first frame on which the canvas is **settled**: no layout
+run in flight (its position transition included) and no camera glide.
+Waits at least one frame, so writes made just before the call have
+flushed. Resolves anyway after `timeoutMs` (default 15 000) so a
+never-ending simulation can't hold a caller forever.
+
+What a playbook step and `FocusBehaviour`'s framing wait on. Not on the
+public `Canvas` surface. Optional so hand-built contexts need not provide
+it — callers use `ctx.whenSettled?.()`.
+
+#### Parameters
+
+##### opts?
+
+###### timeoutMs?
+
+`number`
+
+#### Returns
+
+`Promise`\<`void`\>

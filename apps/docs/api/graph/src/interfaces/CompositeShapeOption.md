@@ -68,6 +68,8 @@ stroke, hit-testing and every decoration follow it.
 
 > `readonly` `optional` **stroke?**: `object`
 
+The silhouette's border; `dashArray` (`[dash, gap]`) draws it dashed — a staged card's `added` mark.
+
 #### alpha?
 
 > `readonly` `optional` **alpha?**: `number`
@@ -75,6 +77,10 @@ stroke, hit-testing and every decoration follow it.
 #### color
 
 > `readonly` **color**: `number`
+
+#### dashArray?
+
+> `readonly` `optional` **dashArray?**: readonly \[`number`, `number`\]
 
 #### width?
 

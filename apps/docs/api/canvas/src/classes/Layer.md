@@ -105,7 +105,7 @@ Set by `mount(ctx)`; cleared by `unmount()`.
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'background-layer'`,
-`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/MapLayer.md#id) (the per-instance key): all
+`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/GeoFeaturesLayer.md#id) (the per-instance key): all
 `BackgroundLayer` instances share `kind: 'background-layer'`. Concrete layers
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an

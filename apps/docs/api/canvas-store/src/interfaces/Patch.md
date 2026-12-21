@@ -10,7 +10,7 @@ they satisfy this shape verbatim, and this shape satisfies immer's
 
 ### op
 
-> **op**: `"replace"` \| `"add"` \| `"remove"`
+> **op**: `"add"` \| `"remove"` \| `"replace"`
 
 ***
 

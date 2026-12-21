@@ -160,7 +160,9 @@ Assemble the ordered [CompositePart](../../../canvas/src/variables/SpecStore.md)
 
 > `protected` **pill**(`parts`, `x`, `y`, `text`, `color`): `number`
 
-A rounded pill chip (tinted rect + centred label). Returns its width.
+A rounded pill chip. Delegates to the shared [chip](../functions/chip.md) builder so every
+pill in the catalogue measures and centres identically — there used to be
+two implementations here and they drifted apart.
 
 #### Parameters
 

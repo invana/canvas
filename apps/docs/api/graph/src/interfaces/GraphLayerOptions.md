@@ -12,6 +12,68 @@ Sibling of [node](#node) for edges.
 
 ***
 
+### edgeTypes?
+
+> `optional` **edgeTypes?**: `Readonly`\<`Record`\<`string`, `Partial`\<[`EdgeStyle`](EdgeStyle.md)\>\>\>
+
+Per-edge-**type** styles — `{ read: { strokeColor: 0x2563eb, strokeWidth: 1.25 } }`.
+An edge whose `type` is a key here takes that style on top of the layer
+template ([edge](#edge)) and under its own `style` and active states:
+template → edge type → layout geometry → per-edge `style` → states. `shape`
+merges field by field; decorations and badges concatenate, as everywhere else.
+
+Plain data, so a saved visualisation carries it, and `GraphLegendLayer`'s
+edge rows draw each type's swatch from it with no second palette. Merged by
+`setOptions` — `canvas.update({ layers: { graph: { edgeTypes } } })` adds or
+replaces a type live.
+
+***
+
+### exportSkipTypes?
+
+> `optional` **exportSkipTypes?**: readonly `string`[]
+
+Node and edge **types** left out of [GraphLayer.exportData](../classes/GraphLayer.md#exportdata) — scenery
+a host draws into the graph that is not data, so a saved state never
+carries it. Replaced whole by `setOptions`.
+
+***
+
+### filter?
+
+> `optional` **filter?**: [`GraphFilter`](GraphFilter.md)
+
+The **filter**: rules on node fields; the nodes that do not match are
+dimmed (the canonical `dimmed` state, held as owner `'filter'` so no other
+dimmer clears it) or hidden (a derived hide, never the explicit `hidden`
+flag, so *Show all* and a person's own hides are untouched). A layer
+option like [hiddenTypes](#hiddentypes): written through `canvas.update` it is one
+undo step (`edit:filter:*`), rides an export and a walkthrough step. Replaced
+whole; `undefined` or no rules clears it. The Filter panel and the
+`graph.filter*` commands write it. See [GraphFilter](GraphFilter.md).
+
+***
+
+### hiddenTypes?
+
+> `optional` **hiddenTypes?**: `object`
+
+Node and edge **types** drawn hidden — every element of a listed type, and
+those that arrive later; an edge whose endpoint's type is hidden goes with
+it. A layer option, so hiding a type through `canvas.update` is one undo
+step, rides an export and is captured by a walkthrough step. Each list is
+replaced whole. The legend and the `graph.typeVisible` command write it.
+
+#### edge?
+
+> `optional` **edge?**: `string`[]
+
+#### node?
+
+> `optional` **node?**: `string`[]
+
+***
+
 ### hitFloorPx?
 
 > `optional` **hitFloorPx?**: `number`
@@ -23,6 +85,25 @@ Behaves as a *fallback*: exact geometric hits always win; only
 when no shape contains the cursor does the dispatcher pick the
 closest candidate within `hitFloorPx` screen pixels. See
 `PrimitivesRendererOptions.hitFloorPx` for details.
+
+***
+
+### iconSet?
+
+> `optional` **iconSet?**: `Readonly`\<`Record`\<`string`, `string`\>\>
+
+Icons by **name** — `{ waves: '<svg …>…</svg>' }`, name → SVG markup. A
+node's `icon: { kind: 'named', name: 'waves' }` (set in a styling template,
+the layer template, per node or in a state overlay) is looked up here and
+drawn as an `svg-url` inset over a `data:` URL, so it needs no network.
+
+Plain data: a saved visualisation carries its icons. Merged by
+`setOptions`, so `canvas.update({ layers: { graph: { iconSet } } })` adds or
+replaces icons live. Only the drawing primitives the renderer keeps survive
+(`path` · `circle` · `ellipse` · `rect` · `line` · `polyline` · `polygon`),
+stroked in the icon's `color` — an outline set such as Lucide fits. An app
+builds one from a component library with `iconSetFromLucide` in
+`@invana/canvas-ui`.
 
 ***
 

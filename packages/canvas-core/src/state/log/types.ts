@@ -80,6 +80,11 @@ export interface LogEntry {
    * a playbook's `revertTo` / `replayTo` still applies it.
    */
   coalesced?: true;
+  /**
+   * Set on an entry {@link OperationLog.takeBack} wrote: the id of the entry it
+   * took back. That entry stays applied in the record; this one reverses it.
+   */
+  takesBack?: string;
   /** The parts, in the order they were recorded. */
   parts: LogPart[];
 }
@@ -170,8 +175,20 @@ export interface DeltaOptions {
 export interface DataOpAdapter {
   /** Matches {@link DataLogPart.sourceId}. */
   readonly sourceId: string;
-  /** Re-apply `ops` in order (`'forward'`) or their inverses in reverse (`'back'`). */
-  applyOps(ops: readonly unknown[], direction: 'forward' | 'back'): void;
+  /**
+   * Re-apply `ops` in order (`'forward'`) or their inverses in reverse
+   * (`'back'`). Unrecorded, unless `opts.record`: then the source records what
+   * it writes, as any write of its own — how {@link OperationLog.takeBack}
+   * turns an old entry's inverse into a new entry. Only a source that sets
+   * {@link recordsReplay} is asked to.
+   */
+  applyOps(ops: readonly unknown[], direction: 'forward' | 'back', opts?: { record?: boolean }): void;
+  /**
+   * The source can apply ops with `record: true`, recording real ops of its
+   * own. Absent ⇒ {@link OperationLog.takeBack} refuses an entry that holds
+   * this source's ops: the change would happen with nothing recorded.
+   */
+  readonly recordsReplay?: boolean;
   /**
    * The source's one recorded data door (a graph store's `applyDelta`). A
    * playbook step's `data` goes through it. Absent ⇒ the source takes no
@@ -260,6 +277,20 @@ export interface OperationLog {
   revertTo(entryId: string | null): void;
   /** Re-apply recorded entries up to and including `entryId`, every part included. */
   replayTo(entryId: string): void;
+  /**
+   * Take back one applied entry on its own, as `git revert` does: its inverse
+   * is written as a **new** undoable entry ({@link LogEntry.takesBack} names
+   * the original; title `Took back: …`), and every other entry stays. Its
+   * view edits are written back and its data ops applied backwards by their
+   * source, which records what it really did (a node removed with the edges
+   * a later step gave it). A later entry that changed the same field is
+   * overwritten for that field. Returns `false`, doing nothing, for an entry
+   * that is not applied, is streamed, has nothing undoable, or holds ops of a
+   * source that cannot record a replay ({@link canTakeBack}).
+   */
+  takeBack(entryId: string, opts?: { actor?: string }): boolean;
+  /** Whether {@link takeBack} would take this entry back. */
+  canTakeBack(entryId: string): boolean;
   /** True when no recorded entry is waiting to be redone. */
   atLatest(): boolean;
 
@@ -294,6 +325,16 @@ export interface HistoryView {
   onEntry(listener: (entry: LogEntry) => void): () => void;
   /** True when no recorded entry is waiting to be redone. */
   atLatest(): boolean;
+  /**
+   * Run `fn`; everything it records becomes one entry, titled — how a command
+   * names what a person did ("Hid Dubai") when its writes carry no title of
+   * their own. See {@link OperationLog.group}.
+   */
+  group<T>(meta: LogGroupMeta, fn: () => T): T;
+  /** Take back one applied entry on its own, as a new entry — see {@link OperationLog.takeBack}. */
+  takeBack(entryId: string, opts?: { actor?: string }): boolean;
+  /** Whether {@link takeBack} would take this entry back. */
+  canTakeBack(entryId: string): boolean;
   /**
    * The work done since the last playbook step, **as a step** (RFC F14, D-13):
    * every applied entry after the newest one carrying a `stepId` (or from the

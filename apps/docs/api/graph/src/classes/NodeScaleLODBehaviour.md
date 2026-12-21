@@ -30,6 +30,11 @@
 
 > `protected` **\_enabled**: `boolean`
 
+Whether the behaviour is **live**: the developer's flag ([enabled](#enabled))
+*and* the current interaction mode being one of [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes).
+Subclasses gate their handlers on this (or [isEnabled](#isenabled)); only the base
+writes it.
+
 #### Inherited from
 
 `ElementScaleLODBehaviour._enabled`
@@ -77,7 +82,7 @@ config from here (or from fields re-synced in [onOptionsChanged](#onoptionschang
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'drag-pan'`,
-`'wheel-zoom'`). Distinct from [id](EdgeLODBehaviour.md#id) (the per-instance key): all
+`'wheel-zoom'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/DrawGeoFeatureBehaviour.md#id) (the per-instance key): all
 `DragPanBehaviour` instances share `kind: 'drag-pan'`. Concrete behaviours
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -128,6 +133,8 @@ from the constructor — subclasses don't need to re-declare.
 
 > **get** **enabled**(): `boolean`
 
+The developer's enable flag. A behaviour suspended by its `modes` still reports `true`.
+
 ##### Returns
 
 `boolean`
@@ -163,7 +170,7 @@ Does this behaviour currently hold the gesture?
 > **get** `protected` **isEnabled**(): `boolean`
 
 Convenience `if (!enabled) return;` for use inside event handlers
-(without rebinding `this` cost).
+(without rebinding `this` cost). `false` while suspended by `modes`.
 
 ##### Returns
 
@@ -467,6 +474,36 @@ behaviours.
 
 ***
 
+### recordOptions()
+
+> `protected` **recordOptions**(`changes`): `void`
+
+Merge `changes` into the options [getOptions](#getoptions) returns — and nothing
+else: no enable / disable, no mode re-wiring, no [onOptionsChanged](#onoptionschanged).
+
+For subclasses that override [setOptions](#setoptions) with their own apply logic
+and don't call `super`: call this first so `getOptions()` (a settings
+editor's seed, the engine's undo baseline) stays current. Prefer it to
+`super.setOptions` there: the engine routes `enabled` / `modes` through
+the registry itself, and the base's direct `enable()` would pre-empt the
+registry's `scene:behaviour:enable` event.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+`ElementScaleLODBehaviour.recordOptions`
+
+***
+
 ### reflow()
 
 > **reflow**(): `void`
@@ -544,6 +581,29 @@ JSON-serialisable options should override and spread `super.serializeDefinition(
 #### Inherited from
 
 `ElementScaleLODBehaviour.serializeDefinition`
+
+***
+
+### setModes()
+
+> **setModes**(`modes`): `void`
+
+Replace [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes) and re-evaluate liveness against the
+current interaction mode. `undefined` = live in every mode.
+
+#### Parameters
+
+##### modes
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+`ElementScaleLODBehaviour.setModes`
 
 ***
 

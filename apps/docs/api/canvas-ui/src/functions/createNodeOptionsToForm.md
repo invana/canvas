@@ -1,14 +1,14 @@
 # Function: createNodeOptionsToForm()
 
-> **createNodeOptionsToForm**(`_o?`): [`CreateNodeFields`](../interfaces/CreateNodeFields.md)
+> **createNodeOptionsToForm**(`o?`): [`CreateNodeFields`](../interfaces/CreateNodeFields.md)
 
 Map a `CreateNodeBehaviourOptions`-shaped patch to the flat
-[CreateNodeFields](../interfaces/CreateNodeFields.md). A no-op: `CreateNodeBehaviour` has no serialisable
-scalar options (only callbacks + host-owned base fields).
+[CreateNodeFields](../interfaces/CreateNodeFields.md): `throughGroups`, `throughTypes` (as
+comma-separated text) and the base `modes` gate.
 
 ## Parameters
 
-### \_o?
+### o?
 
 [`CreateNodeOptions`](../interfaces/CreateNodeOptions.md) = `{}`
 

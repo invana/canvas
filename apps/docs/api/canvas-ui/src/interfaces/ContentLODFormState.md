@@ -7,4 +7,4 @@ leaf under `options.<field>`, so the form's values nest under an `options` key.
 
 ### options
 
-> **options**: [`ContentLODOptions`](ContentLODOptions.md)
+> **options**: [`ContentLODFields`](ContentLODFields.md)

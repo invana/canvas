@@ -34,7 +34,7 @@ Per-panel: allow the drag handle to fully collapse the region.
 
 > `optional` **defaultSize?**: `string` \| `number`
 
-Per-panel initial region size (overrides [UseSidePanelsOptions.section](UseSidePanelsOptions.md#section)).
+Per-panel initial region size — percent number, or a CSS size string (overrides [UseSidePanelsOptions.section](UseSidePanelsOptions.md#section)).
 
 ***
 
@@ -59,7 +59,7 @@ Stable id — the toggle key + the "which panel is open" discriminator.
 > **label**: `string`
 
 Toggle label. The item flips `"<label>: hidden"` ⇄ `"<label>: shown"` with the
-open-state (a `ToolbarItems` toggle convention); pass `activeLabel` to override.
+open-state (a `ToolbarControls` toggle convention); pass `activeLabel` to override.
 
 ***
 
@@ -67,7 +67,7 @@ open-state (a `ToolbarItems` toggle convention); pass `activeLabel` to override.
 
 > `optional` **maxSize?**: `string` \| `number`
 
-Per-panel maximum region size.
+Per-panel maximum region size — percent number, or a CSS size string.
 
 ***
 
@@ -75,7 +75,7 @@ Per-panel maximum region size.
 
 > `optional` **minSize?**: `string` \| `number`
 
-Per-panel minimum region size.
+Per-panel minimum region size — percent number, or a CSS size string.
 
 ***
 

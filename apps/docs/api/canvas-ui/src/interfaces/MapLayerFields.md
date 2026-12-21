@@ -6,6 +6,12 @@ Flat form-field shape the `@invana/forms` generator renders. The engine's
 
 ## Properties
 
+### basemap?
+
+> `optional` **basemap?**: `"light"` \| `"dark"` \| `"auto"` \| `"themed"`
+
+***
+
 ### centerLat?
 
 > `optional` **centerLat?**: `number`
@@ -43,6 +49,12 @@ Centre longitude in degrees.
 ### styleUrl?
 
 > `optional` **styleUrl?**: `string`
+
+***
+
+### styleUrlDark?
+
+> `optional` **styleUrlDark?**: `string`
 
 ***
 

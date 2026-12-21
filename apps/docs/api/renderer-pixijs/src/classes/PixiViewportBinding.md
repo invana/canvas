@@ -49,7 +49,10 @@ semantics: an omitted key is untouched, `null` removes that input.
 
 > **getTransform**(): [`CameraTransformValue`](../../../canvas/src/interfaces/CameraTransformValue.md)
 
-The current transform, read straight from the backend viewport.
+The viewport's current transform. Pixi nulls `position` / `scale` when the
+`Viewport` is destroyed (engine teardown, remount), and a React subscriber
+can still read the camera in that window; a destroyed viewport therefore
+answers with the last live transform instead of throwing.
 
 #### Returns
 

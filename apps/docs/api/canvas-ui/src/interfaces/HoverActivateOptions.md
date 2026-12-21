@@ -19,6 +19,24 @@ only the user-tunable scalars / enums round-trip.
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`[]
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: `GroupExclusion`
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`[]
+
+***
+
 ### hoverEdges?
 
 > `optional` **hoverEdges?**: `boolean`

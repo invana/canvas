@@ -51,10 +51,11 @@ Solid plate colour — projects to the badge shape's first fill layer.
 
 ### icon?
 
-> `readonly` `optional` **icon?**: [`NodeIcon`](../type-aliases/NodeIcon.md)
+> `readonly` `optional` **icon?**: [`ResolvedNodeIcon`](../type-aliases/ResolvedNodeIcon.md)
 
 Vector inset rendered inside the badge plate (glyph / svg / svg-url).
-Projects to an extra fill layer stacked on top of the solid plate.
+Projects to an extra fill layer stacked on top of the solid plate. A
+`named` icon is not accepted here — badges do not resolve names.
 
 ***
 

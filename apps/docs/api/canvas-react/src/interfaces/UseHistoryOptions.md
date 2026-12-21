@@ -6,4 +6,4 @@
 
 > `optional` **layerId?**: `string`
 
-Layer id whose `redraw()` the `redraw` action targets. Default `'graph'`.
+Graph layer id whose `redraw()` the `redraw` action targets. Default `'graph'`.

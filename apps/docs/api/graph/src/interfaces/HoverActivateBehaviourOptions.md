@@ -46,6 +46,92 @@ Default `false` — the developer explicitly enables.
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`[]
+
+Edge types that never become the focal hover. The [excludeNodeTypes](#excludenodetypes)
+sibling, keyed on `GraphEdge.type`.
+
+Only meaningful when [hoverEdges](#hoveredges) is `true` — with edge hover off,
+no edge is ever focal and this list has nothing to veto. As with nodes,
+the veto is focal-only: an excluded edge still highlights as a hovered
+node's neighbour when `degree > 0`. Default `[]`.
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: [`GroupExclusion`](../type-aliases/GroupExclusion.md)
+
+Which group frames never become the focal hover — the **structural**
+counterpart of [excludeNodeTypes](#excludenodetypes), which keys on a domain string.
+
+Default `'expanded'`: an expanded frame is inert, a collapsed one behaves
+like an ordinary node. That is a change of behaviour from before
+2026-09-22, when a frame hovered like any other shape unless the graph
+named its type — see `rfc:feat-2026-09-22-a-group-frame-is-scenery-but-every-graph-must-say-so`.
+
+Why a default rather than a recipe: a frame is scenery in *every* graph
+that draws one, the property is structural (`style.group`), and with
+`autoFit` most of a frame's area is uncovered — so grazing its padding
+hovers the frame, and since a frame carries no edges for `degree` to
+expand into, an [inactiveState](#inactivestate) then dims the entire graph.
+
+Scoped to the **focal** element, exactly like [excludeNodeTypes](#excludenodetypes): a
+frame reached by `degree` expansion still highlights as a neighbour. Set
+`'never'` to opt a graph back in — [raiseActive](#raiseactive) on an expanded
+frame lifts its members and their internal edges, which is a real design
+and the reason `'never'` exists.
+
+#### Example
+
+```ts
+`excludeGroups: 'never'` — this diagram hovers its frames on purpose.
+```
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`[]
+
+Node types that never become the focal hover. A node whose
+`GraphNode.type` appears here is ignored on `shape:pointerover` — the
+pointer passes over it without activating anything, and without dimming
+the rest of the graph.
+
+The serialisable counterpart of [enable](#enable): same veto, expressed as
+data so it round-trips through a saved `CanvasConfig` and shows up in the
+settings editor. Prefer it; reach for `enable` only when the predicate
+needs something no list can say.
+
+The motivating case is **scenery** — a node that is drawn but isn't
+content. An expanded group frame is the archetype: it is picked like any
+other shape (`plane: 'backdrop'` moves only where it *paints*), and with
+`autoFit` it is mostly uncovered area, so grazing its padding hovers the
+frame and — since a frame carries no edges for `degree` to expand into —
+an `inactiveState` dims the entire graph.
+
+Scoped to the **focal** element only, exactly like [hoverEdges](#hoveredges).
+Neighbour highlighting is untouched: if a hovered node's `degree`
+expansion reaches an excluded node, that node still lights up as a
+neighbour. This option says "don't hover *at* me", not "never show me as
+related".
+
+Matching is by exact string, and applies whatever the node's condition —
+a collapsed group frame of an excluded type is excluded too. Default `[]`
+(nothing excluded). Removing a type while its node is hovered does not
+retro-activate it; adding one releases an in-flight hover immediately.
+
+#### Example
+
+```ts
+`excludeNodeTypes: ['package']` — package frames are scenery.
+```
+
+***
+
 ### hoverEdges?
 
 > `optional` **hoverEdges?**: `boolean`
@@ -79,6 +165,25 @@ while an edge is hovered releases that edge immediately.
 
 State name applied to every element *not* in the active set. Leave
 `undefined` to skip inactive dimming. Default `undefined`.
+
+***
+
+### modes?
+
+> `optional` **modes?**: readonly `string`[]
+
+Interaction modes (`view.interaction.viewMode` values) this behaviour is live
+in. Omitted = every mode. An enabled behaviour outside its modes is
+suspended — its `onDisable` runs, `enabled` is unchanged — and resumes when
+the mode comes back. E.g. `modes: ['connect']` on an edge-drawing behaviour
+makes the modeller's Connect tool switch it on and off with no host wiring.
+A `'!'` entry excludes a mode: `modes: ['!hand']` is live in every mode but
+`'hand'`. Positive and `'!'` entries combine — listed modes, minus the
+excluded ones.
+
+#### Inherited from
+
+[`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`modes`](../../../canvas/src/interfaces/BehaviourOptions.md#modes)
 
 ***
 

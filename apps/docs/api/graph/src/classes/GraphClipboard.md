@@ -42,6 +42,20 @@ True iff the buffer holds at least one node or edge (drives "can paste").
 
 `boolean`
 
+***
+
+### offset
+
+#### Get Signature
+
+> **get** **offset**(): [`Vec2`](../interfaces/Vec2.md)
+
+The offset applied to pasted node positions.
+
+##### Returns
+
+[`Vec2`](../interfaces/Vec2.md)
+
 ## Methods
 
 ### clearBuffer()
@@ -81,9 +95,9 @@ readonly `string`[] = `[]`
 
 ### cut()
 
-> **cut**(`nodeIds`, `edgeIds`, `history?`): `void`
+> **cut**(`nodeIds`, `edgeIds`): `void`
 
-Copy the ids into the buffer, then delete them as one undoable transaction.
+Copy the ids into the buffer, then delete them as one undoable entry.
 
 #### Parameters
 
@@ -94,10 +108,6 @@ readonly `string`[]
 ##### edgeIds
 
 readonly `string`[]
-
-##### history?
-
-[`GraphHistory`](GraphHistory.md)
 
 #### Returns
 
@@ -107,9 +117,9 @@ readonly `string`[]
 
 ### delete()
 
-> **delete**(`nodeIds`, `edgeIds`, `history?`): `void`
+> **delete**(`nodeIds`, `edgeIds`): `void`
 
-Delete the given ids as one undoable transaction. Buffer is left untouched.
+Delete the given ids as one undoable entry. Buffer is left untouched.
 
 #### Parameters
 
@@ -121,10 +131,6 @@ readonly `string`[]
 
 readonly `string`[]
 
-##### history?
-
-[`GraphHistory`](GraphHistory.md)
-
 #### Returns
 
 `void`
@@ -133,21 +139,33 @@ readonly `string`[]
 
 ### paste()
 
-> **paste**(`history?`): [`PasteResult`](../interfaces/PasteResult.md)
+> **paste**(): [`PasteResult`](../interfaces/PasteResult.md)
 
 Insert the buffer with fresh ids (collision-free) and a position offset, as
-one undoable transaction. Only buffered edges whose **both** endpoints were
+one undoable entry. Only buffered edges whose **both** endpoints were
 also buffered are pasted, with endpoints remapped to the new node ids.
 `parentId` is remapped when the parent was pasted too, else dropped.
 
 Returns the new ids so the caller can re-select the pasted items.
 
-#### Parameters
-
-##### history?
-
-[`GraphHistory`](GraphHistory.md)
-
 #### Returns
 
 [`PasteResult`](../interfaces/PasteResult.md)
+
+***
+
+### setPasteOffset()
+
+> **setPasteOffset**(`offset`): `void`
+
+Change the offset applied to pasted node positions (from the next paste).
+
+#### Parameters
+
+##### offset
+
+[`Vec2`](../interfaces/Vec2.md)
+
+#### Returns
+
+`void`

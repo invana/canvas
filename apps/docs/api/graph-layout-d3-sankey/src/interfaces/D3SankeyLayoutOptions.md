@@ -135,6 +135,18 @@ Column rectangle width in pixels. Default `24` (d3's default).
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](../../../canvas/src/interfaces/LayoutDataRunOptions.md).
+
+#### Inherited from
+
+[`LayoutOptions`](../../../canvas/src/interfaces/LayoutOptions.md).[`onData`](../../../canvas/src/interfaces/LayoutOptions.md#ondata)
+
+***
+
 ### size?
 
 > `optional` **size?**: \[`number`, `number`\]

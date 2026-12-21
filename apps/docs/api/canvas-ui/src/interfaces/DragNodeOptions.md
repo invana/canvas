@@ -23,9 +23,9 @@ The serialisable subset of `DragNodeBehaviourOptions` this editor produces.
 
 ***
 
-### pinOnRelease?
+### lockOnRelease?
 
-> `optional` **pinOnRelease?**: `boolean`
+> `optional` **lockOnRelease?**: `boolean`
 
 ***
 

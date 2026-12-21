@@ -302,7 +302,20 @@ export function createOperationLog<T>(opts: OperationLogOptions<T> = {}): Operat
 
   const indexOf = (id: string): number => entries.findIndex((e) => e.id === id);
 
-  return {
+  /** The applied entry `takeBack` may reverse, or `null` with nothing to do. */
+  function takeable(entryId: string): LogEntry | null {
+    if (open || replaying) return null;
+    const i = indexOf(entryId);
+    if (i < 0 || i >= cursor) return null;
+    const entry = entries[i]!;
+    if (entry.coalesced || !isUndoable(entry)) return null;
+    for (const part of entry.parts) {
+      if (part.kind === 'data' && !sources.get(part.sourceId)?.recordsReplay) return null;
+    }
+    return entry;
+  }
+
+  const log: OperationLog = {
     registerSource(adapter) {
       sources.set(adapter.sourceId, adapter);
       return () => {
@@ -421,6 +434,32 @@ export function createOperationLog<T>(opts: OperationLogOptions<T> = {}): Operat
 
     atLatest: () => cursor === entries.length,
 
+    canTakeBack: (entryId) => takeable(entryId) !== null,
+
+    takeBack(entryId, takeOpts) {
+      const entry = takeable(entryId);
+      if (!entry) return false;
+      const label = entry.title ?? entry.parts.find((p): p is ViewLogPart => p.kind === 'view')?.action ?? 'a change';
+      log.group({ title: `Took back: ${label}`, actor: takeOpts?.actor ?? sessionActor() }, () => {
+        if (open) open.takesBack = entry.id;
+        // Newest part first, as undo runs them. Each write is an ordinary,
+        // recorded one: the view hears an `edit:` action, the source records
+        // the ops it really applies — so the new entry undoes like any other.
+        for (const part of [...entry.parts].reverse()) {
+          if (part.kind === 'view') {
+            if (!part.undoable || !view) continue;
+            const inverse = part.inverse;
+            view.update((draft: T) => {
+              applyPatches(draft as object, inverse as ImmerPatch[]);
+            }, `edit:take-back:${part.action ?? 'update'}`);
+          } else {
+            sources.get(part.sourceId)!.applyOps(part.ops, 'back', { record: true });
+          }
+        }
+      });
+      return true;
+    },
+
     entries(filter?: LogEntryFilter) {
       const applied = entries.slice(0, cursor);
       if (!filter || (filter.actor === undefined && filter.stepId === undefined)) return applied;
@@ -456,4 +495,5 @@ export function createOperationLog<T>(opts: OperationLogOptions<T> = {}): Operat
       entryListeners.clear();
     },
   };
+  return log;
 }

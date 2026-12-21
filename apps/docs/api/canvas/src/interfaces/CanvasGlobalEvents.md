@@ -232,6 +232,12 @@ A zoom **gesture** reported by the renderer (wheel / pinch). `scale` is the reso
 
 A layout run ended. `reason` distinguishes a natural settle from an external stop / abort.
 
+#### fitCamera?
+
+> `optional` **fitCamera?**: `boolean`
+
+The run frames itself (`LayoutRunOptions.fitCamera`) — other fitters stand down.
+
 #### id
 
 > **id**: `string`
@@ -240,9 +246,39 @@ A layout run ended. `reason` distinguishes a natural settle from an external sto
 
 > **layerId**: `string`
 
+#### preserveCamera?
+
+> `optional` **preserveCamera?**: `boolean`
+
+The run was asked to leave the camera alone (`LayoutRunOptions.preserveCamera`).
+
 #### reason?
 
 > `optional` **reason?**: `"settled"` \| `"stopped"` \| `"cancelled"`
+
+***
+
+### layout:run:progress
+
+> **layout:run:progress**: `object`
+
+An off-screen solve advanced — `done` of `total` iterations. Nothing is drawn until `layout:run:tick` / `end`.
+
+#### done
+
+> **done**: `number`
+
+#### id
+
+> **id**: `string`
+
+#### layerId
+
+> **layerId**: `string`
+
+#### total
+
+> **total**: `number`
 
 ***
 
@@ -260,6 +296,12 @@ A layout run started. `nodeCount`/`edgeCount`/`animate` describe the run when th
 
 > `optional` **edgeCount?**: `number`
 
+#### fitCamera?
+
+> `optional` **fitCamera?**: `boolean`
+
+The run frames itself (`LayoutRunOptions.fitCamera`) — other fitters stand down.
+
 #### id
 
 > **id**: `string`
@@ -272,15 +314,29 @@ A layout run started. `nodeCount`/`edgeCount`/`animate` describe the run when th
 
 > `optional` **nodeCount?**: `number`
 
+#### preserveCamera?
+
+> `optional` **preserveCamera?**: `boolean`
+
+The run was asked to leave the camera alone (`LayoutRunOptions.preserveCamera`).
+
 ***
 
 ### layout:run:tick
 
 > **layout:run:tick**: `object`
 
+#### fitCamera?
+
+> `optional` **fitCamera?**: `boolean`
+
 #### id
 
 > **id**: `string`
+
+#### preserveCamera?
+
+> `optional` **preserveCamera?**: `boolean`
 
 #### progress?
 
@@ -322,6 +378,20 @@ the gesture that caused them. See [FrameTick](../../../canvas-store/src/interfac
 ### scene:behaviour:register
 
 > **scene:behaviour:register**: `object`
+
+#### id
+
+> **id**: `string`
+
+***
+
+### scene:behaviour:unregister
+
+> **scene:behaviour:unregister**: `object`
+
+A behaviour was removed via `BehaviourRegistry.unregister` (or `clear`).
+Fires after `scene:behaviour:disable` (when it was enabled) and after the
+behaviour is destroyed — the counterpart of `scene:layer:remove`.
 
 #### id
 

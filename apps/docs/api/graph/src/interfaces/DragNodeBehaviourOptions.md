@@ -90,17 +90,36 @@ is also updated so the declared frame follows the cursor.
 
 ***
 
-### pinOnRelease?
+### lockOnRelease?
 
-> `optional` **pinOnRelease?**: `boolean`
+> `optional` **lockOnRelease?**: `boolean`
 
-When `true`, set `GraphNode.pinned = true` on the dragged node when
+When `true`, set `GraphNode.locked = true` on the dragged node when
 the gesture ends (real drag only — a click that didn't move is a
-no-op). The store's pinned flag is read by layouts (e.g.
-`D3ForceLayout` writes pinned nodes to d3-force's `fx/fy`) so the
+no-op). The store's locked flag is read by layouts (e.g.
+`D3ForceLayout` writes locked nodes to d3-force's `fx/fy`) so the
 node stays where the user dropped it across future layout passes.
-Default `false`. To un-pin a pinned node, call
-`graph.store.setPinned(id, false)` explicitly.
+Default `false`. To unlock a node, call
+`graph.store.setLocked(id, false)` explicitly. Not the pinned set.
+
+***
+
+### modes?
+
+> `optional` **modes?**: readonly `string`[]
+
+Interaction modes (`view.interaction.viewMode` values) this behaviour is live
+in. Omitted = every mode. An enabled behaviour outside its modes is
+suspended — its `onDisable` runs, `enabled` is unchanged — and resumes when
+the mode comes back. E.g. `modes: ['connect']` on an edge-drawing behaviour
+makes the modeller's Connect tool switch it on and off with no host wiring.
+A `'!'` entry excludes a mode: `modes: ['!hand']` is live in every mode but
+`'hand'`. Positive and `'!'` entries combine — listed modes, minus the
+excluded ones.
+
+#### Inherited from
+
+[`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`modes`](../../../canvas/src/interfaces/BehaviourOptions.md#modes)
 
 ***
 

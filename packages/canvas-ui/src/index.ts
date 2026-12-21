@@ -1297,6 +1297,13 @@ export type { ElementCardProps, ElementCardSize, ElementPopoverProps, ElementEdi
 export { ChangesViewPanel, ChangesCount, UNSAVED_SAVE_COMMAND } from './view-panels/changes';
 export type { ChangesViewPanelProps } from './view-panels/changes';
 
+// ─── Change steps ────────────────────────────────────────────────────────────
+// What was done, as steps, each taken back on its own: `ChangeStepsViewPanel`
+// draws any list (a host's draft), `BoardChangesViewPanel` the board's own over
+// `canvas.history` (Explorer's Changes while exploring).
+export { BoardChangesViewPanel, ChangeStepsViewPanel } from './view-panels/change-steps';
+export type { BoardChangesViewPanelProps, ChangeStep, ChangeStepsViewPanelProps } from './view-panels/change-steps';
+
 // ─── Per-type styling ────────────────────────────────────────────────────────
 // Colour · label key · size/width for every node/edge **type the canvas is
 // painting**, read reactively from `useDerivedSchema`. Controlled for

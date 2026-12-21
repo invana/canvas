@@ -70,6 +70,34 @@ instance's editor without an `instanceof` ladder.
 
 ***
 
+### onData
+
+> **onData**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active (throttle,
+keep the camera). Mutable: the wiring reads it on every data change.
+
+#### Inherited from
+
+[`Layout`](../../../canvas/src/classes/Layout.md).[`onData`](../../../canvas/src/classes/Layout.md#ondata)
+
+***
+
+### runOptions
+
+> **runOptions**: `Readonly`\<[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)\>
+
+Options of the run in flight, or of the last one once it has ended.
+Implementations record them at the top of [apply](#apply), so an `end`
+listener can tell what kind of run just finished — e.g. a fitter skipping
+a [LayoutRunOptions.preserveCamera](../../../canvas/src/interfaces/LayoutRunOptions.md#preservecamera) run.
+
+#### Inherited from
+
+[`Layout`](../../../canvas/src/classes/Layout.md).[`runOptions`](../../../canvas/src/classes/Layout.md#runoptions)
+
+***
+
 ### targetLayerId?
 
 > `readonly` `optional` **targetLayerId?**: `string`
@@ -84,7 +112,7 @@ The layer this layout targets, if declared at construction.
 
 ### apply()
 
-> **apply**(`layer`): `Promise`\<`void`\>
+> **apply**(`layer`, `run?`): `Promise`\<`void`\>
 
 Run the layout against `layer`. Resolves when the simulation settles
 naturally OR is cancelled via `stop()` / a second `apply()` call.
@@ -95,6 +123,10 @@ Lifecycle events (`start` / `tick` / `end`) fire around the run.
 ##### layer
 
 `GraphLayer`
+
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md) = `{}`
 
 #### Returns
 
@@ -140,7 +172,7 @@ JSON-safe copy of those params.
 
 ### setOptions()
 
-> **setOptions**(`patch`): `void`
+> **setOptions**(`patch`, `opts?`): `void`
 
 Merge a force-options patch (deep, so `{ charge: { strength } }` keeps the
 other charge fields) and re-run the simulation so the change takes effect
@@ -155,6 +187,10 @@ Called by `Canvas.update({ layouts: { id: patch } })`.
 ##### patch
 
 `Partial`\<[`D3ForceLayoutOptions`](../interfaces/D3ForceLayoutOptions.md)\>
+
+##### opts?
+
+[`LayoutSetOptions`](../../../canvas/src/interfaces/LayoutSetOptions.md)
 
 #### Returns
 

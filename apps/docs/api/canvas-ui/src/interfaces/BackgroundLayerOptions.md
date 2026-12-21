@@ -5,6 +5,10 @@ emitted as scalar strings (hex / CSS) — the engine's `BackgroundColor` also
 accepts a `{ light, dark }` pair, which is out of scope for the scalar form
 (such values round-trip untouched; see `mapping.ts`).
 
+## Extended by
+
+- [`BackgroundLayerFields`](BackgroundLayerFields.md)
+
 ## Properties
 
 ### alpha?
@@ -17,7 +21,7 @@ accepts a `{ light, dark }` pair, which is out of scope for the scalar form
 
 > `optional` **backgroundColor?**: `string`
 
-Solid backdrop colour painted behind the pattern.
+Solid backdrop colour, or `'inherit'` to follow the theme's surface role.
 
 ***
 
@@ -25,7 +29,7 @@ Solid backdrop colour painted behind the pattern.
 
 > `optional` **color?**: `string`
 
-Pattern foreground colour.
+Pattern foreground colour, or `'inherit'` to follow the theme's pattern role.
 
 ***
 

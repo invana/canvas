@@ -2,9 +2,31 @@
 
 The serialisable subset of `CreateNodeBehaviourOptions` this editor produces.
 
-`CreateNodeBehaviour` exposes no user-tunable scalars: its only options are
-the `createNode` / `onNodeCreate` **callbacks** (out of scope — not
-serialisable) plus the base `targetLayerId` / `enabled` / `shortcuts` (owned
-by the host). So this patch is empty. The editor exists for parity (root
-`CLAUDE.md` rule 12 — every behaviour ships an editor) and as the seam where a
-future scalar option (e.g. a default node `type`) would land.
+`CreateNodeBehaviour`'s own options are `throughGroups` and `throughTypes`; its `createNode` /
+`onNodeCreate` **callbacks** are out of scope (not serialisable) and the base
+`targetLayerId` / `enabled` / `shortcuts` are owned by the host. The base
+`modes` gate is what ties it to the modeller's Add tool.
+
+## Properties
+
+### modes?
+
+> `optional` **modes?**: `string`[]
+
+Interaction modes the behaviour is live in (`BehaviourOptions.modes`); `undefined` = every mode.
+
+***
+
+### throughGroups?
+
+> `optional` **throughGroups?**: `boolean`
+
+A click on an expanded group frame places the node inside it. Default `false`.
+
+***
+
+### throughTypes?
+
+> `optional` **throughTypes?**: `string`[]
+
+Node types a click places a node on, as if a frame (an empty model's frame). Default `[]`.

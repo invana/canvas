@@ -1,6 +1,9 @@
 # Interface: ToolContextValue
 
-Shared modeller state surfaced by [GraphToolProvider](../../../canvas/src/variables/SpecStore.md).
+Shared modeller state surfaced by [GraphToolProvider](../../../canvas/src/variables/SpecStore.md) and `useTool`.
+Backed by the canvas store (`view.interaction.viewMode` + `viewModeArgs.nodeKind`)
+whenever a canvas is reachable; a provider with no canvas below it yet holds
+the values locally until one mounts.
 
 ## Properties
 

@@ -34,6 +34,18 @@ and their last positions are left frozen (the layout never writes them).
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](../../../canvas/src/interfaces/LayoutDataRunOptions.md).
+
+#### Inherited from
+
+[`LayoutOptions`](../../../canvas/src/interfaces/LayoutOptions.md).[`onData`](../../../canvas/src/interfaces/LayoutOptions.md#ondata)
+
+***
+
 ### targetLayerId?
 
 > `optional` **targetLayerId?**: `string`

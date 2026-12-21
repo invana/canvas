@@ -18,6 +18,16 @@
 
 ## Properties
 
+### actor
+
+> **actor**: `string`
+
+Who a recorded change is attributed to when its write names nobody. Free
+text; set it per session (`canvas.actor = 'user:ravi'`). Initialised from
+`CanvasOptions.actor`, default `'user'`.
+
+***
+
 ### behaviours
 
 > `readonly` **behaviours**: [`BehaviourRegistry`](BehaviourRegistry.md)
@@ -27,6 +37,20 @@
 ### camera
 
 > **camera**: [`Camera`](Camera.md)
+
+***
+
+### commands
+
+> `readonly` **commands**: [`CommandRegistry`](CommandRegistry.md)\<`Canvas`, [`EngineCommandMap`](../interfaces/EngineCommandMap.md)\>
+
+Named commands (`'camera.fit'`, `'view.lock'`, …) run against this canvas —
+what serialised UI such as toolbars dispatches through. Holds the
+engine built-ins from construction (see `builtinCommands.ts`); domain
+packages and apps register their own. Typed with [EngineCommandMap](../interfaces/EngineCommandMap.md):
+those names' args are checked at compile time, any other name takes
+`unknown`. A subclass that registers more redeclares it with a wider map
+(`GraphCanvas`).
 
 ***
 
@@ -57,6 +81,34 @@ before any behaviour registers, and handed to every participant as
 
 ***
 
+### history
+
+> `readonly` **history**: [`HistoryView`](../interfaces/HistoryView.md)
+
+The record: **one operation log** of what changed, who changed it, and how
+to take it back (RFC `feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`).
+Written only by the canvas — nobody writes to it directly.
+
+What enters it (G5):
+- **undoable** — a user edit to the definition: an [update](#update) whose
+  action starts with `edit:` (`canvas.update(patch, 'edit:toolbars')`),
+  its `definition/*` patches only; and every recorded data write of an
+  attached data source (a `GraphLayer`'s `store.applyDelta` and the store
+  writers that wrap it);
+- **recorded, skipped by plain undo** — selection, focus, inspect and
+  camera-intent changes;
+- **not recorded** — programmatic config (a React root's `config` prop, a
+  `<Toolbar>` mount), camera, hover, layout progress, and derived
+  writes (`store.internal`).
+
+Undo is linear across actors and across data and view: it takes back the
+newest undoable entry. Reverting a definition edit re-applies the reverted
+`layers` / `behaviours` / `layouts` slices to the live instances, so what's
+drawn follows the store. Every entry carries an `actor` (see
+[actor](#actor)); read them with `history.entries({ actor })`.
+
+***
+
 ### id
 
 > `readonly` **id**: `string`
@@ -81,6 +133,34 @@ before any behaviour registers, and handed to every participant as
 
 ***
 
+### playbook
+
+> `readonly` **playbook**: [`Playbook`](../interfaces/Playbook.md)\<[`CanvasConfig`](../interfaces/CanvasConfig.md)\>
+
+The script: a list of JSON steps and a position (RFC
+`feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`, G8).
+`addStep(json)` only appends — the canvas doesn't change until a step is
+moved to. `next()` validates the step (a bad one writes nothing), writes
+its `data` (through the named source's `applyDelta`), `settings`
+(`update`, as an `edit:` change) and `view` (select / focus / inspect /
+camera intent) as **one** [history](#history) entry tagged with the step, runs
+its `do` verbs (`commands.runAsync`, each awaited), then waits for the
+canvas to settle. `previous()` takes the step back; `next()` again replays
+it. Steps are plain JSON, so an engine or assistant can send them.
+
+#### Example
+
+```ts
+canvas.playbook.addStep({
+  id: 'narrow', title: 'Only the Thénardiers',
+  data: { hidden: { nodeIds: ['Javert', 'Fantine'] } },
+  view: { focus: { ids: ['Thenardier', 'MmeThenardier'] }, camera: 'focus' },
+});
+await canvas.playbook.next();
+```
+
+***
+
 ### store
 
 > `readonly` **store**: [`CanvasStore`](../../../canvas-store/src/interfaces/CanvasStore.md)
@@ -91,9 +171,31 @@ serialisable config**: [update](#update) writes it and [get](#get) reads it (no
 parallel `this.config`). Readers subscribe to slices via `useStore`/`select`.
 
 The store owns `view`, `data`, `events` (the one canvas-wide bus — [events](#events)
-*is* `store.events`), `theme`, and `history`.
+*is* `store.events`) and `theme`. Undo for the definition is [history](#history).
 
 ## Accessors
+
+### autoFitArmed
+
+#### Get Signature
+
+> **get** **autoFitArmed**(): `boolean`
+
+Whether `config.fitOnLoad` has armed the engine's auto-fitter — i.e. whether
+**this canvas already owns framing**.
+
+Read it before fitting the camera from outside the engine (a layout wrapper,
+an app shell). The auto-fitter frames on the same `layout:run:end` a layout
+consumer would, using the union of *every* world layer's bounds; a second
+owner writing the transform with a different padding lands as an extra
+visible hop after the graph has already settled. The engine is the better
+owner of the two — it is the only one that can see the other layers.
+
+##### Returns
+
+`boolean`
+
+***
 
 ### currentMessage
 
@@ -324,7 +426,7 @@ is empty. Unlike raster export this works headless (no GPU renderer needed).
 
 ### fitView()
 
-> **fitView**(`padding?`): `void`
+> **fitView**(`padding?`, `opts?`): `void`
 
 Fit the camera to all content — zoom + centre so every world layer's content
 fits the viewport (the "zoom to extent" action; the same
@@ -339,9 +441,26 @@ No-op when there's nothing with real extent to fit.
 
 Screen-px margin around the content. Default `80`.
 
+##### opts?
+
+[`FitViewOptions`](../interfaces/FitViewOptions.md) = `{}`
+
+`maxZoom` caps the zoom (a small graph keeps its drawn
+                size); `minZoom` floors it, and content that would need
+                less is shown at the floor, placed by `align` — `'start'`
+                puts its top-left at the padding on the axes it overflows.
+                See [FitViewOptions](../interfaces/FitViewOptions.md). Default: neither.
+
 #### Returns
 
 `void`
+
+#### Example
+
+```ts
+canvas.fitView(60, { minZoom: 0.75, align: 'start' }); // readable, first frame top-left
+canvas.fitView(80, { maxZoom: 1 });                     // never blow a small graph up
+```
 
 ***
 
@@ -468,6 +587,27 @@ context and the layer/behaviour registries on top of it.
 
 ***
 
+### layoutsRunBy()
+
+> `protected` **layoutsRunBy**(`_patch`): `ReadonlySet`\<`string`\>
+
+The layouts a config write will run by itself, so their `setOptions` must
+not re-run them as well — one switch, one run, with that run's options.
+The base canvas runs nothing on a write; `GraphCanvas` answers the
+`activeLayout` the write names, which it re-wires and runs.
+
+#### Parameters
+
+##### \_patch
+
+[`CanvasConfig`](../interfaces/CanvasConfig.md)
+
+#### Returns
+
+`ReadonlySet`\<`string`\>
+
+***
+
 ### redraw()
 
 > **redraw**(): `void`
@@ -500,9 +640,29 @@ the layout settles; the layout step is skipped when no `activeLayout` is set.
 
 ***
 
+### runActiveLayout()
+
+> **runActiveLayout**(`run?`): `Promise`\<`void`\>
+
+Re-run the **active** layout (`definition.activeLayout`) with per-run
+options. The engine side of `CanvasContext.runActiveLayout`; resolves
+immediately when no layout is active.
+
+#### Parameters
+
+##### run?
+
+[`LayoutRunOptions`](../interfaces/LayoutRunOptions.md)
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
 ### runLayout()
 
-> **runLayout**(`id`): `Promise`\<`void`\>
+> **runLayout**(`id`, `run?`): `Promise`\<`void`\>
 
 Run a registered layout against the layer named by its `targetLayerId`.
 No-op if the layout or its target layer isn't found. Layouts run against
@@ -513,6 +673,17 @@ data, so call this after the target layer has data.
 ##### id
 
 `string`
+
+##### run?
+
+[`LayoutRunOptions`](../interfaces/LayoutRunOptions.md)
+
+Per-run behaviour (anchor node, leave the camera alone) — see
+           [LayoutRunOptions](../interfaces/LayoutRunOptions.md). Forwarded to `layout.apply`, and
+           `preserveCamera` / `fitCamera` are stamped on this run's
+           `layout:run:*` events so the other fitters can skip it. With
+           `fitCamera`, this method itself moves the camera with the run's
+           position transition (see `LayoutRunOptions.fitCamera`).
 
 #### Returns
 
@@ -607,7 +778,7 @@ pixi's ticker calls `tick` automatically.
 
 ### update()
 
-> **update**(`patch`): `void`
+> **update**(`patch`, `action?`): `void`
 
 Apply a JSON config patch. Writes `store.view.definition` (the source of
 truth) and pushes each layer/behaviour slice to that instance's `setOptions`,
@@ -623,6 +794,15 @@ imperatively (`canvas.layers.add(new XLayer({ id }))`).
 ##### patch
 
 [`CanvasConfig`](../interfaces/CanvasConfig.md)
+
+##### action?
+
+`string` = `'canvas:update'`
+
+Names the write on the store's change stream. An action that
+  starts with `edit:` marks a **user edit** (a Studio editor's apply), which
+  [history](#history) records so it can be undone; the default
+  `'canvas:update'` is programmatic config and is not recorded.
 
 #### Returns
 

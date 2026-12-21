@@ -1,14 +1,13 @@
 # Function: createNodeFormToOptions()
 
-> **createNodeFormToOptions**(`_f`): [`CreateNodeOptions`](../interfaces/CreateNodeOptions.md)
+> **createNodeFormToOptions**(`f`): [`CreateNodeOptions`](../interfaces/CreateNodeOptions.md)
 
 Inverse of [optionsToForm](createNodeOptionsToForm.md): fold the flat fields back to a serialisable
-[CreateNodeOptions](../interfaces/CreateNodeOptions.md) patch. A no-op — the behaviour has no serialisable
-scalars to round-trip.
+[CreateNodeOptions](../interfaces/CreateNodeOptions.md) patch. An empty `modes` group clears the gate.
 
 ## Parameters
 
-### \_f
+### f
 
 [`CreateNodeFields`](../interfaces/CreateNodeFields.md)
 

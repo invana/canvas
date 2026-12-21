@@ -8,7 +8,7 @@ A fresh element of the requested kind, placed near the card's top-left.
 
 ### type
 
-`"image"` \| `"text"` \| `"circle"` \| `"rect"` \| `"line"`
+`"image"` \| `"text"` \| `"circle"` \| `"rect"` \| `"line"` \| `"icon"`
 
 ### id
 

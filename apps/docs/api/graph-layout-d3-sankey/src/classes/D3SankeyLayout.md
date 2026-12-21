@@ -70,6 +70,34 @@ instance's editor without an `instanceof` ladder.
 
 ***
 
+### onData
+
+> **onData**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active (throttle,
+keep the camera). Mutable: the wiring reads it on every data change.
+
+#### Inherited from
+
+[`Layout`](../../../canvas/src/classes/Layout.md).[`onData`](../../../canvas/src/classes/Layout.md#ondata)
+
+***
+
+### runOptions
+
+> **runOptions**: `Readonly`\<[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)\>
+
+Options of the run in flight, or of the last one once it has ended.
+Implementations record them at the top of [apply](#apply), so an `end`
+listener can tell what kind of run just finished — e.g. a fitter skipping
+a [LayoutRunOptions.preserveCamera](../../../canvas/src/interfaces/LayoutRunOptions.md#preservecamera) run.
+
+#### Inherited from
+
+[`Layout`](../../../canvas/src/classes/Layout.md).[`runOptions`](../../../canvas/src/classes/Layout.md#runoptions)
+
+***
+
 ### targetLayerId?
 
 > `readonly` `optional` **targetLayerId?**: `string`
@@ -84,17 +112,25 @@ The layer this layout targets, if declared at construction.
 
 ### apply()
 
-> **apply**(`layer`): `Promise`\<`void`\>
+> **apply**(`layer`, `run?`): `Promise`\<`void`\>
 
 Run the layout against `layer`. Resolves once positions and per-edge
 hints have been written. Lifecycle events fire in order:
 `start` → `tick` (once) → `end`.
+
+`run` is recorded on [runOptions](../../../graph-layout-geometric/src/classes/GeometricLayout.md#runoptions); anchoring is not supported — a
+sankey's columns are fixed by the flow, so there is nothing to re-flow
+around one node.
 
 #### Parameters
 
 ##### layer
 
 `GraphLayer`
+
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md) = `{}`
 
 #### Returns
 
@@ -128,17 +164,21 @@ JSON-safe copy of those params.
 
 ### setOptions()
 
-> **setOptions**(`_patch`): `void`
+> **setOptions**(`_patch`, `_opts?`): `void`
 
 Live-reconfigure. Called by `Canvas.update({ layouts: { id: patch } })`.
-Default no-op; iterative layouts (e.g. `D3ForceLayout`) override to merge
-the patch and re-heat a running simulation.
+Default no-op; layouts override to merge the patch and, unless
+`opts.rerun` is `false`, re-run so the change shows.
 
 #### Parameters
 
 ##### \_patch
 
 `unknown`
+
+##### \_opts?
+
+[`LayoutSetOptions`](../../../canvas/src/interfaces/LayoutSetOptions.md)
 
 #### Returns
 

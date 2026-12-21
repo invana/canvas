@@ -4,9 +4,9 @@
 
 ### items
 
-> **items**: [`ToolbarToggleItem`](ToolbarToggleItem.md)[]
+> **items**: [`ToolbarToggleControl`](ToolbarToggleControl.md)[]
 
-Toolbar toggle items — spread into a **single** shared `<ToolbarItems>`.
+Toolbar toggle items — spread into a **single** shared `<ToolbarControls>`.
 
 ***
 

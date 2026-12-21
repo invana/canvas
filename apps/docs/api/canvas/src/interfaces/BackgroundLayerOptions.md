@@ -16,7 +16,8 @@ Pattern alpha 0–1. Default `0.6`.
 
 > `optional` **backgroundColor?**: [`BackgroundColor`](../type-aliases/BackgroundColor.md)
 
-Solid-fill colour painted behind the pattern. Same accepted forms as `color`.
+Solid-fill colour painted behind the pattern. Same accepted forms as
+[color](#color). Default `'inherit'` — follows [surfaceRole](#surfacerole).
 
 ***
 
@@ -25,7 +26,8 @@ Solid-fill colour painted behind the pattern. Same accepted forms as `color`.
 > `optional` **color?**: [`BackgroundColor`](../type-aliases/BackgroundColor.md)
 
 Pattern foreground colour (dot / line / grid colour). Accepts `0xRRGGBB`,
-a CSS string, or a `{ light, dark }` pair resolved against `mode`.
+a CSS string, `'inherit'`, or a `{ light, dark }` pair resolved against
+`mode`. Default `'inherit'` — follows [patternRole](#patternrole).
 
 ***
 
@@ -58,9 +60,14 @@ Default `0.5` (hidden below 50% zoom).
 
 > `optional` **mode?**: [`BackgroundMode`](../type-aliases/BackgroundMode.md)
 
-How `{ light, dark }` colour variants are resolved. `'auto'` (default)
-follows the active theme on `ctx.theme`; `'light'` / `'dark'` pin
-explicitly. Has no effect when both colours are plain scalars.
+Which half of a `{ light, dark }` colour pair is used, and which built-in
+fallback paints before any theme is published. `'auto'` (default) follows
+the active theme on `ctx.theme`; `'light'` / `'dark'` pin explicitly.
+
+It does **not** select a palette variant: the published `ResolvedTheme`
+carries one kind's palette, so an `'inherit'` colour always resolves to the
+theme's own kind regardless of this setting. Has no effect on plain
+scalars.
 
 ***
 
@@ -68,9 +75,9 @@ explicitly. Has no effect when both colours are plain scalars.
 
 > `optional` **patternRole?**: `string`
 
-Palette role read for the pattern (dots / grid / lines) colour on
-`'theme:change'`. Falls back to `'stroke'` when the role is absent but
-`'stroke'` is present; otherwise [color](#color) stands. Default `'divider'`.
+Palette role the pattern (dots / grid / lines) reads when [color](#color) is
+`'inherit'` (the default), falling back to `'stroke'` when the role is
+absent from the palette. Default `'divider'`.
 
 ***
 
@@ -102,9 +109,11 @@ Tile cell spacing, in *texture pixels*. Default `12`.
 
 > `optional` **surfaceRole?**: `string`
 
-Palette role read for the solid backdrop colour on `'theme:change'`. When
-the published theme's palette carries this role, it overrides
-[backgroundColor](#backgroundcolor); otherwise the option stands. Default `'surface'`.
+Palette role the solid backdrop reads when [backgroundColor](#backgroundcolor) is
+`'inherit'` (the default). Default `'surface'`.
+
+The role is only consulted for an `'inherit'` value — a pinned colour is
+never overridden, and no role name can reach past it.
 
 ***
 

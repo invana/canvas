@@ -154,6 +154,22 @@ Reheat alpha for incremental streaming adds (only with `animate: false`).
 
 ***
 
+### separateGroups?
+
+> `optional` **separateGroups?**: `object`
+
+Group-frame separation — pushes overlapping group frames apart.
+
+#### padding?
+
+> `optional` **padding?**: `number`
+
+#### strength?
+
+> `optional` **strength?**: `number`
+
+***
+
 ### velocityDecay?
 
 > `optional` **velocityDecay?**: `number`

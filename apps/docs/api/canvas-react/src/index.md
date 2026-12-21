@@ -4,10 +4,13 @@
 
 - [ApplicableLayout](interfaces/ApplicableLayout.md)
 - [CanvasConfig](interfaces/CanvasConfig.md)
+- [CommandRef](interfaces/CommandRef.md)
+- [CommandState](interfaces/CommandState.md)
 - [ContextMenuState](interfaces/ContextMenuState.md)
 - [DownloadImageExportOptions](interfaces/DownloadImageExportOptions.md)
 - [EntityEditorTarget](interfaces/EntityEditorTarget.md)
 - [GraphEventMap](interfaces/GraphEventMap.md)
+- [ToolbarSlots](interfaces/ToolbarSlots.md)
 - [ToolContextValue](interfaces/ToolContextValue.md)
 - [UseCameraResult](interfaces/UseCameraResult.md)
 - [UseCanvasImageExportResult](interfaces/UseCanvasImageExportResult.md)
@@ -16,10 +19,10 @@
 - [UseClipboardOptions](interfaces/UseClipboardOptions.md)
 - [UseClipboardResult](interfaces/UseClipboardResult.md)
 - [UseContextMenuResult](interfaces/UseContextMenuResult.md)
-- [UseDrawHistoryResult](interfaces/UseDrawHistoryResult.md)
 - [UseEdgeTypeOptions](interfaces/UseEdgeTypeOptions.md)
 - [UseEdgeTypeResult](interfaces/UseEdgeTypeResult.md)
 - [UseEditorSectionOptions](interfaces/UseEditorSectionOptions.md)
+- [UseElementScreenRectOptions](interfaces/UseElementScreenRectOptions.md)
 - [UseEntityEditorOptions](interfaces/UseEntityEditorOptions.md)
 - [UseFitContentResult](interfaces/UseFitContentResult.md)
 - [UseGraphEventOptions](interfaces/UseGraphEventOptions.md)
@@ -35,6 +38,7 @@
 - [UseLayoutsSectionOptions](interfaces/UseLayoutsSectionOptions.md)
 - [UseLockOptions](interfaces/UseLockOptions.md)
 - [UseLockResult](interfaces/UseLockResult.md)
+- [UsePlaybookResult](interfaces/UsePlaybookResult.md)
 - [UseSelectionOptions](interfaces/UseSelectionOptions.md)
 - [UseSelectionResult](interfaces/UseSelectionResult.md)
 - [UseSelectModeOptions](interfaces/UseSelectModeOptions.md)
@@ -60,7 +64,6 @@
 - [DEFAULT\_EDGE\_TYPE\_LABELS](variables/DEFAULT_EDGE_TYPE_LABELS.md)
 - [DEFAULT\_EDGE\_TYPES](variables/DEFAULT_EDGE_TYPES.md)
 - [GraphCanvasContext](variables/GraphCanvasContext.md)
-- [HistoryContext](variables/HistoryContext.md)
 - [ToolContext](variables/ToolContext.md)
 
 ## Functions
@@ -70,46 +73,100 @@
 - [hasWebGL](functions/hasWebGL.md)
 - [hasWebGPUApi](functions/hasWebGPUApi.md)
 - [resolveRenderPreference](functions/resolveRenderPreference.md)
+- [toolbarSlots](functions/toolbarSlots.md)
+- [useBehaviourInstance](functions/useBehaviourInstance.md)
 - [useBehaviourRegistration](functions/useBehaviourRegistration.md)
 - [useCamera](functions/useCamera.md)
 - [useCanvas](functions/useCanvas.md)
 - [useCanvasEvent](functions/useCanvasEvent.md)
+- [useCanvasGraphClipboard](functions/useCanvasGraphClipboard.md)
 - [useCanvasImageExport](functions/useCanvasImageExport.md)
 - [useCanvasMessage](functions/useCanvasMessage.md)
 - [useCanvasStateJson](functions/useCanvasStateJson.md)
 - [useClearGraph](functions/useClearGraph.md)
 - [useClipboard](functions/useClipboard.md)
+- [useCommandStates](functions/useCommandStates.md)
 - [useContextMenu](functions/useContextMenu.md)
-- [useDrawHistory](functions/useDrawHistory.md)
 - [useEdgeType](functions/useEdgeType.md)
-- [useEditorSection](functions/useEditorSection.md)
+- [~~useEditorSection~~](functions/useEditorSection.md)
+- [useElementScreenRect](functions/useElementScreenRect.md)
 - [useEntityEditor](functions/useEntityEditor.md)
 - [useFitContent](functions/useFitContent.md)
 - [useGraphCanvas](functions/useGraphCanvas.md)
 - [useGraphCanvasOptions](functions/useGraphCanvasOptions.md)
 - [useGraphCanvasUpdate](functions/useGraphCanvasUpdate.md)
+- [useGraphClipboard](functions/useGraphClipboard.md)
 - [useGraphEvent](functions/useGraphEvent.md)
+- [useGraphStore](functions/useGraphStore.md)
 - [useGrid](functions/useGrid.md)
 - [useHistory](functions/useHistory.md)
-- [useHistorySection](functions/useHistorySection.md)
+- [useHistoryEntries](functions/useHistoryEntries.md)
+- [~~useHistorySection~~](functions/useHistorySection.md)
 - [useHoverElementPreview](functions/useHoverElementPreview.md)
 - [useInspectTarget](functions/useInspectTarget.md)
 - [useLayout](functions/useLayout.md)
-- [useLayoutsSection](functions/useLayoutsSection.md)
+- [~~useLayoutsSection~~](functions/useLayoutsSection.md)
 - [useLock](functions/useLock.md)
+- [usePlaybook](functions/usePlaybook.md)
 - [useResolvedCanvas](functions/useResolvedCanvas.md)
 - [useSelection](functions/useSelection.md)
 - [useSelectMode](functions/useSelectMode.md)
 - [useStore](functions/useStore.md)
-- [useStyleEditorSection](functions/useStyleEditorSection.md)
+- [~~useStyleEditorSection~~](functions/useStyleEditorSection.md)
 - [useTool](functions/useTool.md)
+- [useToolbars](functions/useToolbars.md)
+- [useToolbarSlot](functions/useToolbarSlot.md)
+- [useUnsavedChanges](functions/useUnsavedChanges.md)
+- [useUnsavedGuard](functions/useUnsavedGuard.md)
 - [useViewContext](functions/useViewContext.md)
 - [useViewData](functions/useViewData.md)
-- [useViewSection](functions/useViewSection.md)
+- [~~useViewSection~~](functions/useViewSection.md)
 - [useViewTarget](functions/useViewTarget.md)
 - [useZoom](functions/useZoom.md)
 
 ## References
+
+### APP\_MODE\_COMMAND
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppModeOption
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppModes
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppModeSpec
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppModesProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppToolKeys
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### AppToolKeysProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
 
 ### BackgroundLayer
 
@@ -148,6 +205,18 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### CanvasRootProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### CanvasThemeSync
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### CanvasThemeSyncProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -249,37 +318,7 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
-### D3SankeyLayout
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### D3SankeyLayoutProps
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### DensityContourFillLayer
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### DensityContourFillLayerProps
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### DensityContourStrokeLayer
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### DensityContourStrokeLayerProps
+### DESIGN\_KIT\_TOKENS
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -333,6 +372,18 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
+### EdgeLabelLODBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### EdgeLabelLODBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
 ### EdgeLODBehaviour
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
@@ -357,13 +408,13 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
-### ElkLayout
+### EntranceBehaviour
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
-### ElkLayoutProps
+### EntranceBehaviourProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -376,6 +427,30 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### EraseBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### FisheyeBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### FisheyeBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### FocusBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### FocusBehaviourProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -400,18 +475,6 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### GraphClipboardProviderProps
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### GraphHistoryProvider
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### GraphHistoryProviderProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -489,6 +552,12 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
+### inAppMode
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
 ### KeyboardCameraInputBehaviour
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
@@ -496,6 +565,18 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### KeyboardCameraInputBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### KeyboardShortcutsBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### KeyboardShortcutsBehaviourProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -513,6 +594,18 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
+### LanesLayer
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### LanesLayerProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
 ### LassoSelectBehaviour
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
@@ -520,18 +613,6 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### LassoSelectBehaviourProps
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### MapLayer
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### MapLayerProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -556,6 +637,18 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### NodeCentralityBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### NodeLabelLODBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### NodeLabelLODBehaviourProps
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
@@ -609,21 +702,15 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
+### readTokenPalette
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
 ### RenderPreference
 
 Re-exports [RenderPreference](../../canvas/src/type-aliases/RenderPreference.md)
-
-***
-
-### TextLODBehaviour
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
-
-***
-
-### TextLODBehaviourProps
-
-Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 
 ***
 
@@ -646,6 +733,54 @@ Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 ***
 
 ### ThemeBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### ThemeTokenMap
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### Toolbar
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### ToolbarProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### UnsavedChangesBehaviour
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### UnsavedChangesBehaviourProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### UnsavedGhostLayer
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### UnsavedGhostLayerProps
+
+Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
+
+***
+
+### useAppMode
 
 Renames and re-exports [SpecStore](../../canvas/src/variables/SpecStore.md)
 

@@ -20,6 +20,30 @@ anchors — `'boundary'` collapses it onto a single silhouette point).
 
 ***
 
+### canDrop?
+
+> `optional` **canDrop?**: (`source`, `target`) => `boolean`
+
+Whether `target` takes a drop from `source`. A refused target is no drop
+(releasing on it cancels) and wears [dimState](#dimstate) for the whole drag.
+Left out, every node but the source (unless [allowSelfLoop](#allowselfloop)) takes one.
+
+#### Parameters
+
+##### source
+
+`string`
+
+##### target
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### createEdge?
 
 > `optional` **createEdge?**: (`source`, `target`) => [`GraphEdge`](GraphEdge.md)\<`unknown`\>
@@ -44,11 +68,68 @@ or a loop-styled edge when `source === target` (see [allowSelfLoop](#allowselflo
 
 ***
 
+### describeDrop?
+
+> `optional` **describeDrop?**: (`source`, `target`) => `string` \| [`DrawEdgeDropDescription`](DrawEdgeDropDescription.md)
+
+The tooltip by the cursor while it is over a valid target — what releasing
+does: a sentence, or a bold title over one. `null`: no tooltip.
+
+#### Parameters
+
+##### source
+
+`string`
+
+##### target
+
+`string`
+
+#### Returns
+
+`string` \| [`DrawEdgeDropDescription`](DrawEdgeDropDescription.md)
+
+***
+
+### dimState?
+
+> `optional` **dimState?**: `string`
+
+The state refused targets wear while a line is drawn (with [canDrop](#candrop)). Default `'dimmed'`; `null` dims none.
+
+***
+
+### draftLabel?
+
+> `optional` **draftLabel?**: (`source`, `target`) => `string`
+
+The pill on the line, at its middle, while the cursor is over a valid
+target — what releasing makes (`≡ tag = code`, `POSTED →`). `null`: no pill.
+Also labels a [DrawEdgeBehaviour.setPending](../classes/DrawEdgeBehaviour.md#setpending) line that names none.
+
+#### Parameters
+
+##### source
+
+`string`
+
+##### target
+
+`string`
+
+#### Returns
+
+`string`
+
+***
+
 ### draftStyle?
 
-> `optional` **draftStyle?**: `Partial`\<\{ `alpha`: `number`; `color`: `number`; `dash`: \[`number`, `number`\]; `width`: `number`; \}\>
+> `optional` **draftStyle?**: `Partial`\<\{ `alpha`: `number`; `color`: `number`; `colorRole`: `string`; `dash`: \[`number`, `number`\]; `width`: `number`; \}\>
 
 Rubber-band preview stroke. Defaults to a dashed light-blue line.
+`colorRole` takes the colour from the layer's theme palette (`'accent'`)
+and wins over `color`; the pill and the tooltip's border wear it too.
 
 ***
 
@@ -71,6 +152,25 @@ Default `false` — the developer explicitly enables.
 #### Inherited from
 
 [`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`id`](../../../canvas/src/interfaces/BehaviourOptions.md#id)
+
+***
+
+### modes?
+
+> `optional` **modes?**: readonly `string`[]
+
+Interaction modes (`view.interaction.viewMode` values) this behaviour is live
+in. Omitted = every mode. An enabled behaviour outside its modes is
+suspended — its `onDisable` runs, `enabled` is unchanged — and resumes when
+the mode comes back. E.g. `modes: ['connect']` on an edge-drawing behaviour
+makes the modeller's Connect tool switch it on and off with no host wiring.
+A `'!'` entry excludes a mode: `modes: ['!hand']` is live in every mode but
+`'hand'`. Positive and `'!'` entries combine — listed modes, minus the
+excluded ones.
+
+#### Inherited from
+
+[`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`modes`](../../../canvas/src/interfaces/BehaviourOptions.md#modes)
 
 ***
 
@@ -106,6 +206,14 @@ for conflict warnings. Format is convention-free (`'shift+drag'`,
 
 ***
 
+### sourceState?
+
+> `optional` **sourceState?**: `string`
+
+A node state the source wears while the line is drawn (and while it is pending).
+
+***
+
 ### targetLayerId
 
 > **targetLayerId**: `string`
@@ -115,3 +223,11 @@ Required — the `GraphLayer` id this behaviour draws edges in.
 #### Overrides
 
 [`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md).[`targetLayerId`](../../../canvas/src/interfaces/BehaviourOptions.md#targetlayerid)
+
+***
+
+### targetState?
+
+> `optional` **targetState?**: `string`
+
+A node state the valid target under the cursor wears (and a pending line's target).

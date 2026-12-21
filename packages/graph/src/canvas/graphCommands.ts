@@ -57,6 +57,7 @@ import type { GraphLayer } from '../layer/GraphLayer';
 import type { ClickSelectBehaviour } from '../behaviours/ClickSelectBehaviour';
 import { COLLAPSED_STATE, type EdgePathType } from '../layer/types';
 import type { FilterMode, FilterRule, GraphFilter } from '../filter/types';
+import { elementName, elementsTitle, filterTitle, namesOrCount } from './stepTitles';
 import {
   clearGraphLayer,
   copySelection,
@@ -224,7 +225,9 @@ function currentFilter(layer: GraphLayer): GraphFilter {
  * undoable step named `action`.
  */
 function writeFilter(canvas: Canvas, layer: GraphLayer, filter: GraphFilter, action: FilterAction): void {
-  canvas.update({ layers: { [layer.id]: { filter: jsonClone(filter) } } }, action);
+  const title =
+    action === 'edit:filter:mode' ? `Filter: ${filter.mode === 'hide' ? 'hide' : 'dim'} the rest` : filterTitle(filter);
+  canvas.history.group({ title }, () => canvas.update({ layers: { [layer.id]: { filter: jsonClone(filter) } } }, action));
 }
 
 /**
@@ -559,7 +562,10 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       if (!layer || !type) return;
       const hidden = layer.hiddenTypes;
       hidden[kind] = hidden[kind].includes(type) ? hidden[kind].filter((t) => t !== type) : [...hidden[kind], type];
-      canvas.update({ layers: { [layer.id]: { hiddenTypes: hidden } } }, 'edit:type-visibility');
+      const hiding = hidden[kind].includes(type);
+      canvas.history.group({ title: `${hiding ? 'Hid' : 'Showed'} type ${type}` }, () =>
+        canvas.update({ layers: { [layer.id]: { hiddenTypes: hidden } } }, 'edit:type-visibility'),
+      );
     },
   },
   'graph.redraw': {
@@ -620,11 +626,14 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       const store = graphLayer(canvas, args)?.store;
       if (!store) return;
       const { nodeIds, edgeIds } = targetElements(canvas, args);
-      // One undoable step, however many were hidden.
-      store.batch(() => {
-        for (const id of nodeIds) store.setNodeHidden(id, true);
-        for (const id of edgeIds) store.setEdgeHidden(id, true);
-      });
+      // One undoable step, however many were hidden, named for them.
+      store.batch(
+        () => {
+          for (const id of nodeIds) store.setNodeHidden(id, true);
+          for (const id of edgeIds) store.setEdgeHidden(id, true);
+        },
+        { title: elementsTitle('Hid', store, nodeIds, edgeIds) },
+      );
     },
   },
   'graph.hideType': {
@@ -636,13 +645,16 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       const t = targetType(args);
       if (!store || !t) return;
       // One undoable step, however many share the type.
-      store.batch(() => {
-        if (t.kind === 'node') {
-          for (const n of store.nodes()) if (String(n.type) === t.type) store.setNodeHidden(n.id, true);
-        } else {
-          for (const e of store.edges()) if (String(e.type) === t.type) store.setEdgeHidden(e.id, true);
-        }
-      });
+      store.batch(
+        () => {
+          if (t.kind === 'node') {
+            for (const n of store.nodes()) if (String(n.type) === t.type) store.setNodeHidden(n.id, true);
+          } else {
+            for (const e of store.edges()) if (String(e.type) === t.type) store.setEdgeHidden(e.id, true);
+          }
+        },
+        { title: `Hid every ${t.type}` },
+      );
     },
   },
   'graph.focus': {
@@ -692,8 +704,12 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       const nodeIds = pinTargets(canvas, args, layer);
       if (nodeIds.length === 0) return;
       const pinned = pinnedSet(canvas, layer);
-      if (nodeIds.every((id) => pinned.has(id))) canvas.store.actions.pinned.unpin(layer.id, nodeIds);
-      else canvas.store.actions.pinned.pin(layer.id, nodeIds);
+      const unpin = nodeIds.every((id) => pinned.has(id));
+      const names = namesOrCount(nodeIds.map((id) => elementName(layer.store, 'node', id)), 'node');
+      canvas.history.group({ title: `${unpin ? 'Unpinned' : 'Pinned'} ${names}` }, () => {
+        if (unpin) canvas.store.actions.pinned.unpin(layer.id, nodeIds);
+        else canvas.store.actions.pinned.pin(layer.id, nodeIds);
+      });
       if (onlyPinnedDimmed.has(layer)) applyOnlyPinned(canvas, layer, true);
     },
   },
@@ -727,10 +743,15 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
     run: (canvas, args) => {
       const store = graphLayer(canvas, args)?.store;
       if (!store) return;
-      store.batch(() => {
-        store.showNodes([...store.hiddenNodes()]);
-        store.setEdgesHidden([...store.hiddenEdges()], false);
-      });
+      const nodeIds = [...store.hiddenNodes()];
+      const edgeIds = [...store.hiddenEdges()];
+      store.batch(
+        () => {
+          store.showNodes(nodeIds);
+          store.setEdgesHidden(edgeIds, false);
+        },
+        { title: elementsTitle('Showed', store, nodeIds, edgeIds) },
+      );
     },
   },
   'graph.collapseAll': {

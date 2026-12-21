@@ -1,10 +1,9 @@
 # Function: contentLODOptionsToForm()
 
-> **contentLODOptionsToForm**(`o?`): [`ContentLODOptions`](../interfaces/ContentLODOptions.md)
+> **contentLODOptionsToForm**(`o?`): [`ContentLODFields`](../interfaces/ContentLODFields.md)
 
-Map a content-LOD options patch to the flat [ContentLODFields](../type-aliases/ContentLODFields.md) the
-`@invana/forms` generator renders. Both are `{ minZoom, maxZoom }` — a
-straight pass-through.
+Map a content-LOD options patch to the flat [ContentLODFields](../interfaces/ContentLODFields.md) the
+`@invana/forms` generator renders. `null` (unset) shows as blank.
 
 ## Parameters
 
@@ -14,4 +13,4 @@ straight pass-through.
 
 ## Returns
 
-[`ContentLODOptions`](../interfaces/ContentLODOptions.md)
+[`ContentLODFields`](../interfaces/ContentLODFields.md)

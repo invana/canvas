@@ -1,6 +1,7 @@
 /**
  * The **panel catalog** — the built-in panel bodies, registered by name:
- * `legend` · `styling` · `history` · `element` · `annotations` · `changes` ·
+ * `legend` · `styling` · `history` · `element` · `annotations` · `changes` (the
+ * unsaved content) · `board-changes` (what was done on the board, as steps) ·
  * `export` · `layers` · `filter` (rules on node fields, dim or hide) · `hidden` (the
  * elements hidden by hand) · `find` · `template` · `template-list` · `pinned`. A `PanelSpec` names one in `component` and hands it JSON in
  * `options`; the component spreads those over its view panel's props. A
@@ -16,6 +17,7 @@ import type { GraphCanvas } from '@invana/graph';
 import { useAnnotationsOptional } from '../annotations/AnnotationsProvider';
 import { AnnotationsViewPanel } from '../view-panels/annotations';
 import { ChangesViewPanel, type ChangesViewPanelProps } from '../view-panels/changes';
+import { BoardChangesViewPanel, type BoardChangesViewPanelProps } from '../view-panels/change-steps';
 import { ElementViewPanel, type ElementViewPanelProps } from '../view-panels/element';
 import { ExportViewPanel, type ExportViewPanelProps } from '../view-panels/export';
 import { HistoryViewPanel, type HistoryViewPanelProps } from '../view-panels/history';
@@ -105,6 +107,10 @@ function HiddenPanel({ canvas, options }: PanelComponentProps<Omit<HiddenViewPan
   return <HiddenViewPanel {...options} canvas={canvas as GraphCanvas} />;
 }
 
+function BoardChangesPanel({ canvas, options }: PanelComponentProps<Omit<BoardChangesViewPanelProps, 'canvas'>>): ReactNode {
+  return <BoardChangesViewPanel className="p-2" {...options} canvas={canvas} />;
+}
+
 function FindPanel({ canvas, options, close }: PanelComponentProps<Omit<FindInCanvasViewPanelProps, 'canvas' | 'onClose'>>): ReactNode {
   // Esc closes the panel the way its ✕ does.
   return <FindInCanvasViewPanel className="p-2" {...options} canvas={canvas as GraphCanvas} onClose={close} />;
@@ -130,6 +136,7 @@ export const PANEL_CATALOG: Readonly<Record<string, PanelComponent>> = Object.fr
   element: ElementPanel,
   annotations: AnnotationsPanel,
   changes: ChangesPanel,
+  'board-changes': BoardChangesPanel,
   export: ExportPanel,
   layers: LayersPanel,
   filter: FilterPanel,

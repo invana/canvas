@@ -8,6 +8,8 @@ Part of the pixi-free spec vocabulary — see `docs/renderer-split-design.md`.
 
 - [`CompositeSpec`](CompositeSpec.md)
 - [`ArrowMarkerSpec`](ArrowMarkerSpec.md)
+- [`DiamondMarkerSpec`](DiamondMarkerSpec.md)
+- [`DotMarkerSpec`](DotMarkerSpec.md)
 - [`CircleSpec`](CircleSpec.md)
 - [`EllipseSpec`](EllipseSpec.md)
 - [`RectSpec`](RectSpec.md)

@@ -5,7 +5,8 @@
 Architecture: see `architecture-proposal.md` §2.2.
 
 **Responsibilities**
-  - `register` / `unregister` (with register / destroy lifecycle).
+  - `register` / `unregister` (with register / destroy lifecycle; fires
+    `'scene:behaviour:register'` / `'scene:behaviour:unregister'`).
   - `setEnabled(id, enabled)` — toggles + fires `'scene:behaviour:enable'` /
     `'scene:behaviour:disable'`.
   - Typed `get<T>(id)`.

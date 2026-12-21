@@ -8,23 +8,6 @@
 
 ***
 
-### canvasElement?
-
-> `readonly` `optional` **canvasElement?**: `HTMLCanvasElement`
-
-Optional DOM `<canvas>` element. Used by `hitMode: 'indexed'` to
-apply `cursor: pointer` on shape/connector hover (Pixi's native
-`gfx.cursor` auto-application is bypassed in indexed mode because
-`eventMode = 'none'` skips the federated hit-test walk).
-
-When omitted in indexed mode, hover-cursor styling is a no-op —
-shape/connector hits still emit `pointerover` / `pointerout` events
-to behaviours, just without the cursor feedback. Most consumers
-should pass this; `GraphLayer` forwards `CanvasContext.canvasElement`
-automatically.
-
-***
-
 ### container
 
 > `readonly` **container**: `Container`

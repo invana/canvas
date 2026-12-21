@@ -2,13 +2,9 @@
 
 > **useGrid**(`options?`, `canvas?`): [`UseGridResult`](../interfaces/UseGridResult.md)
 
-Toggle a `BackgroundLayer`'s pattern on/off. "Grid shown" maps to
-`type: 'pattern'`, "hidden" to `type: 'solid'`. Pass `patternType` to force a
-specific pattern (e.g. `'grid'`) when turning it on; otherwise the layer's
-configured pattern is kept.
-
-State is owned by the hook (the background layer emits no option-change event)
-and seeded from `getOptions()` on mount.
+Background grid toggle, through the `background.grid` command — the same
+command a saved toolbar binds to, so a toolbar and a panel always agree.
+`showGrid` follows the definition (every write path), not hook-local state.
 
 ## Parameters
 

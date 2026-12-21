@@ -32,6 +32,8 @@ halos the silhouette but leaves the glyph alone.
 - [`ArcShape`](ArcShape.md)
 - [`CompositeShape`](CompositeShape.md)
 - [`ArrowMarker`](ArrowMarker.md)
+- [`DiamondMarker`](DiamondMarker.md)
+- [`DotMarker`](DotMarker.md)
 
 ## Type Parameters
 

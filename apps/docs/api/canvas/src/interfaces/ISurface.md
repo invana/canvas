@@ -56,6 +56,35 @@ An immediate-mode device for **transient** visuals owned by this layer
 
 ***
 
+### setAlpha()
+
+> **setAlpha**(`alpha`): `void`
+
+Opacity of everything this surface holds, `0`–`1`. `1` is fully opaque and
+is every surface's starting state.
+
+The sibling of [setVisible](#setvisible), which can only answer yes or no. A
+surface that can be *partly* there is what lets one tween fade a whole
+layer — the canvas entrance (`CanvasConfig.entrance`), and later any layer
+dim or cross-fade — without touching a single item's style.
+
+Compounds with per-item alpha rather than replacing it: a half-faded
+surface holding a half-transparent node shows it at a quarter. A backend
+with no notion of group opacity may no-op, in which case the effect is
+silently lost rather than failing.
+
+#### Parameters
+
+##### alpha
+
+`number`
+
+#### Returns
+
+`void`
+
+***
+
 ### setBackdrop()
 
 > **setBackdrop**(`backdrop`): `void`

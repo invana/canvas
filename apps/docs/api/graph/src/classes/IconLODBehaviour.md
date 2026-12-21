@@ -30,6 +30,11 @@
 
 > `protected` **\_enabled**: `boolean`
 
+Whether the behaviour is **live**: the developer's flag ([enabled](#enabled))
+*and* the current interaction mode being one of [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes).
+Subclasses gate their handlers on this (or [isEnabled](#isenabled)); only the base
+writes it.
+
 #### Inherited from
 
 `ContentLODBehaviour._enabled`
@@ -38,7 +43,7 @@
 
 ### \_options
 
-> `protected` **\_options**: [`BehaviourOptions`](../../../canvas/src/interfaces/BehaviourOptions.md)
+> `protected` **\_options**: [`ContentLODBehaviourOptions`](../interfaces/ContentLODBehaviourOptions.md)
 
 The construction options, merged in-place by [setOptions](#setoptions). Named
 `_options` (not `options`) so subclasses that expose a bespoke
@@ -48,6 +53,19 @@ config from here (or from fields re-synced in [onOptionsChanged](#onoptionschang
 #### Inherited from
 
 `ContentLODBehaviour._options`
+
+***
+
+### contentTarget
+
+> `protected` `readonly` **contentTarget**: `ContentLODTarget` = `'nodes'`
+
+The element set this behaviour's band sweeps. `'nodes'` unless a subclass
+gates edge content (`EdgeLabelLODBehaviour`).
+
+#### Inherited from
+
+`ContentLODBehaviour.contentTarget`
 
 ***
 
@@ -71,19 +89,13 @@ config from here (or from fields re-synced in [onOptionsChanged](#onoptionschang
 
 ***
 
-### kind?
+### kind
 
-> `readonly` `optional` **kind?**: `string`
+> `readonly` **kind**: `"icon-lod"` = `'icon-lod'`
 
-Stable **class kind** — a minification-safe discriminator matching the
-`@invana/canvas-ui` settings-editor registry key (e.g. `'drag-pan'`,
-`'wheel-zoom'`). Distinct from [id](EdgeLODBehaviour.md#id) (the per-instance key): all
-`DragPanBehaviour` instances share `kind: 'drag-pan'`. Concrete behaviours
-set it as a class field; left `undefined` on any that haven't, so consumers
-fall back (e.g. to the class name). Lets domain-free tooling resolve an
-instance's editor without an `instanceof` ladder.
+Registry kind — also the key of the one-per-layer claim.
 
-#### Inherited from
+#### Overrides
 
 `ContentLODBehaviour.kind`
 
@@ -134,29 +146,13 @@ from the constructor — subclasses don't need to re-declare.
 
 ## Accessors
 
-### band$
-
-#### Get Signature
-
-> **get** **band$**(): `Readonly`\<[`ZoomBand`](../interfaces/ZoomBand.md)\>
-
-Read-only snapshot of the active zoom band.
-
-##### Returns
-
-`Readonly`\<[`ZoomBand`](../interfaces/ZoomBand.md)\>
-
-#### Inherited from
-
-`ContentLODBehaviour.band$`
-
-***
-
 ### enabled
 
 #### Get Signature
 
 > **get** **enabled**(): `boolean`
+
+The developer's enable flag. A behaviour suspended by its `modes` still reports `true`.
 
 ##### Returns
 
@@ -193,7 +189,7 @@ Does this behaviour currently hold the gesture?
 > **get** `protected` **isEnabled**(): `boolean`
 
 Convenience `if (!enabled) return;` for use inside event handlers
-(without rebinding `this` cost).
+(without rebinding `this` cost). `false` while suspended by `modes`.
 
 ##### Returns
 
@@ -318,13 +314,14 @@ Snapshot of the current (merged) options — seeds a settings editor.
 
 ***
 
-### isNodeExempt()
+### isExempt()
 
-> `protected` **isNodeExempt**(`_id`): `boolean`
+> `protected` **isExempt**(`_id`): `boolean`
 
-Override hook — nodes whose content stays visible **even when the band would
-hide it** (e.g. always-show the most central nodes' labels). Default: no
-exemptions. Consulted only while the band is hiding, so it never over-hides.
+Override hook — elements whose content stays visible **even when the band
+would hide it** (e.g. always-show the most central nodes' labels). Default:
+no exemptions. Consulted only while the band is hiding, so it never
+over-hides.
 
 #### Parameters
 
@@ -338,7 +335,7 @@ exemptions. Consulted only while the band is hiding, so it never over-hides.
 
 #### Inherited from
 
-`ContentLODBehaviour.isNodeExempt`
+`ContentLODBehaviour.isExempt`
 
 ***
 
@@ -390,22 +387,32 @@ Hook fired when the developer enables the behaviour.
 
 ***
 
+### onFullReconcile()
+
+> `protected` **onFullReconcile**(): `void`
+
+Override hook — runs on every **full** reconcile (register / enable / data
+change / option change), after [refreshExemptions](#refreshexemptions). For a subclass that
+also pushes layer-wide config to the renderer (a label-size policy): the
+renderer may not exist at register time, and a data change can mean a
+remounted one, so re-pushing here keeps it current. Default no-op.
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+`ContentLODBehaviour.onFullReconcile`
+
+***
+
 ### onOptionsChanged()
 
-> `protected` **onOptionsChanged**(`_changes`): `void`
+> `protected` **onOptionsChanged**(): `void`
 
-Hook fired after [setOptions](#setoptions) merges a patch (and after any `enabled`
-toggle is applied). Default no-op. Override to apply an option change live:
-a behaviour whose effect is wired in [onEnable](#onenable) (a pixi-viewport
-plugin, a DOM listener) re-arms here; one that caches option values in
-fields re-syncs them from `this._options` here. `changes` is the raw patch;
-`this._options` already holds the merged result.
-
-#### Parameters
-
-##### \_changes
-
-`Partial`\<`TOptions`\>
+A live option patch (band, exemption knobs) re-applies with a full sweep.
+`enabled` is handled by the base `setOptions` before this runs.
 
 #### Returns
 
@@ -457,6 +464,36 @@ behaviours.
 #### Inherited from
 
 `ContentLODBehaviour.reArm`
+
+***
+
+### recordOptions()
+
+> `protected` **recordOptions**(`changes`): `void`
+
+Merge `changes` into the options [getOptions](#getoptions) returns — and nothing
+else: no enable / disable, no mode re-wiring, no [onOptionsChanged](#onoptionschanged).
+
+For subclasses that override [setOptions](#setoptions) with their own apply logic
+and don't call `super`: call this first so `getOptions()` (a settings
+editor's seed, the engine's undo baseline) stays current. Prefer it to
+`super.setOptions` there: the engine routes `enabled` / `modes` through
+the registry itself, and the base's direct `enable()` would pre-empt the
+registry's `scene:behaviour:enable` event.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+`ContentLODBehaviour.recordOptions`
 
 ***
 
@@ -541,8 +578,9 @@ JSON-serialisable options should override and spread `super.serializeDefinition(
 
 > `protected` **setContentVisible**(`renderer`, `id`, `visible`): `void`
 
-Show / hide this behaviour's content kind on one node. Subclasses route to
-the matching renderer toggle (`setShapeTextVisible` / `…Icon…` / `…Image…`).
+Show / hide this behaviour's content kind on one element (a node or an
+edge, per [contentTarget](#contenttarget)). Subclasses route to the matching renderer
+toggle (`setShapeTextVisible` / `setConnectorTextVisible` / `…Icon…` / …).
 
 #### Parameters
 
@@ -568,17 +606,49 @@ the matching renderer toggle (`setShapeTextVisible` / `…Icon…` / `…Image�
 
 ***
 
-### setOptions()
+### setModes()
 
-> **setOptions**(`patch`): `void`
+> **setModes**(`modes`): `void`
 
-Runtime option update — re-applies immediately (a full sweep) if enabled.
+Replace [BehaviourOptions.modes](../../../canvas/src/interfaces/BehaviourOptions.md#modes) and re-evaluate liveness against the
+current interaction mode. `undefined` = live in every mode.
 
 #### Parameters
 
-##### patch
+##### modes
 
-`Partial`\<[`ContentLODBehaviourOptions`](../interfaces/ContentLODBehaviourOptions.md)\>
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+`ContentLODBehaviour.setModes`
+
+***
+
+### setOptions()
+
+> **setOptions**(`changes`): `void`
+
+Merge a serialisable options patch and apply it live. Reflects an `enabled`
+change by enabling/disabling, then calls [onOptionsChanged](#onoptionschanged) so the
+subclass can apply the rest (re-sync cached fields, re-arm a viewport
+plugin, recompute). This is the seam the engine's
+`canvas.update({ behaviours: { [id]: patch } })` path invokes — so a settings
+editor can retune any behaviour without remounting it.
+
+Subclasses with bespoke apply logic (e.g. clearing selection state on a
+mode change) override this and should call `super.setOptions(changes)` first
+to keep `_options` — and thus [getOptions](#getoptions) — coherent.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
 
 #### Returns
 

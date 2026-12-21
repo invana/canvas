@@ -1,9 +1,8 @@
 # Variable: createNodeFields
 
-> `const` **createNodeFields**: `FieldConfig`[] = `[]`
+> `const` **createNodeFields**: `FieldConfig`[]
 
-`@invana/forms` field schema for the CreateNodeBehaviour editor. Empty —
-`CreateNodeBehaviour` has no serialisable scalar options (only the
-`createNode` / `onNodeCreate` callbacks plus host-owned base fields). Kept as
-an exported array so the editor renders and a host can override it once a
-tunable option (e.g. a default node type) is added.
+`@invana/forms` field schema for the CreateNodeBehaviour editor: the
+`throughGroups` switch, the `throughTypes` list and the base `modes` gate.
+The `createNode` / `onNodeCreate` callbacks aren't serialisable and stay
+with the host.

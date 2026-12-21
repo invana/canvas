@@ -34,6 +34,11 @@ What `BehaviourRegistry` sees.
 
 > `protected` **\_enabled**: `boolean`
 
+Whether the behaviour is **live**: the developer's flag ([enabled](#enabled))
+*and* the current interaction mode being one of [BehaviourOptions.modes](../interfaces/BehaviourOptions.md#modes).
+Subclasses gate their handlers on this (or [isEnabled](#isenabled)); only the base
+writes it.
+
 ***
 
 ### \_options
@@ -116,6 +121,8 @@ from the constructor — subclasses don't need to re-declare.
 
 > **get** **enabled**(): `boolean`
 
+The developer's enable flag. A behaviour suspended by its `modes` still reports `true`.
+
 ##### Returns
 
 `boolean`
@@ -147,7 +154,7 @@ Does this behaviour currently hold the gesture?
 > **get** `protected` **isEnabled**(): `boolean`
 
 Convenience `if (!enabled) return;` for use inside event handlers
-(without rebinding `this` cost).
+(without rebinding `this` cost). `false` while suspended by `modes`.
 
 ##### Returns
 
@@ -362,6 +369,32 @@ behaviours.
 
 ***
 
+### recordOptions()
+
+> `protected` **recordOptions**(`changes`): `void`
+
+Merge `changes` into the options [getOptions](#getoptions) returns — and nothing
+else: no enable / disable, no mode re-wiring, no [onOptionsChanged](#onoptionschanged).
+
+For subclasses that override [setOptions](#setoptions) with their own apply logic
+and don't call `super`: call this first so `getOptions()` (a settings
+editor's seed, the engine's undo baseline) stays current. Prefer it to
+`super.setOptions` there: the engine routes `enabled` / `modes` through
+the registry itself, and the base's direct `enable()` would pre-empt the
+registry's `scene:behaviour:enable` event.
+
+#### Parameters
+
+##### changes
+
+`Partial`\<`TOptions`\>
+
+#### Returns
+
+`void`
+
+***
+
 ### register()
 
 > **register**(`ctx`): `void`
@@ -410,6 +443,29 @@ JSON-serialisable options should override and spread `super.serializeDefinition(
 #### Returns
 
 `Record`\<`string`, `unknown`\>
+
+***
+
+### setModes()
+
+> **setModes**(`modes`): `void`
+
+Replace [BehaviourOptions.modes](../interfaces/BehaviourOptions.md#modes) and re-evaluate liveness against the
+current interaction mode. `undefined` = live in every mode.
+
+#### Parameters
+
+##### modes
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IBehaviour`](../interfaces/IBehaviour.md).[`setModes`](../interfaces/IBehaviour.md#setmodes)
 
 ***
 

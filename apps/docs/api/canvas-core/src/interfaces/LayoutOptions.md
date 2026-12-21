@@ -12,6 +12,14 @@ Stable id, used to address the layout in a `LayoutRegistry` / config. Default `'
 
 ***
 
+### onData?
+
+> `optional` **onData?**: [`LayoutDataRunOptions`](LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active. See [LayoutDataRunOptions](LayoutDataRunOptions.md).
+
+***
+
 ### targetLayerId?
 
 > `optional` **targetLayerId?**: `string`

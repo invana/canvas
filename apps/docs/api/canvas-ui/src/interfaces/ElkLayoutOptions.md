@@ -74,11 +74,61 @@ Lay out `parentId` groups as nested containers (compound layout).
 
 ***
 
+### packAspectRatio?
+
+> `optional` **packAspectRatio?**: `number`
+
+The packed block's target width : height.
+
+***
+
+### packGroups?
+
+> `optional` **packGroups?**: `boolean`
+
+Pack the group frames in a block (`rectpacking`) instead of one layered problem.
+
+***
+
+### packSpacing?
+
+> `optional` **packSpacing?**: `number`
+
+The gap between packed frames, px.
+
+***
+
+### packToViewport?
+
+> `optional` **packToViewport?**: `boolean`
+
+Take the block's width : height from the canvas viewport.
+
+***
+
 ### padding?
 
 > `optional` **padding?**: `number`
 
 `elk.padding` — symmetric graph padding (per-side object form omitted).
+
+***
+
+### partition?
+
+> `optional` **partition?**: `object`
+
+Pins each node to a column: the value at `bind`, looked up in `map`
+(value → column). Mirrors the layout's `ValueLookup<number>`; the editor
+round-trips `bind` and `map` only.
+
+#### bind?
+
+> `optional` **bind?**: `string`
+
+#### map?
+
+> `optional` **map?**: `Readonly`\<`Record`\<`string`, `number`\>\>
 
 ***
 

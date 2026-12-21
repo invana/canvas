@@ -98,6 +98,11 @@ Register a Behaviour. Wires it (`behaviour.register(ctx)` + events) now if
 the Canvas is initialised; otherwise it's stored and wired later by
 `registerAll()` (called by `Canvas.init`). Throws on duplicate id.
 
+When wiring throws (the behaviour rejects its context — a missing target
+layer, a second instance of a one-per-layer kind), the entry is removed
+before the error propagates, so a rejected behaviour never shows up in
+[list](#list) and its id stays free.
+
 #### Parameters
 
 ##### behaviour
@@ -148,7 +153,9 @@ Enable / disable a behaviour. Fires the corresponding bus event.
 
 > **unregister**(`id`): `void`
 
-Remove a behaviour. Calls `destroy()`. No-op if not registered.
+Remove a behaviour. Calls `destroy()`, then fires
+`'scene:behaviour:unregister'` (after `'scene:behaviour:disable'` when it
+was enabled). No-op if not registered.
 
 #### Parameters
 

@@ -15,4 +15,4 @@ Behaviour ids disabled while locked (re-enabled on unlock). Default
 
 > `optional` **initialLocked?**: `boolean`
 
-Initial locked state. Default `false`.
+Lock the view once on mount. Default `false`.

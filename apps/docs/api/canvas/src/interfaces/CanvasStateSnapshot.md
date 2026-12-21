@@ -65,11 +65,31 @@ Canvas/scene-level config (background, zoom limits, world bounds, …).
 
 Layer options keyed by instance id (a rendering layer binds a data source).
 
+##### definition.layoutPreset
+
+> **layoutPreset**: [`CanvasLayoutPreset`](CanvasLayoutPreset.md)
+
+The layout preset the layout, edge and layout-option slices were last set
+from, and the options changed over it — `null` when none was applied. The
+expanded slices are what take effect; this names them, for the picker,
+*Reset to preset* and a replayed walkthrough step.
+
 ##### definition.layouts
 
 > **layouts**: `Record`\<`string`, `Record`\<`string`, `unknown`\>\>
 
 Layout options keyed by instance id.
+
+##### definition.pinned
+
+> **pinned**: `Record`\<`string`, readonly `string`[]\>
+
+The **pinned set**: the ids a person pinned, keyed by the graph layer they
+belong to. Saved with the board (it is definition, so every viewer sees it
+and `exportCanvasState` keeps it). Pinning never moves a node: that is the
+position lock, `GraphNode.locked`. An id whose node is not in the data
+stays here and is pinned again when the node returns. Write it through
+`actions.pinned`.
 
 ##### definition.templates
 
@@ -82,6 +102,13 @@ Authored node/edge templates (designer output).
 > **theme**: `Record`\<`string`, `unknown`\>
 
 Theme **config** (registry + active family + mode + accent). The *resolved* theme is derived.
+
+##### definition.toolbars
+
+> **toolbars**: `Record`\<`string`, [`ToolbarSpec`](ToolbarSpec.md)\>
+
+Floating toolbars over the canvas, keyed by panel id. Pure JSON —
+items name commands / icons / widgets by string (see [ToolbarSpec](ToolbarSpec.md)).
 
 #### interaction
 

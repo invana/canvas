@@ -18,6 +18,20 @@
 
 ## Accessors
 
+### isAnimating
+
+#### Get Signature
+
+> **get** **isAnimating**(): `boolean`
+
+Whether an [animateTo](#animateto) glide is currently running.
+
+##### Returns
+
+`boolean`
+
+***
+
 ### scale
 
 #### Get Signature
@@ -82,14 +96,80 @@ Current world-container x in screen pixels. (Where world (0,0) sits.)
 
 ## Methods
 
+### animateTo()
+
+> **animateTo**(`to`, `durationMs?`): `void`
+
+Ease the camera to an absolute transform over `durationMs`, instead of
+snapping to it.
+
+The animated counterpart of [setTransform](#settransform), and the mechanism behind
+`CanvasConfig.fitAnimation`: the first auto-fit of a canvas can glide into
+frame rather than cutting. `x`, `y` and `zoom` are interpolated together on
+one eased curve, so the move reads as a single gesture.
+
+**Any other camera write cancels it.** A user who pans or zooms mid-glide
+owns the camera from that moment — an animation that fought back would be
+the `fitOnResize` mistake in a different costume (`D7`). The tween is also
+dropped, not finished, so `onDone` does not fire.
+
+Requires [tick](#tick) to be called each frame, which `Canvas.tickOnce` does.
+
+#### Parameters
+
+##### to
+
+[`CameraTransformValue`](../interfaces/CameraTransformValue.md)
+
+Target transform. `zoom` is clamped like any other write.
+
+##### durationMs?
+
+Length of the glide. `<= 0` applies `to` immediately.
+
+###### durationMs?
+
+`number`
+
+###### easing?
+
+[`EasingName`](../type-aliases/EasingName.md)
+
+###### onDone?
+
+() => `void`
+
+#### Returns
+
+`void`
+
+***
+
+### cancelAnimation()
+
+> **cancelAnimation**(): `void`
+
+Drop an in-flight [animateTo](#animateto) without finishing it. Called by every
+public transform mutator, so whoever writes last owns the camera.
+
+#### Returns
+
+`void`
+
+***
+
 ### centerOn()
 
-> **centerOn**(`worldX`, `worldY`): `void`
+> **centerOn**(`worldX`, `worldY`, `durationMs?`): `void`
 
 Centre the viewport on a world-space point — pan so `(worldX, worldY)`
 maps to the screen centre, keeping the current zoom. The pan-only
 counterpart to [fitContent](#fitcontent): use it for "focus" / "go to" actions
 that should locate a target without rescaling the view.
+
+By default the pan is applied at once. Pass a positive `durationMs` to
+glide there instead — the move then runs through [animateTo](#animateto), so it
+follows the same rules: eased, and cancelled by any other camera write.
 
 #### Parameters
 
@@ -100,6 +180,22 @@ that should locate a target without rescaling the view.
 ##### worldY
 
 `number`
+
+##### durationMs?
+
+Length of the glide. Absent or `<= 0` pans immediately.
+
+###### durationMs?
+
+`number`
+
+###### easing?
+
+[`EasingName`](../type-aliases/EasingName.md)
+
+###### onDone?
+
+() => `void`
 
 #### Returns
 

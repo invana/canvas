@@ -1,6 +1,6 @@
 # Type Alias: ShapeFillLayer
 
-> **ShapeFillLayer** = \{ `alpha?`: `number`; `color`: `number`; `kind`: `"solid"`; \} \| \{ `alpha?`: `number`; `fit?`: `"cover"` \| `"contain"`; `kind`: `"image"`; `padding?`: `number`; `url`: `string`; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `char`: `string`; `color?`: `number`; `fontFamily?`: `string`; `fontStyle?`: `"normal"` \| `"italic"`; `fontWeight?`: `number` \| `string`; `kind`: `"glyph"`; `sizeRatio?`: `number`; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg"`; `pathD`: `string`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg-url"`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `url`: `string`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
+> **ShapeFillLayer** = \{ `alpha?`: `number`; `color`: `number`; `kind`: `"solid"`; \} \| \{ `alpha?`: `number`; `fit?`: `"cover"` \| `"contain"`; `kind`: `"image"`; `padding?`: `number`; `url`: `string`; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `char`: `string`; `color?`: `number`; `fontFamily?`: `string`; `fontStyle?`: `"normal"` \| `"italic"`; `fontWeight?`: `number` \| `string`; `kind`: `"glyph"`; `rotation?`: `number`; `sizeRatio?`: `number`; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg"`; `pathD`: `string`; `rotation?`: `number`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \} \| \{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg-url"`; `rotation?`: `number`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `url`: `string`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
 
 One layer of a shape's fill. Layers split by role:
 
@@ -80,7 +80,7 @@ aren't on the engine surface — stack a `glyph` / `svg` /
 
 ### Type Literal
 
-\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `char`: `string`; `color?`: `number`; `fontFamily?`: `string`; `fontStyle?`: `"normal"` \| `"italic"`; `fontWeight?`: `number` \| `string`; `kind`: `"glyph"`; `sizeRatio?`: `number`; \}
+\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `char`: `string`; `color?`: `number`; `fontFamily?`: `string`; `fontStyle?`: `"normal"` \| `"italic"`; `fontWeight?`: `number` \| `string`; `kind`: `"glyph"`; `rotation?`: `number`; `sizeRatio?`: `number`; \}
 
 #### alpha?
 
@@ -125,6 +125,15 @@ icon fonts that pack different glyph sets per weight.
 
 Font-rendered character (icon-font codepoint, Unicode symbol, emoji).
 
+#### rotation?
+
+> `readonly` `optional` **rotation?**: `number`
+
+Rotation of the inset about its own centre, in **radians, clockwise from
+up** (a compass course in radians). Default `0`. Applied without
+rebuilding the inset, so it is cheap to change per frame; the shape's
+label and silhouette are not rotated.
+
 #### sizeRatio?
 
 > `readonly` `optional` **sizeRatio?**: `number`
@@ -135,7 +144,7 @@ Size as fraction of the shape's smaller bounds dimension. Default `0.6`.
 
 ### Type Literal
 
-\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg"`; `pathD`: `string`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
+\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg"`; `pathD`: `string`; `rotation?`: `number`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
 
 #### alpha?
 
@@ -158,6 +167,15 @@ SVG path-d. Multiple subpaths (`M...M...`) are supported.
 #### pathD
 
 > `readonly` **pathD**: `string`
+
+#### rotation?
+
+> `readonly` `optional` **rotation?**: `number`
+
+Rotation of the inset about its own centre, in **radians, clockwise from
+up** (a compass course in radians). Default `0`. Applied without
+rebuilding the inset, so it is cheap to change per frame; the shape's
+label and silhouette are not rotated.
 
 #### sizeRatio?
 
@@ -187,7 +205,7 @@ Viewport the path was authored in. Default `{ width: 24, height: 24 }`.
 
 ### Type Literal
 
-\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg-url"`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `url`: `string`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
+\{ `alpha?`: `number`; `anchor?`: [`InsetAnchor`](InsetAnchor.md); `color?`: `number`; `kind`: `"svg-url"`; `rotation?`: `number`; `sizeRatio?`: `number`; `strokeWidth?`: `number`; `url`: `string`; `viewBox?`: \{ `height`: `number`; `width`: `number`; \}; \}
 
 #### alpha?
 
@@ -216,6 +234,15 @@ Use this when a consumer wants to point at their own remote SVG
 usage, prefer an icon-font glyph via `kind: 'glyph'` — the
 library is icon-vendor-agnostic and intentionally has no
 vendor-specific fetch glue.
+
+#### rotation?
+
+> `readonly` `optional` **rotation?**: `number`
+
+Rotation of the inset about its own centre, in **radians, clockwise from
+up** (a compass course in radians). Default `0`. Applied without
+rebuilding the inset, so it is cheap to change per frame; the shape's
+label and silhouette are not rotated.
 
 #### sizeRatio?
 

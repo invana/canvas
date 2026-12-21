@@ -34,7 +34,7 @@ Backing field — assigned in `mount`, cleared in `unmount`.
 
 #### Inherited from
 
-[`BubbleSetsLayer`](../../../graph-layer-bubble-sets/src/classes/BubbleSetsLayer.md).[`_surface`](../../../graph-layer-bubble-sets/src/classes/BubbleSetsLayer.md#_surface)
+[`GroupFramesLayer`](GroupFramesLayer.md).[`_surface`](GroupFramesLayer.md#_surface)
 
 ***
 
@@ -106,7 +106,7 @@ Set by `mount(ctx)`; cleared by `unmount()`.
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'background-layer'`,
-`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/MapLayer.md#id) (the per-instance key): all
+`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/GeoFeaturesLayer.md#id) (the per-instance key): all
 `BackgroundLayer` instances share `kind: 'background-layer'`. Concrete layers
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -178,6 +178,57 @@ Read-only snapshot of the current edge template style.
 
 ***
 
+### filter
+
+#### Get Signature
+
+> **get** **filter**(): [`GraphFilter`](../interfaces/GraphFilter.md)
+
+The filter as last set, or `undefined`.
+
+##### Returns
+
+[`GraphFilter`](../interfaces/GraphFilter.md)
+
+***
+
+### filterResult
+
+#### Get Signature
+
+> **get** **filterResult**(): [`FilterResult`](../interfaces/FilterResult.md)
+
+The filter's last pass: matched of total (the nodes drawn apart from the
+filter), and the mode. `null` when the filter has no rules.
+
+##### Returns
+
+[`FilterResult`](../interfaces/FilterResult.md)
+
+***
+
+### hiddenTypes
+
+#### Get Signature
+
+> **get** **hiddenTypes**(): `object`
+
+The node and edge types currently hidden whole.
+
+##### Returns
+
+`object`
+
+###### edge
+
+> **edge**: `string`[]
+
+###### node
+
+> **node**: `string`[]
+
+***
+
 ### mounted
 
 #### Get Signature
@@ -215,11 +266,6 @@ Read-only snapshot of the current node template style (resolved per node at rend
 #### Get Signature
 
 > **get** **schema**(): [`GraphSchema`](../interfaces/GraphSchema.md)
-
-The **authoritative** schema for this graph, if a data source declared one
-(delegates to [GraphStore.schema](GraphStore.md#schema)) — typically the full DB schema behind
-a connected canvas, a superset of what's loaded. `undefined` when none is set;
-resolve `layer.schema ?? deriveSchema(layer.store)` for authoritative-else-observed.
 
 ##### Returns
 
@@ -324,6 +370,35 @@ Default: no-op. Override when the layer batches work via `dirty.mark(...)`.
 
 ***
 
+### beginLayoutRun()
+
+> **beginLayoutRun**(`layout`): `void`
+
+Announce that `layout` is starting a run on this layer. Every layout that
+places this layer's nodes calls it first thing in `apply` — the run may
+not come through `Canvas.runLayout` (`useLayout` and the React layout
+wrappers call `apply` directly), so the layer can't learn it from the bus.
+
+A run by any instance other than the one that wrote the current
+[setLayoutGeometry](#setlayoutgeometry) clears that geometry: routes are computed for
+positions the new layout is about to move. A re-run of the same instance
+keeps its routes until it writes new ones, so a re-flow doesn't flash
+straight edges mid-glide.
+
+#### Parameters
+
+##### layout
+
+###### id
+
+`string`
+
+#### Returns
+
+`void`
+
+***
+
 ### boundsOfNode()
 
 > **boundsOfNode**(`node`): `any`
@@ -374,6 +449,18 @@ would leave the canvas painted and dependent layers stale. This method
 keeps the renderer and store in sync and fires a single `data:changed`
 (which `store.clear()` alone never produces, since `doFlush` skips an empty
 flush) so consumers update immediately rather than on some later event.
+
+#### Returns
+
+`void`
+
+***
+
+### clearLayoutGeometry()
+
+> **clearLayoutGeometry**(): `void`
+
+Drop the layout geometry, whoever wrote it, and redraw the edges it touched.
 
 #### Returns
 
@@ -445,7 +532,7 @@ read — the store's `edge.source` / `edge.target` are never mutated.
 > **exportData**(): [`GraphData`](../interfaces/GraphData.md)
 
 Serialise this layer's graph data — every node (with its live position,
-`pinned` flag, style, states and payload) and every edge — to a plain
+`locked` flag, style, states and payload) and every edge — to a plain
 [GraphData](../interfaces/GraphData.md) object safe to `JSON.stringify`.
 
 Implements the engine's structural `DataSerializableLayer` contract, so
@@ -598,6 +685,10 @@ zero rect produces a nonsense camera, whereas `null` lets them skip the fit
 #### Parameters
 
 ##### opts?
+
+###### ids?
+
+`Iterable`\<`string`\>
 
 ###### includeHidden?
 
@@ -1021,6 +1112,32 @@ Effective visibility of a node (live and not explicitly hidden).
 
 ***
 
+### loadData()
+
+> **loadData**(`data`): `void`
+
+Load `data` as the **baseline** — the starting state, not a change anyone
+made. Replaces the graph like [setData](#setdata), but unrecorded, and clears
+the canvas's history: entries recorded against the previous data can't be
+replayed over this one, and Undo right after a load must not empty the
+graph. What a React root's `data` prop and `options.initData` do (RFC
+`feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`, D-16 / F24).
+
+Call [setData](#setdata) instead when the replacement is an edit the user
+should be able to undo.
+
+#### Parameters
+
+##### data
+
+[`GraphData`](../interfaces/GraphData.md)
+
+#### Returns
+
+`void`
+
+***
+
 ### mount()
 
 > **mount**(`ctx`): `void`
@@ -1153,7 +1270,11 @@ re-render the affected items automatically.
 
 > **resolveEdgeStyle**(`edge`): `Partial`\<[`EdgeStyle`](../interfaces/EdgeStyle.md)\>
 
-Sibling of [resolveNodeStyle](#resolvenodestyle) for edges. Public for the same reason.
+Order: layer template → the edge's type ([GraphLayerOptions.edgeTypes](../interfaces/GraphLayerOptions.md#edgetypes))
+→ layout geometry → the edge's own `style` → active states. Every field
+merges shallowly except `shape`, which merges field by field, so an edge
+that sets only `shape.waypoints` keeps the layer's `pathType`. See
+[setLayoutGeometry](#setlayoutgeometry) for when a route applies.
 
 #### Parameters
 
@@ -1189,6 +1310,28 @@ without duplicating the merge logic.
 #### Returns
 
 `Partial`\<[`NodeStyle`](../interfaces/NodeStyle.md)\>
+
+***
+
+### roleColor()
+
+> **roleColor**(`role`): `number`
+
+A colour of the layer's active theme palette, by role (`'accent'`,
+`'cardBg'`, `'surface'`, …) or categorical key (`'categorical.3'`) —
+`undefined` for a key the palette lacks. Before any theme is published it
+answers from the default theme. What a behaviour reads to draw its
+transient chrome (a connect drag's line and pill) in the board's colours.
+
+#### Parameters
+
+##### role
+
+`string`
+
+#### Returns
+
+`number`
 
 ***
 
@@ -1257,6 +1400,88 @@ every edge. Same shallow-merge contract — e.g. changing edge "type" means
 ##### patch
 
 `Partial`\<[`EdgeStyle`](../interfaces/EdgeStyle.md)\>
+
+#### Returns
+
+`void`
+
+***
+
+### setFilter()
+
+> **setFilter**(`filter`): `void`
+
+Set the filter ([GraphLayerOptions.filter](../interfaces/GraphLayerOptions.md#filter)) and apply it now. Prefer
+writing the option through `canvas.update` (or the `graph.filter` command),
+which records it as one undo step; this applies it to the store.
+
+#### Parameters
+
+##### filter
+
+[`GraphFilter`](../interfaces/GraphFilter.md)
+
+#### Returns
+
+`void`
+
+***
+
+### setHiddenTypes()
+
+> **setHiddenTypes**(`types`): `void`
+
+Hide whole node / edge types ([GraphLayerOptions.hiddenTypes](../interfaces/GraphLayerOptions.md#hiddentypes)). A list
+left out keeps its current value. Prefer writing the option through
+`canvas.update`, which records it; this applies it to the store.
+
+#### Parameters
+
+##### types
+
+###### edge?
+
+readonly `string`[]
+
+###### node?
+
+readonly `string`[]
+
+#### Returns
+
+`void`
+
+***
+
+### setLayoutGeometry()
+
+> **setLayoutGeometry**(`layout`, `geometry`): `void`
+
+Replace the layout geometry — routes by edge id and the frame — with what
+`layout`'s run just computed, and redraw the edges it touches.
+
+Layout geometry is **not edge data**: it never reaches the store, an
+export or a snapshot, and it is cleared when another layout runs
+([beginLayoutRun](#beginlayoutrun)) or `activeLayout` moves to another id. It sits
+between the layer template and each edge's own style in
+[resolveEdgeStyle](#resolveedgestyle), and a route is honoured only by a path type of
+its own family (Straight · Curved · Orthogonal) — so the layer's edge
+type still decides the shape, and an edge's own `shape` still wins.
+
+Call it once positions have settled. Pass `{}` to drop this layout's
+geometry (a run that routed nothing).
+
+#### Parameters
+
+##### layout
+
+###### id
+
+`string`
+
+##### geometry
+
+[`LayoutGeometry`](../interfaces/LayoutGeometry.md)
 
 #### Returns
 
@@ -1662,3 +1887,17 @@ effects) are documented on `PrimitivesRenderer.toSVG`.
 #### Inherited from
 
 `WorldLayer.unmount`
+
+***
+
+### viewportAspectRatio()
+
+> **viewportAspectRatio**(): `number`
+
+The canvas viewport's width ÷ height in CSS pixels, or `undefined` before
+the layer mounts (or while the viewport has no height). Lets a layout shape
+its result to the screen it opens on (`ElkLayoutOptions.packToViewport`).
+
+#### Returns
+
+`number`

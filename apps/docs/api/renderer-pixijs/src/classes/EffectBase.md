@@ -22,6 +22,7 @@ decorations draw, effects modulate.
 
 - [`ShakeEffect`](ShakeEffect.md)
 - [`BreathingEffect`](BreathingEffect.md)
+- [`FadeInEffect`](FadeInEffect.md)
 
 ## Type Parameters
 

@@ -110,6 +110,14 @@ Aggregate counts per flush. Fires once per batch / RAF flush.
 
 > **addedNodes**: `number`
 
+#### hiddenNodes
+
+> **hiddenNodes**: `number`
+
+Nodes whose **explicit** hidden flag was set / cleared in this flush
+(`hideNodes` / `showNodes` / a delta's `hidden` / `shown`). Visibility
+derived from a collapsed ancestor or pending placement is not counted.
+
 #### removedEdges
 
 > **removedEdges**: `number`
@@ -117,6 +125,10 @@ Aggregate counts per flush. Fires once per batch / RAF flush.
 #### removedNodes
 
 > **removedNodes**: `number`
+
+#### shownNodes
+
+> **shownNodes**: `number`
 
 #### updatedEdges
 

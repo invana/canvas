@@ -70,6 +70,19 @@ instance's editor without an `instanceof` ladder.
 
 ***
 
+### onData
+
+> **onData**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active (throttle,
+keep the camera). Mutable: the wiring reads it on every data change.
+
+#### Inherited from
+
+`OneShotPositionLayout.onData`
+
+***
+
 ### opts
 
 > `protected` **opts**: [`ElkLayoutOptions`](../interfaces/ElkLayoutOptions.md)
@@ -93,6 +106,21 @@ True while a run (compute + transition) is in flight.
 #### Inherited from
 
 `OneShotPositionLayout.running`
+
+***
+
+### runOptions
+
+> **runOptions**: `Readonly`\<[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)\>
+
+Options of the run in flight, or of the last one once it has ended.
+Implementations record them at the top of [apply](#apply), so an `end`
+listener can tell what kind of run just finished — e.g. a fitter skipping
+a [LayoutRunOptions.preserveCamera](../../../canvas/src/interfaces/LayoutRunOptions.md#preservecamera) run.
+
+#### Inherited from
+
+`OneShotPositionLayout.runOptions`
 
 ***
 
@@ -134,19 +162,26 @@ Easing key for the transition. See [OneShotLayoutOptions.transitionEase](../../.
 
 ### apply()
 
-> **apply**(`layer`): `Promise`\<`void`\>
+> **apply**(`layer`, `run?`): `Promise`\<`void`\>
 
 Run the layout against `layer`. Resolves when the run terminates
 (either a natural settle or an external `stop()`).
 
 Calling `apply()` again on the same instance must cancel any in-flight
-run first.
+run first, and must record `run` on [runOptions](#runoptions) before emitting
+`start`.
 
 #### Parameters
 
 ##### layer
 
 `GraphLayer`
+
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)
+
+How this particular run should behave; see [LayoutRunOptions](../../../canvas/src/interfaces/LayoutRunOptions.md).
 
 #### Returns
 
@@ -160,7 +195,7 @@ run first.
 
 ### computeLayout()
 
-> `protected` **computeLayout**(`layer`): `Promise`\<`LayoutPositions`\<`ElkExtendedEdge`[]\>\>
+> `protected` **computeLayout**(`layer`, `run?`): `Promise`\<`LayoutPositions`\<`ElkRouteMeta`\>\>
 
 Snapshot the store, run ELK (async), and return centre-converted positions.
 The base writes them (snap or glide per `transition`) and then calls
@@ -174,9 +209,13 @@ while ELK was in flight is dropped by the base's staleness check.
 
 `GraphLayer`
 
+##### run?
+
+`Readonly`\<[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)\> = `{}`
+
 #### Returns
 
-`Promise`\<`LayoutPositions`\<`ElkExtendedEdge`[]\>\>
+`Promise`\<`LayoutPositions`\<`ElkRouteMeta`\>\>
 
 #### Overrides
 
@@ -188,16 +227,16 @@ while ELK was in flight is dropped by the base's staleness check.
 
 > `protected` **onPositionsApplied**(`layer`, `meta`): `void`
 
-When ELK edge routing is on, read back each edge's computed bend points and
-write them as `style.shape.waypoints` (pathType 'orth') — once node positions
-have settled, in their own flush.
+Hand this run's edge geometry to the layer as **layout geometry**
+(`GraphLayer.setLayoutGeometry`) once node positions have settled: ELK's
+routes when `edgeRouting` is on, typed by ROUTE\_PATH\_TYPE, the
+feedback lanes, and — for `radial` — the centre as the frame origin that
+`bump-radial` curves around. Nothing is written onto the edges, so the
+geometry ends with this layout: the next run of another layout clears it.
 
-This must NOT share a flush with the position write: a position flush marks
-every incident connector dirty and re-routes them via a plain
-`updateConnector(id, {})` at flush end; bundling the waypoint write into that
-same flush lets that re-route run alongside the waypoint-applying `edge:update`,
-and the routed path doesn't stick. A separate flush (no concurrent node moves)
-mirrors the hover/`rerenderEdge` path that applies cleanly.
+The geometry is read when each edge resolves its style, which happens
+after the position flush has moved the shapes, so the route and the
+boundary anchors agree without a separate flush.
 
 ELK works in the same coordinate frame as the stored centres, and — for
 centre-origin shapes (circle, and `composite` via GraphLayer's centre-fit) —
@@ -246,11 +285,11 @@ JSON-safe copy of those params.
 
 ### setOptions()
 
-> **setOptions**(`patch`): `void`
+> **setOptions**(`patch`, `opts?`): `void`
 
 Live-reconfigure. Called by `Canvas.update({ layouts: { id: patch } })` (and
 once at init with the `config.layouts[id]` slice). Merges the patch into
-[opts](#opts), re-derives the transition settings, and — if the layout has
+[opts](#setoptions), re-derives the transition settings, and — if the layout has
 already run against a layer — re-applies so the change shows immediately
 (the one-shot analog of `D3ForceLayout` re-heating its simulation). Before
 the first `apply()` it just records the options (no premature run).
@@ -260,6 +299,10 @@ the first `apply()` it just records the options (no premature run).
 ##### patch
 
 `Partial`\<`TOpts`\>
+
+##### opts?
+
+[`LayoutSetOptions`](../../../canvas/src/interfaces/LayoutSetOptions.md)
 
 #### Returns
 
@@ -337,3 +380,35 @@ Cancel an in-flight run. Positions already written stay in the store.
 #### Inherited from
 
 `OneShotPositionLayout.stop`
+
+***
+
+### translateMeta()
+
+> `protected` **translateMeta**(`meta`, `dx`, `dy`): `unknown`
+
+Shift the routed geometry with an anchored run's translation — the edge
+sections (start / bend / end points) and the node boxes the feedback router
+clears are absolute coordinates, so they must move with the positions.
+
+#### Parameters
+
+##### meta
+
+`unknown`
+
+##### dx
+
+`number`
+
+##### dy
+
+`number`
+
+#### Returns
+
+`unknown`
+
+#### Overrides
+
+`OneShotPositionLayout.translateMeta`

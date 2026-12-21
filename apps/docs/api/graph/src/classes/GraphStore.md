@@ -48,7 +48,306 @@ A `SourceEmitter` (`{ kind: 'store' }`): once the owning layer calls
 to the canvas tap channel, so telemetry sees all store mutations
 (`store-owns-state-plan.md` § 6).
 
+***
+
+### internal
+
+> `readonly` **internal**: `object`
+
+**Derived writes — never recorded.** For behaviours and layouts that write
+presentation computed from content (a fade, a badge, a routed waypoint, a
+collapse or LOD hide): the same effect on screen as the public writer, but
+no history entry, so undo never fights the behaviour that recomputes it.
+`run(fn)` makes every write inside `fn` unrecorded.
+
+#### applyDelta
+
+> **applyDelta**: (`delta`) => `void`
+
+##### Parameters
+
+###### delta
+
+[`Delta`](../../../canvas/src/interfaces/Delta.md)\<[`GraphNode`](../interfaces/GraphNode.md)\<`unknown`\>, [`GraphEdge`](../interfaces/GraphEdge.md)\<`unknown`\>\>
+
+##### Returns
+
+`void`
+
+#### hideEdges
+
+> **hideEdges**: (`ids`) => `void`
+
+##### Parameters
+
+###### ids
+
+`Iterable`\<`string`\>
+
+##### Returns
+
+`void`
+
+#### hideNodes
+
+> **hideNodes**: (`ids`) => `void`
+
+##### Parameters
+
+###### ids
+
+`Iterable`\<`string`\>
+
+##### Returns
+
+`void`
+
+#### run
+
+> **run**: \<`T`\>(`fn`) => `T`
+
+Run `fn` with recording off; returns its result.
+
+##### Type Parameters
+
+###### T
+
+`T`
+
+##### Parameters
+
+###### fn
+
+() => `T`
+
+##### Returns
+
+`T`
+
+#### setEdgeState
+
+> **setEdgeState**: (`id`, `name`, `on`, `opts?`) => `void`
+
+##### Parameters
+
+###### id
+
+`string`
+
+###### name
+
+`string`
+
+###### on?
+
+`boolean` = `true`
+
+###### opts?
+
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
+
+##### Returns
+
+`void`
+
+#### setNodeState
+
+> **setNodeState**: (`id`, `name`, `on`, `opts?`) => `void`
+
+##### Parameters
+
+###### id
+
+`string`
+
+###### name
+
+`string`
+
+###### on?
+
+`boolean` = `true`
+
+###### opts?
+
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
+
+##### Returns
+
+`void`
+
+#### setPosition
+
+> **setPosition**: (`id`, `pos`, `opts?`) => `void`
+
+##### Parameters
+
+###### id
+
+`string`
+
+###### pos
+
+[`Vec2`](../interfaces/Vec2.md)
+
+###### opts?
+
+###### silent?
+
+`boolean`
+
+##### Returns
+
+`void`
+
+#### setPositionsBulk
+
+> **setPositionsBulk**: (`ids`, `xy`, `opts?`) => `void`
+
+##### Parameters
+
+###### ids
+
+readonly `string`[]
+
+###### xy
+
+`Float32Array`
+
+###### opts?
+
+###### silent?
+
+`boolean`
+
+##### Returns
+
+`void`
+
+#### showEdges
+
+> **showEdges**: (`ids`) => `void`
+
+##### Parameters
+
+###### ids
+
+`Iterable`\<`string`\>
+
+##### Returns
+
+`void`
+
+#### showNodes
+
+> **showNodes**: (`ids`) => `void`
+
+##### Parameters
+
+###### ids
+
+`Iterable`\<`string`\>
+
+##### Returns
+
+`void`
+
+#### updateEdge
+
+> **updateEdge**: \<`D`\>(`id`, `patch`) => `void`
+
+##### Type Parameters
+
+###### D
+
+`D`
+
+##### Parameters
+
+###### id
+
+`string`
+
+###### patch
+
+`Partial`\<[`GraphEdge`](../interfaces/GraphEdge.md)\<`D`\>\>
+
+##### Returns
+
+`void`
+
+#### updateNode
+
+> **updateNode**: \<`D`\>(`id`, `patch`) => `void`
+
+##### Type Parameters
+
+###### D
+
+`D`
+
+##### Parameters
+
+###### id
+
+`string`
+
+###### patch
+
+`Partial`\<[`GraphNode`](../interfaces/GraphNode.md)\<`D`\>\>
+
+##### Returns
+
+`void`
+
 ## Accessors
+
+### operationLog
+
+#### Get Signature
+
+> **get** **operationLog**(): [`OperationLog`](../../../canvas/src/interfaces/OperationLog.md)
+
+The log this store records into, or `undefined` when none is attached.
+
+##### Returns
+
+[`OperationLog`](../../../canvas/src/interfaces/OperationLog.md)
+
+***
+
+### operationLogSourceId
+
+#### Get Signature
+
+> **get** **operationLogSourceId**(): `string`
+
+The source id this store's data parts carry in [operationLog](#operationlog) (`''` while detached).
+
+##### Returns
+
+`string`
+
+***
+
+### placementPending
+
+#### Get Signature
+
+> **get** **placementPending**(): `boolean`
+
+Whether a layout currently owns placement and has not yet reported a run.
+
+While true, a node that has never been placed ([hasPosition](#hasposition)) is not
+visible: its stored position is the zero-filled default, not a position
+anyone chose, and drawing it puts every unplaced node on top of every other
+at the origin. Set by the owning layer, which is what sees `layout:run:*`.
+
+##### Returns
+
+`boolean`
+
+***
 
 ### schema
 
@@ -166,9 +465,7 @@ Add a runtime (presence) state to an edge. See [addNodeState](#addnodestate).
 
 ##### \_opts?
 
-###### actor?
-
-`string`
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
 
 #### Returns
 
@@ -239,12 +536,10 @@ State name (e.g. `'selected'`, `'highlighted'`, `'lineage'`).
 
 ##### \_opts?
 
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
+
 Reserved for collaboration — `actor` will tag the change with
   its originating user once presence replication lands (§ 5). Unused today.
-
-###### actor?
-
-`string`
 
 #### Returns
 
@@ -270,9 +565,13 @@ Reserved for collaboration — `actor` will tag the change with
 
 ### applyDelta()
 
-> **applyDelta**(`delta`): `void`
+> **applyDelta**(`delta`, `opts?`): `void`
 
-Apply a streaming delta in a single batch. Order within the batch:
+**The data door.** Apply a [Delta](../../../canvas/src/interfaces/Delta.md) in a single batch — one flush, one
+redraw, and (with a log attached) **one history entry**, attributed to
+`opts.actor` or the canvas's session actor. Every other content writer is
+shorthand for one of its fields. Order within the batch:
+
 1. `removed.edgeIds`  — removed first so node removals can't cascade
    them again (no-op double removal is harmless, but explicit is cleaner).
 2. `removed.nodeIds`  — cascade-removes incident edges per `removeNode`'s
@@ -281,52 +580,28 @@ Apply a streaming delta in a single batch. Order within the batch:
 4. `added.edges`      — `upsertEdge`.
 5. `updated.nodes`    — partial patches via `updateNode`.
 6. `updated.edges`    — partial patches via `updateEdge`.
+7. `hidden` / `shown` — the explicit hidden flag, nodes then edges.
+8. `locked`           — lock (default) or unlock a position; `x` + `y` also move the node.
 
-Use `upsertNode` / `upsertEdge` for the `added` lists so a feed that
-re-sends an existing id (common in pub-sub) merges rather than throwing.
-If you have hard-add semantics, use `addData` instead.
+`opts.coalesce` marks a **streamed** write (a live feed): it merges into
+the actor's open streamed entry, an add and a later remove of the same id
+cancel, and plain undo steps over it (RFC G12). Hosts should hold feed
+ticks while `!history.atLatest()`.
 
-Subscribers see one `flush` regardless of how many items were touched.
+Unknown ids are skipped. Use `upsertNode` / `upsertEdge` semantics for the
+`added` lists so a feed that re-sends an existing id (common in pub-sub)
+merges rather than throwing. If you have hard-add semantics, use `addData`
+instead.
 
 #### Parameters
 
 ##### delta
 
-###### added?
+[`Delta`](../../../canvas/src/interfaces/Delta.md)\<[`GraphNode`](../interfaces/GraphNode.md)\<`unknown`\>, [`GraphEdge`](../interfaces/GraphEdge.md)\<`unknown`\>\>
 
-\{ `edges?`: readonly [`GraphEdge`](../interfaces/GraphEdge.md)\<`unknown`\>[]; `nodes?`: readonly [`GraphNode`](../interfaces/GraphNode.md)\<`unknown`\>[]; \}
+##### opts?
 
-###### added.edges?
-
-readonly [`GraphEdge`](../interfaces/GraphEdge.md)\<`unknown`\>[]
-
-###### added.nodes?
-
-readonly [`GraphNode`](../interfaces/GraphNode.md)\<`unknown`\>[]
-
-###### removed?
-
-\{ `edgeIds?`: readonly `string`[]; `nodeIds?`: readonly `string`[]; \}
-
-###### removed.edgeIds?
-
-readonly `string`[]
-
-###### removed.nodeIds?
-
-readonly `string`[]
-
-###### updated?
-
-\{ `edges?`: readonly `object`[]; `nodes?`: readonly `object`[]; \}
-
-###### updated.edges?
-
-readonly `object`[]
-
-###### updated.nodes?
-
-readonly `object`[]
+[`DeltaOptions`](../../../canvas/src/interfaces/DeltaOptions.md) = `{}`
 
 #### Returns
 
@@ -334,12 +609,42 @@ readonly `object`[]
 
 ***
 
+### attachLog()
+
+> **attachLog**(`log`, `sourceId?`): () => `void`
+
+Record this store's content writes into `log` (the canvas's operation log),
+and register it there as the replay source `sourceId`. Replaces any log
+attached before; `undefined` detaches. `GraphLayer` calls this on mount with
+the canvas's log and its own id. Returns the detach.
+
+#### Parameters
+
+##### log
+
+[`OperationLog`](../../../canvas/src/interfaces/OperationLog.md)
+
+##### sourceId?
+
+`string` = `...`
+
+#### Returns
+
+() => `void`
+
+***
+
 ### batch()
 
-> **batch**\<`T`\>(`fn`): `T`
+> **batch**\<`T`\>(`fn`, `opts?`): `T`
 
-Coalesce all mutations inside `fn` into a single flush. Nested `batch`
-calls flush only on the outermost exit.
+Coalesce all mutations inside `fn` into a single flush and — with a log
+attached — a single history entry. Nested `batch` calls flush and record
+only on the outermost exit.
+
+`opts.title` labels the entry (`'paste'`, `'delete selection'`) and
+`opts.actor` attributes it; both apply to the outermost batch only. The
+entry is all or nothing: if `fn` throws, what it wrote is reverted.
 
 #### Type Parameters
 
@@ -352,6 +657,16 @@ calls flush only on the outermost exit.
 ##### fn
 
 () => `T`
+
+##### opts?
+
+###### actor?
+
+`string`
+
+###### title?
+
+`string`
 
 #### Returns
 
@@ -400,7 +715,9 @@ store mutations reach the telemetry tap channel (§ 6). Local
 
 > **clear**(): `void`
 
-Wipe all data. Cancels any pending flush.
+Wipe all data. Cancels any pending flush. **Silent** — no per-element
+events (`GraphLayer.clear` / `setData` detach the renderer themselves).
+Recorded as one `clear` op holding what it removed, so undo re-adds it.
 
 #### Returns
 
@@ -577,6 +894,45 @@ even if no mutation has happened since the last flush.
 
 ***
 
+### forEachEdgeEnds()
+
+> **forEachEdgeEnds**(`fn`): `void`
+
+Visit every edge's id and its two ends, without copying it.
+
+#### Parameters
+
+##### fn
+
+(`id`, `source`, `target`) => `void`
+
+#### Returns
+
+`void`
+
+***
+
+### forEachNodeRecord()
+
+> **forEachNodeRecord**(`fn`): `void`
+
+Visit every node's id, type and `data` without copying it — the scan a
+whole-graph pass (the layer's filter) makes at machine rate, where
+[nodes](#nodes) would build a [GraphNode](../interfaces/GraphNode.md) per id. Read-only: `data` is
+the stored object, never to be written.
+
+#### Parameters
+
+##### fn
+
+(`id`, `type`, `data`) => `void`
+
+#### Returns
+
+`void`
+
+***
+
 ### getEdge()
 
 > **getEdge**\<`D`\>(`id`): [`GraphEdge`](../interfaces/GraphEdge.md)\<`D`\>
@@ -713,6 +1069,31 @@ True iff `name` is in a node's effective (document ∪ presence) state set.
 
 ***
 
+### hasPosition()
+
+> **hasPosition**(`id`): `boolean`
+
+Whether `id` has ever been given a position — by the record it was inserted
+with, by a layout, or by a drag.
+
+`getPosition` answers `(0, 0)` for a node nobody has placed, because that is
+what the column holds; this is how a caller tells that apart from a node
+genuinely sitting at the origin. Ask it before treating a node's current
+position as meaningful — a transition's start point, a "restore my view"
+check, an incremental layout's seed.
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### hiddenEdgeCount()
 
 > **hiddenEdgeCount**(): `number`
@@ -758,6 +1139,26 @@ Ids of every explicitly-hidden node (O(1)-tracked, no scan).
 #### Returns
 
 `IterableIterator`\<`string`\>
+
+***
+
+### hiddenTypes()
+
+> **hiddenTypes**(): `object`
+
+The node and edge types hidden whole ([setTypesHidden](#settypeshidden)).
+
+#### Returns
+
+`object`
+
+##### edge
+
+> **edge**: `ReadonlySet`\<`string`\>
+
+##### node
+
+> **node**: `ReadonlySet`\<`string`\>
 
 ***
 
@@ -867,6 +1268,24 @@ Hide every node for which `fn` returns true, in one batch → one flush.
 
 ***
 
+### isCollapseHidden()
+
+> **isCollapseHidden**(`id`): `boolean`
+
+True iff the node is withheld because an ancestor group is collapsed.
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### isEdgeHidden()
 
 > **isEdgeHidden**(`id`): `boolean`
@@ -906,6 +1325,42 @@ flagging them.
 
 ***
 
+### isFilterHidden()
+
+> **isFilterHidden**(`id`): `boolean`
+
+True iff the node is hidden by the owning layer's filter ([setFilterHidden](#setfilterhidden)).
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
+### isLocked()
+
+> **isLocked**(`id`): `boolean`
+
+True iff the node is position-locked ([setLocked](#setlocked)).
+
+#### Parameters
+
+##### id
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### isNodeHidden()
 
 > **isNodeHidden**(`id`): `boolean`
@@ -928,7 +1383,33 @@ True iff the node's **explicit** hidden flag is set (O(1)).
 
 > **isNodeVisible**(`id`): `boolean`
 
-Effective visibility of a node — live and not explicitly hidden.
+**Effective visibility of a node — the single source of truth.**
+
+Every consumer that draws, hit-tests, measures or selects nodes asks this
+one question, so the canvas, the minimap, the legend and the selection
+behaviours cannot disagree about what the user can see. Three terms:
+
+1. **live** — the node exists;
+2. **not explicitly hidden** — [isNodeHidden](#isnodehidden), the authored flag;
+3. **not withheld** — hidden under a collapsed ancestor
+   ([isCollapseHidden](#iscollapsehidden)), of a type the layer hides
+   ([setTypesHidden](#settypeshidden)), or not yet placed while a layout owns
+   placement ([placementPending](#placementpending)).
+
+Terms 3's inputs are *derived*, pushed in by the owning layer rather than
+computed here: whether a node is a group frame comes from the layer's style
+resolution (which merges the layer template this store never sees), and
+whether a layout is mid-solve is canvas state. The store owns the **rule**;
+the layer supplies the **facts**. Neither derived input is serialised —
+collapse already round-trips as the `collapsed` node state, and placement
+as the position itself.
+
+**Read this, never `node.hidden`.** The raw flag is only term 2; reading it
+directly silently opts out of the other two. The two exceptions are
+deliberate and documented at their call sites: `isEdgeVisible` (collapse
+*re-routes* edges rather than hiding them) and a layout's own
+which-nodes-to-place filter (which must see nodes that are withheld
+*because* they are unplaced).
 
 #### Parameters
 
@@ -942,19 +1423,15 @@ Effective visibility of a node — live and not explicitly hidden.
 
 ***
 
-### isPinned()
+### lockedIds()
 
-> **isPinned**(`id`): `boolean`
+> **lockedIds**(): `IterableIterator`\<`string`\>
 
-#### Parameters
-
-##### id
-
-`string`
+The ids of every position-locked node, in store order.
 
 #### Returns
 
-`boolean`
+`IterableIterator`\<`string`\>
 
 ***
 
@@ -989,6 +1466,44 @@ Number of live (non-tombstoned) nodes.
 #### Returns
 
 `number`
+
+***
+
+### nodeIdsWithin()
+
+> **nodeIdsWithin**(`cx`, `cy`, `r`, `out?`): `string`[]
+
+Ids of the **visible** nodes ([isNodeVisible](#isnodevisible)) whose stored position
+lies within `r` of `(cx, cy)` — a radius query over the `x`/`y` columns.
+
+O(N) typed-array reads with no per-node allocation, so a pointer-driven
+caller (a fisheye lens) can ask every frame; only candidates inside the
+radius pay the visibility check. Answers from **logical** positions —
+whatever a renderer draws on top (a display override) never feeds back.
+
+#### Parameters
+
+##### cx
+
+`number`
+
+##### cy
+
+`number`
+
+##### r
+
+`number`
+
+##### out?
+
+`string`[] = `[]`
+
+Optional array to fill (cleared first) instead of allocating.
+
+#### Returns
+
+`string`[]
 
 ***
 
@@ -1067,6 +1582,24 @@ is what `CanvasStore` bridges onto `data:flush`. Returns an unsubscribe.
 
 ***
 
+### onLogAttached()
+
+> **onLogAttached**(`listener`): () => `void`
+
+Hear [attachLog](#attachlog) (a new log, or `undefined` on detach). Returns the unsubscribe.
+
+#### Parameters
+
+##### listener
+
+(`log`) => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
 ### outDegree()
 
 > **outDegree**(`nodeId`): `number`
@@ -1099,13 +1632,33 @@ is what `CanvasStore` bridges onto `data:flush`. Returns an unsubscribe.
 
 ***
 
-### pinnedIds()
+### recordApplied()
 
-> **pinnedIds**(): `IterableIterator`\<`string`\>
+> **recordApplied**(`ops`, `meta?`): `void`
+
+Journal ops that were **already applied** as one entry — the escape hatch
+for a gesture that writes unrecorded frames and settles once (a node drag
+records one `moveNode` per node on release). No-op with no log attached.
+
+#### Parameters
+
+##### ops
+
+readonly [`HistoryOp`](../type-aliases/HistoryOp.md)[]
+
+##### meta?
+
+###### actor?
+
+`string`
+
+###### title?
+
+`string`
 
 #### Returns
 
-`IterableIterator`\<`string`\>
+`void`
 
 ***
 
@@ -1143,9 +1696,7 @@ Remove a runtime (presence) state from an edge. See [removeNodeState](#removenod
 
 ##### \_opts?
 
-###### actor?
-
-`string`
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
 
 #### Returns
 
@@ -1197,9 +1748,7 @@ currently active (no event) or the node is unknown.
 
 ##### \_opts?
 
-###### actor?
-
-`string`
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
 
 #### Returns
 
@@ -1220,6 +1769,31 @@ are rewired and an `edge:update` is enqueued like any other re-pointing.
 ##### id
 
 `string`
+
+#### Returns
+
+`void`
+
+***
+
+### setCollapseHidden()
+
+> **setCollapseHidden**(`ids`): `void`
+
+Ids the owning layer has derived as hidden beneath a **collapsed
+ancestor**. Replaced wholesale on every collapse flip — it is a derived
+projection of the `collapsed` state plus the layer's group resolution, not
+authored data, so it is never serialised and never merged.
+
+Fires `node:visibility` for the symmetric difference, so a consumer that
+caches visibility learns it changed (the explicit-flag path already emits
+that event, and collapse must not be quieter than it).
+
+#### Parameters
+
+##### ids
+
+`Iterable`\<`string`\>
 
 #### Returns
 
@@ -1293,9 +1867,32 @@ Toggle a runtime (presence) state on an edge. See [setNodeState](#setnodestate).
 
 ##### opts?
 
-###### actor?
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
 
-`string`
+#### Returns
+
+`void`
+
+***
+
+### setFilterHidden()
+
+> **setFilterHidden**(`ids`): `void`
+
+Hide the nodes a **filter** leaves out (`GraphLayerOptions.filter` in
+`hide` mode). A derived input like [setTypesHidden](#settypeshidden) and
+[setCollapseHidden](#setcollapsehidden): the owning layer pushes it from its filter
+option, it is replaced whole and never serialised, and it is not the
+explicit `hidden` flag, so [hiddenNodes](#hiddennodes), *Show all* and a person's
+own hides never see it. An edge with a filter-hidden end is hidden too.
+The next flush fires `node:visibility` / `edge:visibility` for the flips,
+without counting them as hides or shows.
+
+#### Parameters
+
+##### ids
+
+`Iterable`\<`string`\>
 
 #### Returns
 
@@ -1325,6 +1922,30 @@ constructor default and isn't reachable through this setter.
 #### Implementation of
 
 [`DataSource`](../../../canvas/src/interfaces/DataSource.md).[`setFlushMode`](../../../canvas/src/interfaces/DataSource.md#setflushmode)
+
+***
+
+### setLocked()
+
+> **setLocked**(`id`, `locked`): `void`
+
+Lock (`true`) or unlock a node's position: layouts must not move a locked node
+(`D3ForceLayout` holds it as `fx/fy`). Recorded as one undoable `updateNode`.
+Not the **pinned set** — that is `view.definition.pinned`, which never moves anything.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### locked
+
+`boolean`
+
+#### Returns
+
+`void`
 
 ***
 
@@ -1429,9 +2050,7 @@ desired membership as a boolean. Default `on = true`.
 
 ##### opts?
 
-###### actor?
-
-`string`
+[`RuntimeStateOptions`](../interfaces/RuntimeStateOptions.md)
 
 #### Returns
 
@@ -1439,17 +2058,15 @@ desired membership as a boolean. Default `on = true`.
 
 ***
 
-### setPinned()
+### setPlacementPending()
 
-> **setPinned**(`id`, `pinned`): `void`
+> **setPlacementPending**(`pending`): `void`
+
+Set [placementPending](#placementpending). Fires `node:visibility` for affected nodes.
 
 #### Parameters
 
-##### id
-
-`string`
-
-##### pinned
+##### pending
 
 `boolean`
 
@@ -1535,6 +2152,34 @@ GraphQL / ontology adapter. Emits `'schema'` so reactive consumers re-read.
 ##### schema
 
 [`GraphSchema`](../interfaces/GraphSchema.md)
+
+#### Returns
+
+`void`
+
+***
+
+### setTypesHidden()
+
+> **setTypesHidden**(`nodeTypes`, `edgeTypes`): `void`
+
+Hide whole node and edge **types** — every element of a listed type, now
+and when more arrive. A derived input like collapse: the owning layer
+pushes it from its `hiddenTypes` option (which is what an undo, an export
+or a walkthrough step carries), so it is never serialised here. Replaced
+wholesale; the next flush fires `node:visibility` / `edge:visibility` for
+the elements whose type flipped (a node's edges follow it through the
+layer's cascade), without counting them as hides or shows.
+
+#### Parameters
+
+##### nodeTypes
+
+`Iterable`\<`string`\>
+
+##### edgeTypes
+
+`Iterable`\<`string`\>
 
 #### Returns
 

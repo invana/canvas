@@ -10,21 +10,46 @@
 
 > **new GraphCanvas**(`opts?`): `GraphCanvas`
 
+Adds the graph commands (`select.mode`, `graph.edgeType`, `graph.clear`,
+`clipboard.*`, …) to `commands`, and gives every `GraphLayer` — on
+`scene:layer:add`, disposed on remove / destroy — its own:
+
+- **`GraphClipboard`** ([clipboard](#clipboard));
+- **command-state bridges** to `commands.invalidate()`: the clipboard's
+  `change`, the layer's edge-template changes (`style:changed`, scope
+  `edge`), the pinned-node count (`graph.pinnedCount`), the hidden-element
+  count (`graph.hiddenCount`) and the filter's last pass (`graph.filterCount`,
+  `filter:changed`). None is in the view store, so bound controls follow all five.
+
 #### Parameters
 
 ##### opts?
 
-`CanvasOptions`
+[`GraphCanvasOptions`](../interfaces/GraphCanvasOptions.md) = `{}`
 
 #### Returns
 
 `GraphCanvas`
 
-#### Inherited from
+#### Overrides
 
 `Canvas.constructor`
 
 ## Properties
+
+### actor
+
+> **actor**: `string`
+
+Who a recorded change is attributed to when its write names nobody. Free
+text; set it per session (`canvas.actor = 'user:ravi'`). Initialised from
+`CanvasOptions.actor`, default `'user'`.
+
+#### Inherited from
+
+`Canvas.actor`
+
+***
 
 ### behaviours
 
@@ -43,6 +68,20 @@
 #### Inherited from
 
 `Canvas.camera`
+
+***
+
+### commands
+
+> `readonly` **commands**: [`CommandRegistry`](../../../canvas/src/classes/CommandRegistry.md)\<`Canvas`, [`GraphCanvasCommandMap`](../type-aliases/GraphCanvasCommandMap.md)\>
+
+The engine's commands plus the graph's (`select.mode`, `graph.*`,
+`clipboard.*`, `tool.*`), typed with
+[GraphCanvasCommandMap](../type-aliases/GraphCanvasCommandMap.md). Type-only redeclaration — same instance.
+
+#### Overrides
+
+`Canvas.commands`
 
 ***
 
@@ -82,6 +121,38 @@ before any behaviour registers, and handed to every participant as
 #### Inherited from
 
 `Canvas.gestures`
+
+***
+
+### history
+
+> `readonly` **history**: [`HistoryView`](../../../canvas/src/interfaces/HistoryView.md)
+
+The record: **one operation log** of what changed, who changed it, and how
+to take it back (RFC `feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`).
+Written only by the canvas — nobody writes to it directly.
+
+What enters it (G5):
+- **undoable** — a user edit to the definition: an [update](#update) whose
+  action starts with `edit:` (`canvas.update(patch, 'edit:toolbars')`),
+  its `definition/*` patches only; and every recorded data write of an
+  attached data source (a `GraphLayer`'s `store.applyDelta` and the store
+  writers that wrap it);
+- **recorded, skipped by plain undo** — selection, focus, inspect and
+  camera-intent changes;
+- **not recorded** — programmatic config (a React root's `config` prop, a
+  `<Toolbar>` mount), camera, hover, layout progress, and derived
+  writes (`store.internal`).
+
+Undo is linear across actors and across data and view: it takes back the
+newest undoable entry. Reverting a definition edit re-applies the reverted
+`layers` / `behaviours` / `layouts` slices to the live instances, so what's
+drawn follows the store. Every entry carries an `actor` (see
+[actor](#actor)); read them with `history.entries({ actor })`.
+
+#### Inherited from
+
+`Canvas.history`
 
 ***
 
@@ -125,6 +196,38 @@ before any behaviour registers, and handed to every participant as
 
 ***
 
+### playbook
+
+> `readonly` **playbook**: [`Playbook`](../../../canvas/src/interfaces/Playbook.md)\<[`CanvasConfig`](../../../canvas-react/src/interfaces/CanvasConfig.md)\>
+
+The script: a list of JSON steps and a position (RFC
+`feat-2026-09-28-an-analysis-cannot-be-recorded-or-replayed`, G8).
+`addStep(json)` only appends — the canvas doesn't change until a step is
+moved to. `next()` validates the step (a bad one writes nothing), writes
+its `data` (through the named source's `applyDelta`), `settings`
+(`update`, as an `edit:` change) and `view` (select / focus / inspect /
+camera intent) as **one** [history](#history) entry tagged with the step, runs
+its `do` verbs (`commands.runAsync`, each awaited), then waits for the
+canvas to settle. `previous()` takes the step back; `next()` again replays
+it. Steps are plain JSON, so an engine or assistant can send them.
+
+#### Example
+
+```ts
+canvas.playbook.addStep({
+  id: 'narrow', title: 'Only the Thénardiers',
+  data: { hidden: { nodeIds: ['Javert', 'Fantine'] } },
+  view: { focus: { ids: ['Thenardier', 'MmeThenardier'] }, camera: 'focus' },
+});
+await canvas.playbook.next();
+```
+
+#### Inherited from
+
+`Canvas.playbook`
+
+***
+
 ### store
 
 > `readonly` **store**: [`CanvasStore`](../../../canvas-store/src/interfaces/CanvasStore.md)
@@ -135,13 +238,39 @@ serialisable config**: [update](#update) writes it and [get](#get) reads it (no
 parallel `this.config`). Readers subscribe to slices via `useStore`/`select`.
 
 The store owns `view`, `data`, `events` (the one canvas-wide bus — [events](#events)
-*is* `store.events`), `theme`, and `history`.
+*is* `store.events`) and `theme`. Undo for the definition is [history](#history).
 
 #### Inherited from
 
 `Canvas.store`
 
 ## Accessors
+
+### autoFitArmed
+
+#### Get Signature
+
+> **get** **autoFitArmed**(): `boolean`
+
+Whether `config.fitOnLoad` has armed the engine's auto-fitter — i.e. whether
+**this canvas already owns framing**.
+
+Read it before fitting the camera from outside the engine (a layout wrapper,
+an app shell). The auto-fitter frames on the same `layout:run:end` a layout
+consumer would, using the union of *every* world layer's bounds; a second
+owner writing the transform with a different padding lands as an extra
+visible hop after the graph has already settled. The engine is the better
+owner of the two — it is the only one that can see the other layers.
+
+##### Returns
+
+`boolean`
+
+#### Inherited from
+
+`Canvas.autoFitArmed`
+
+***
 
 ### currentMessage
 
@@ -202,6 +331,20 @@ or subscribe to the per-frame `render:loop:tick` event for streaming.
 
 ***
 
+### layoutPresets
+
+#### Get Signature
+
+> **get** **layoutPresets**(): readonly [`LayoutPresetSpec`](../interfaces/LayoutPresetSpec.md)[]
+
+The layout presets this canvas offers.
+
+##### Returns
+
+readonly [`LayoutPresetSpec`](../interfaces/LayoutPresetSpec.md)[]
+
+***
+
 ### renderer
 
 #### Get Signature
@@ -226,6 +369,32 @@ yourself with an `instanceof PixiRenderer` at the call site.
 `Canvas.renderer`
 
 ## Methods
+
+### applyLayoutPreset()
+
+> **applyLayoutPreset**(`id`, `overrides?`): `void`
+
+Switch to layout preset `id` with the options in `overrides` changed over
+its defaults, as one undo step (action `edit:layout-preset`) that a
+walkthrough step captures. The switch runs the layout once, framing the
+result and — for a preset with `reseed` (Network) — solving from scratch.
+See [update](#update) for what a preset write expands to.
+
+#### Parameters
+
+##### id
+
+`string`
+
+##### overrides?
+
+`Readonly`\<`Record`\<`string`, `string`\>\> = `{}`
+
+#### Returns
+
+`void`
+
+***
 
 ### behaviour()
 
@@ -264,6 +433,26 @@ Clear the current canvas message (emits `message` with `text: null`).
 #### Inherited from
 
 `Canvas.clearMessage`
+
+***
+
+### clipboard()
+
+> **clipboard**(`layerId?`): [`GraphClipboard`](GraphClipboard.md)
+
+The `GraphClipboard` over graph layer `layerId`'s store, or `null` when
+there is no such `GraphLayer`. The `clipboard.*` commands and canvas-react's
+`useClipboard` use it.
+
+#### Parameters
+
+##### layerId?
+
+`string` = `'graph'`
+
+#### Returns
+
+[`GraphClipboard`](GraphClipboard.md)
 
 ***
 
@@ -440,7 +629,7 @@ is empty. Unlike raster export this works headless (no GPU renderer needed).
 
 ### fitView()
 
-> **fitView**(`padding?`): `void`
+> **fitView**(`padding?`, `opts?`): `void`
 
 Fit the camera to all content — zoom + centre so every world layer's content
 fits the viewport (the "zoom to extent" action; the same
@@ -455,9 +644,26 @@ No-op when there's nothing with real extent to fit.
 
 Screen-px margin around the content. Default `80`.
 
+##### opts?
+
+[`FitViewOptions`](../../../canvas/src/interfaces/FitViewOptions.md)
+
+`maxZoom` caps the zoom (a small graph keeps its drawn
+                size); `minZoom` floors it, and content that would need
+                less is shown at the floor, placed by `align` — `'start'`
+                puts its top-left at the padding on the axes it overflows.
+                See [FitViewOptions](../../../canvas/src/interfaces/FitViewOptions.md). Default: neither.
+
 #### Returns
 
 `void`
+
+#### Example
+
+```ts
+canvas.fitView(60, { minZoom: 0.75, align: 'start' }); // readable, first frame top-left
+canvas.fitView(80, { maxZoom: 1 });                     // never blow a small graph up
+```
 
 #### Inherited from
 
@@ -656,6 +862,28 @@ Typed layout lookup.
 
 ***
 
+### layoutsRunBy()
+
+> `protected` **layoutsRunBy**(`patch`): `ReadonlySet`\<`string`\>
+
+The `activeLayout` a write names is re-wired and run by wireActiveLayout.
+
+#### Parameters
+
+##### patch
+
+[`CanvasConfig`](../../../canvas-react/src/interfaces/CanvasConfig.md)
+
+#### Returns
+
+`ReadonlySet`\<`string`\>
+
+#### Overrides
+
+`Canvas.layoutsRunBy`
+
+***
+
 ### redraw()
 
 > **redraw**(): `void`
@@ -696,9 +924,33 @@ the layout settles; the layout step is skipped when no `activeLayout` is set.
 
 ***
 
+### runActiveLayout()
+
+> **runActiveLayout**(`run?`): `Promise`\<`void`\>
+
+Re-run the **active** layout (`definition.activeLayout`) with per-run
+options. The engine side of `CanvasContext.runActiveLayout`; resolves
+immediately when no layout is active.
+
+#### Parameters
+
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)
+
+#### Returns
+
+`Promise`\<`void`\>
+
+#### Inherited from
+
+`Canvas.runActiveLayout`
+
+***
+
 ### runLayout()
 
-> **runLayout**(`id`): `Promise`\<`void`\>
+> **runLayout**(`id`, `run?`): `Promise`\<`void`\>
 
 Run a registered layout against the layer named by its `targetLayerId`.
 No-op if the layout or its target layer isn't found. Layouts run against
@@ -710,6 +962,17 @@ data, so call this after the target layer has data.
 
 `string`
 
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)
+
+Per-run behaviour (anchor node, leave the camera alone) — see
+           [LayoutRunOptions](../../../canvas/src/interfaces/LayoutRunOptions.md). Forwarded to `layout.apply`, and
+           `preserveCamera` / `fitCamera` are stamped on this run's
+           `layout:run:*` events so the other fitters can skip it. With
+           `fitCamera`, this method itself moves the camera with the run's
+           position transition (see `LayoutRunOptions.fitCamera`).
+
 #### Returns
 
 `Promise`\<`void`\>
@@ -717,6 +980,40 @@ data, so call this after the target layer has data.
 #### Inherited from
 
 `Canvas.runLayout`
+
+***
+
+### runLayoutPreset()
+
+> **runLayoutPreset**(): `Promise`\<`void`\>
+
+*Run again*: run the active layout as the active preset's switch does —
+framed, and from scratch for a preset with `reseed` — so a settled force
+finds a new arrangement rather than falling back into the one it has.
+Without a preset, runs the active layout plainly.
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### setLayoutPresets()
+
+> **setLayoutPresets**(`presets`): `void`
+
+Replace the layout presets — e.g. [DEFAULT\_LAYOUT\_PRESETS](../variables/DEFAULT_LAYOUT_PRESETS.md) remapped
+to the ids this host registered its layouts under (`remapLayoutPresets`).
+
+#### Parameters
+
+##### presets
+
+readonly [`LayoutPresetSpec`](../interfaces/LayoutPresetSpec.md)[]
+
+#### Returns
+
+`void`
 
 ***
 
@@ -823,22 +1120,27 @@ pixi's ticker calls `tick` automatically.
 
 ### update()
 
-> **update**(`patch`): `void`
+> **update**(`patch`, `action?`): `void`
 
-Apply a JSON config patch. Writes `store.view.definition` (the source of
-truth) and pushes each layer/behaviour slice to that instance's `setOptions`,
-resolved by id (unknown ids no-op — register the instance first). Observers
-subscribe to `store.view` slices (`useStore` / `select`) or `state:change`
-rather than a coarse bus event.
-
-The config is pure JSON keyed by id — instances themselves are registered
-imperatively (`canvas.layers.add(new XLayer({ id }))`).
+The engine's `update`, plus: a write carrying `layoutPreset` is **expanded**
+before it lands — the preset's layout becomes `activeLayout`, its options
+(merged over any the write already carries for that layout) go to
+`layouts[layoutId]`, the layer's edge `pathType` to its `edge.style.shape`,
+and `layoutPreset` is stored with only the overrides that differ from the
+defaults. So a preset acts the same however it arrives: the picker
+([applyLayoutPreset](#applylayoutpreset)), a declarative `config`, an import, or a
+replayed walkthrough step. A preset that can't expand (unknown id, layout
+not registered) is recorded as given.
 
 #### Parameters
 
 ##### patch
 
 [`CanvasConfig`](../../../canvas-react/src/interfaces/CanvasConfig.md)
+
+##### action?
+
+`string`
 
 #### Returns
 

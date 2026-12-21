@@ -10,7 +10,7 @@ for a solid fill.
 
 ### values?
 
-[`BackgroundLayerOptions`](../interfaces/BackgroundLayerOptions.md) = `{}`
+[`BackgroundLayerFields`](../interfaces/BackgroundLayerFields.md) = `{}`
 
 ## Returns
 

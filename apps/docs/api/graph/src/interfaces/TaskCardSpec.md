@@ -18,6 +18,15 @@ Bottom accent bar height (0 to hide it).
 
 ***
 
+### chipRadius
+
+> **chipRadius**: `number`
+
+Corner radius of the priority pill and tag chips, in pixels. Half the chip's
+height reads as a full pill; drop it toward `4` for a squarer tag.
+
+***
+
 ### cornerRadius
 
 > **cornerRadius**: `number`

@@ -70,6 +70,19 @@ instance's editor without an `instanceof` ladder.
 
 ***
 
+### onData
+
+> **onData**: [`LayoutDataRunOptions`](../../../canvas/src/interfaces/LayoutDataRunOptions.md)
+
+How data-triggered re-runs behave while this layout is active (throttle,
+keep the camera). Mutable: the wiring reads it on every data change.
+
+#### Inherited from
+
+`SubgraphPositionLayout.onData`
+
+***
+
 ### opts
 
 > `protected` **opts**: [`D3HierarchyLayoutOptions`](../interfaces/D3HierarchyLayoutOptions.md)
@@ -93,6 +106,21 @@ True while a run (compute + transition) is in flight.
 #### Inherited from
 
 [`ElkLayout`](../../../graph-layout-elkjs/src/classes/ElkLayout.md).[`running`](../../../graph-layout-elkjs/src/classes/ElkLayout.md#running)
+
+***
+
+### runOptions
+
+> **runOptions**: `Readonly`\<[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)\>
+
+Options of the run in flight, or of the last one once it has ended.
+Implementations record them at the top of [apply](#apply), so an `end`
+listener can tell what kind of run just finished — e.g. a fitter skipping
+a [LayoutRunOptions.preserveCamera](../../../canvas/src/interfaces/LayoutRunOptions.md#preservecamera) run.
+
+#### Inherited from
+
+`SubgraphPositionLayout.runOptions`
 
 ***
 
@@ -134,19 +162,26 @@ Easing key for the transition. See [OneShotLayoutOptions.transitionEase](../inte
 
 ### apply()
 
-> **apply**(`layer`): `Promise`\<`void`\>
+> **apply**(`layer`, `run?`): `Promise`\<`void`\>
 
 Run the layout against `layer`. Resolves when the run terminates
 (either a natural settle or an external `stop()`).
 
 Calling `apply()` again on the same instance must cancel any in-flight
-run first.
+run first, and must record `run` on [runOptions](#runoptions) before emitting
+`start`.
 
 #### Parameters
 
 ##### layer
 
 `GraphLayer`
+
+##### run?
+
+[`LayoutRunOptions`](../../../canvas/src/interfaces/LayoutRunOptions.md)
+
+How this particular run should behave; see [LayoutRunOptions](../../../canvas/src/interfaces/LayoutRunOptions.md).
 
 #### Returns
 
@@ -278,11 +313,11 @@ JSON-safe copy of those params.
 
 ### setOptions()
 
-> **setOptions**(`patch`): `void`
+> **setOptions**(`patch`, `opts?`): `void`
 
 Live-reconfigure. Called by `Canvas.update({ layouts: { id: patch } })` (and
 once at init with the `config.layouts[id]` slice). Merges the patch into
-[opts](#opts), re-derives the transition settings, and — if the layout has
+[opts](../../../graph-layout-elkjs/src/classes/ElkLayout.md#setoptions), re-derives the transition settings, and — if the layout has
 already run against a layer — re-applies so the change shows immediately
 (the one-shot analog of `D3ForceLayout` re-heating its simulation). Before
 the first `apply()` it just records the options (no premature run).
@@ -292,6 +327,10 @@ the first `apply()` it just records the options (no premature run).
 ##### patch
 
 `Partial`\<`TOpts`\>
+
+##### opts?
+
+[`LayoutSetOptions`](../../../canvas/src/interfaces/LayoutSetOptions.md)
 
 #### Returns
 
@@ -362,3 +401,37 @@ Cancel an in-flight run. Positions already written stay in the store.
 #### Inherited from
 
 `SubgraphPositionLayout.stop`
+
+***
+
+### translateMeta()
+
+> `protected` **translateMeta**(`meta`, `_dx`, `_dy`): `unknown`
+
+Shift a run's `meta` by `(dx, dy)` — called when an anchored run translates
+the computed positions, for subclasses whose `meta` holds **absolute**
+coordinates that must move with them (e.g. ELK's routed edge bend points).
+Default: returns `meta` unchanged, which is right for translation-invariant
+payloads (pack radii, sunburst arcs).
+
+#### Parameters
+
+##### meta
+
+`unknown`
+
+##### \_dx
+
+`number`
+
+##### \_dy
+
+`number`
+
+#### Returns
+
+`unknown`
+
+#### Inherited from
+
+`SubgraphPositionLayout.translateMeta`

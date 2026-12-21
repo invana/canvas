@@ -24,6 +24,14 @@ Basis used to translate a rank into a fan direction. Default `'auto'`.
 
 ***
 
+### byVisibleEnds?
+
+> `optional` **byVisibleEnds?**: `boolean`
+
+Group by the ends as drawn: an end under a collapsed frame counts as the frame. Default `false`.
+
+***
+
 ### spacing?
 
 > `optional` **spacing?**: `number`

@@ -12,6 +12,23 @@ flattened to an array (and rehydrated on import). Camera is a plain
 
 ***
 
+### cameraIntent?
+
+> `optional` **cameraIntent?**: `object`
+
+The latest camera intent. Restored as state only — an import keeps the
+snapshot's `camera` and does not re-frame. Absent in older snapshots.
+
+#### intent
+
+> **intent**: [`CameraIntent`](../type-aliases/CameraIntent.md)
+
+#### seq
+
+> **seq**: `number`
+
+***
+
 ### focus
 
 > **focus**: `object`
@@ -29,6 +46,14 @@ flattened to an array (and rehydrated on import). Camera is a plain
 ### hover
 
 > **hover**: `string`
+
+***
+
+### inspect?
+
+> `optional` **inspect?**: `string`
+
+Whose properties are open. Absent in snapshots from before it existed.
 
 ***
 
@@ -53,3 +78,11 @@ flattened to an array (and rehydrated on import). Camera is a plain
 ### viewMode
 
 > **viewMode**: `string`
+
+***
+
+### viewModeArgs?
+
+> `optional` **viewModeArgs?**: `Record`\<`string`, `string`\>
+
+Parameters of [viewMode](#viewmode). Absent in snapshots from before it existed.

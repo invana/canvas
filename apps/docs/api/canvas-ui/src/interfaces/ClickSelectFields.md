@@ -25,6 +25,30 @@ combos and they're rarely used (see `mapping.ts`).
 
 ***
 
+### excludeEdgeTypes?
+
+> `optional` **excludeEdgeTypes?**: `string`
+
+Comma-separated `GraphEdge.type` list — encoded, see `mapping.ts`.
+
+***
+
+### excludeGroups?
+
+> `optional` **excludeGroups?**: `ClickSelectGroupExclusion`
+
+Structural group veto — a plain enum, no encoding.
+
+***
+
+### excludeNodeTypes?
+
+> `optional` **excludeNodeTypes?**: `string`
+
+Comma-separated `GraphNode.type` list — encoded, see `mapping.ts`.
+
+***
+
 ### multiple?
 
 > `optional` **multiple?**: `boolean`

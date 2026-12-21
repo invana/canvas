@@ -61,7 +61,7 @@ Lets the registry stay decoupled from the abstract class implementation.
 
 > `protected` `optional` **\_surface?**: [`ISurface`](../interfaces/ISurface.md)
 
-Backing field — assigned in `mount`, cleared in `unmount`.
+Backing field — built on first [surface](#surface) access, cleared in `unmount`.
 
 ***
 
@@ -133,7 +133,7 @@ Set by `mount(ctx)`; cleared by `unmount()`.
 
 Stable **class kind** — a minification-safe discriminator matching the
 `@invana/canvas-ui` settings-editor registry key (e.g. `'background-layer'`,
-`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/MapLayer.md#id) (the per-instance key): all
+`'minimap-layer'`). Distinct from [id](../../../graph-layer-maplibre/src/classes/GeoFeaturesLayer.md#id) (the per-instance key): all
 `BackgroundLayer` instances share `kind: 'background-layer'`. Concrete layers
 set it as a class field; left `undefined` on any that haven't, so consumers
 fall back (e.g. to the class name). Lets domain-free tooling resolve an
@@ -232,6 +232,17 @@ read subclass fields initialised in the subclass constructor.)
 #### Get Signature
 
 > **get** `protected` **surface**(): [`ISurface`](../interfaces/ISurface.md)
+
+This layer's drawing surface, **built on first access**.
+
+Most screen layers never draw through one: the minimap, the legend, the dev
+HUD and the layers panel paint through `ctx.createOverlay` or straight into
+the DOM. Creating a surface for them eagerly allocated a whole
+`PrimitivesRenderer` — a picking index and a spec projector — that never
+held a single spec. Building on demand means a layer that doesn't draw
+through a surface doesn't pay for one.
+
+Throws before `mount` / after `unmount`, as it always did.
 
 ##### Returns
 
