@@ -56,4 +56,6 @@ Components, toolbars, menus, and `GraphCanvasApp` are **pixels** → `@invana/ca
 - `<DragNodeBehaviour>` — wraps `@invana/graph` `DragNodeBehaviour`. Props: `id`, `layerId` (default `'graph'`), plus the engine option set (`filter`, `pinWhileDragging`, `pinOnRelease`, `dragCursor`, `groupAware`).
 - `<D3ForceLayout>` — wraps `@invana/graph-layout-d3-force` `D3ForceLayout`. Props: `targetLayerId`, plus the layout's own option object. Calls `layout.apply(layer)` on mount; on `end` event optionally calls `camera.fitContent(layer.getBounds(), padding)`.
 
-Not yet wrapped: BubbleSetsLayer. Same pattern — add files when needed.
+The full wrapped set is whatever `src/index.ts` and `src/entries/` export — treat those as the source of truth.
+
+Not yet wrapped (partial list — only these names are checked; diff `src/index.ts` and `src/entries/` against the engine packages for the rest): BubbleSetsLayer, D3HierarchyLayout, GeometricLayout.
