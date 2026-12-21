@@ -187,7 +187,7 @@ A panel is an item of type `panel` plus its body:
 | Panel | Template editor — structure, then style | `node-structure` · `node-style` | one editor |
 | Panel | Legend — show / hide per type or model | `legend` · `graph-types` | one panel |
 | Panel | Filter — rules, dim or hide | `canvas-filters` (renamed `hidden`: the elements hidden by hand) · `tree-filter` (kept: a host's membership tree) | `FilterViewPanel` (`filter`); the rules are the graph layer's `filter` option |
-| Panel | Find in canvas | `find-in-canvas` | kept |
+| Panel | Find in canvas — one box, "k of n", ↵ steps through the drawn matches | `find-in-canvas` (was a form of field filters) | the *Find* tool and `/` open it, off the rail (`rfc:feat-2026-12-21-finding-a-node-takes-a-form-not-a-word`); field queries are the Filter's |
 | Panel | Pinned — list, *Show all pinned*, *Only pinned* | — | new |
 | Panel | Annotations | `annotations` | kept |
 | Panel | Changes — draft steps, board changes, session undo | `changes` · `history` | one panel |

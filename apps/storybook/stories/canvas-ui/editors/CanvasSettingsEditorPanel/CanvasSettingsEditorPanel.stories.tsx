@@ -11,7 +11,7 @@
  * toggling swaps the dock in/out without reloading the canvas. `data`, `config`,
  * and `onReady` are **memoised**, so collapsing / expanding the settings (a
  * re-render) keeps their identity stable and never reloads the engine — the
- * view-panel standard (see `FindInCanvasViewPanel.stories.tsx`).
+ * view-panel standard (see `FindInCanvasViewPanel/Docked.stories.tsx`).
  */
 
 import { useCallback, useMemo, useState } from 'react';

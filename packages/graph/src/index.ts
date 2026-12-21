@@ -42,6 +42,8 @@ export {
   type GraphFilter,
 } from './filter';
 
+export { findNodes, type FindMatch, type FindNodesOptions } from './find';
+
 export {
   COLLAPSED_STATE,
   PINNED_STATE,

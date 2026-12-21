@@ -33,6 +33,11 @@ export interface PanelSpec {
   density?: CanvasDensity;
   /** Draw a line above its rail icon — Export sits apart from the views. */
   separatorBefore?: boolean;
+  /**
+   * List it on the rail. Default `true`. `false` keeps it off the rail while
+   * `app.panel` still opens it — a panel a tool opens, like Explorer's Find.
+   */
+  rail?: boolean;
   /** Its width when it floats beside the rail, px. Default `300`. */
   width?: number;
 }

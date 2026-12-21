@@ -120,9 +120,9 @@ export function mergeAppSpec(base: AppSpec, over: AppSpec | undefined): AppSpec 
   };
 }
 
-/** A rail's items when it lists none: one `panel` item per panel. */
+/** A rail's items when it lists none: one `panel` item per panel, except those marked `rail: false`. */
 function railItems(panels: readonly PanelSpec[]): ToolbarItemSpec[] {
-  return panels.flatMap((p): ToolbarItemSpec[] => [
+  return panels.filter((p) => p.rail !== false).flatMap((p): ToolbarItemSpec[] => [
     ...(p.separatorBefore ? [{ type: 'divider' as const, ...(p.modes ? { modes: p.modes } : {}) }] : []),
     {
       type: 'panel',

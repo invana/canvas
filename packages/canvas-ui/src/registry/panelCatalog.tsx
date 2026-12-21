@@ -105,8 +105,9 @@ function HiddenPanel({ canvas, options }: PanelComponentProps<Omit<HiddenViewPan
   return <HiddenViewPanel {...options} canvas={canvas as GraphCanvas} />;
 }
 
-function FindPanel({ canvas, options }: PanelComponentProps<Omit<FindInCanvasViewPanelProps, 'canvas'>>): ReactNode {
-  return <FindInCanvasViewPanel {...options} canvas={canvas as GraphCanvas} />;
+function FindPanel({ canvas, options, close }: PanelComponentProps<Omit<FindInCanvasViewPanelProps, 'canvas' | 'onClose'>>): ReactNode {
+  // Esc closes the panel the way its ✕ does.
+  return <FindInCanvasViewPanel className="p-2" {...options} canvas={canvas as GraphCanvas} onClose={close} />;
 }
 
 function TemplatePanel({ canvas, options }: PanelComponentProps<Omit<TemplateViewPanelProps, 'canvas'>>): ReactNode {

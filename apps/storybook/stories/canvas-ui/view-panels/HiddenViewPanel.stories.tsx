@@ -12,7 +12,7 @@
  * (Focus · Select · Hide/Show) round out the shell; the store honours the authored
  * `hidden` flag as it ingests the data, so no imperative `hideNodes` calls are needed.
  *
- * Wiring follows the view-panel standard (see `FindInCanvasViewPanel.stories.tsx`):
+ * Wiring follows the view-panel standard (see `FindInCanvasViewPanel/Docked.stories.tsx`):
  * `useSidePanels` drives the header toggle + the docked `region`, `data` / `config` /
  * `onReady` are memoised so a toggle never reloads the engine, and `canvas.fitView`
  * frames the precomputed-position graph.

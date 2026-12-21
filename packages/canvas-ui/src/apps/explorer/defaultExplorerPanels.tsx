@@ -1,7 +1,8 @@
 /**
  * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Filter ·
  * Styling · History · Element · Pinned · Annotations · Changes · Export, in that
- * order. Filter's count is the filter's matches while it has a rule. Each names
+ * order. Filter's count is the filter's matches while it has a rule. Find is
+ * declared too, off the rail: the *Find* tool and `/` open it. Each names
  * a body in the panel catalog and takes its props as `options`, so a host adds
  * what only it knows — a model to edit against, a save, a block under the
  * element — without rebuilding the rail. A host's own panel is an ordinary
@@ -19,7 +20,7 @@ import type { ExportViewPanelProps } from '../../view-panels/export';
 import type { FilterViewPanelProps } from '../../view-panels/filter';
 import type { LegendViewPanelProps } from '../../view-panels/legend';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
-import { EXPLORER_IDS } from './presets';
+import { EXPLORER_FIND_PANEL, EXPLORER_IDS } from './presets';
 
 export interface DefaultExplorerPanelsOptions {
   /** The board's styling, controlled — the Styling panel edits it, the board paints it. */
@@ -105,6 +106,8 @@ export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): Pa
       actions: [...HISTORY_TOOLBAR_ITEMS],
       options: { ...changes },
     },
+    // Off the rail: the *Find* tool in the row and `/` open it.
+    { id: EXPLORER_FIND_PANEL, component: 'find', title: 'Find', icon: 'search', width, rail: false },
     { id: 'export', component: 'export', title: 'Export', icon: 'download', width, separatorBefore: true, options: { ...options.export } },
   ];
 }

@@ -64,14 +64,18 @@ export const EXPLORER_IDS = {
   hoverPreview: 'element-preview',
 } as const;
 
+/** The Find panel's id: opened by the *Find* tool and `/`, never listed on the rail. */
+export const EXPLORER_FIND_PANEL = 'find';
+
 /**
  * Explorer's key bindings, as JSON (`KeyboardShortcutsBehaviour`): *P* pins the
  * selection, else the hovered node — or unpins them when all are pinned; *⇧2*
- * fits the camera to the pinned nodes (*Show all pinned*).
+ * fits the camera to the pinned nodes (*Show all pinned*); `/` opens Find.
  */
 export const EXPLORER_SHORTCUTS: readonly KeyboardShortcutBinding[] = [
   { keys: 'p', command: 'graph.pin' },
   { keys: 'shift+2', command: 'graph.fitPinned' },
+  { keys: '/', command: 'app.panel', args: { value: EXPLORER_FIND_PANEL } },
 ];
 
 /** Annotate's keys: A · H · G toggle the tools, as N · C do Edit's. */
@@ -103,6 +107,8 @@ export const EXPLORER_ROW_ITEMS: readonly ToolbarItemSpec[] = catalogItems([
   'app-mode',
   { type: 'divider' },
   'pointer-tools',
+  // Find — a tool that opens the Find panel (`app.panel`); the panel is off the rail.
+  { type: 'panel', key: 'find', panel: EXPLORER_FIND_PANEL, icon: 'search', label: 'Find (/)' },
   // Layout ▾ — the preset cards over `layout.preset`, the same binding as right-click *Layout…*.
   { type: 'divider' },
   { key: 'layout-presets', density: 'full' },

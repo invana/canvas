@@ -1,26 +1,23 @@
 /**
- * **Structured find-in-canvas.** A right-docked **`<FindInCanvasViewPanel>`** over
- * the **Topic cartography cartography** (~2k pages / ~5.4k hyperlinks, precomputed
- * ForceAtlas2 positions): build a field filter — **id** / **label** / any
- * **property** (`name`, `clusterLabel`, `url`, …) with `contains` / `equals` /
- * numeric operators — and get the matching nodes and edges as a live list. Click a
- * result to **focus + select** it (the camera frames the element and the app-wide
- * `ClickSelectBehaviour` selects it); it never hides or filters the canvas.
+ * **`FindInCanvasViewPanel`, docked.** The Find panel in the app's resizable
+ * `right` region over the **Topic cartography** (~2k pages / ~5.4k hyperlinks,
+ * precomputed ForceAtlas2 positions). Type part of a page's name — `gephi`,
+ * `graph` — and the matches list, drawn ones first, with "k of n" beside the box;
+ * ↵ centres on the current match and selects it, ↵ again the next, ⇧↵ the
+ * previous. A match the board doesn't draw (right-click → Hide one, then search
+ * for it) reads "not on this board".
  *
  * **One shared header toolbar** drives the side panels via `useSidePanels`: it
  * turns the panel descriptors into the toggle `items` (spread into a single
  * `<ToolbarControls>`, not a bar each) and the active panel's `region`. At most one
  * panel occupies the resizable `right` region at a time (activity-bar style) —
  * toggling one on swaps the dock, toggling it off drops the region so the canvas
- * reclaims the space.
- *
- * The find panel discovers its property-field options straight from the loaded
- * data (`name` / `url` / `cluster` / `clusterLabel` / `score`). Try `label`
- * `equals` `Tool`, or `name` `contains` `gephi`, or flip the scope to **Edges**.
- * The filters panel lists elements you've hidden (right-click → Hide).
+ * reclaims the space. The filters panel lists elements you've hidden.
  *
  * The store honours the pages' precomputed positions (mapped to `position`), so
  * `activeLayout: 'none'` no-ops the layout step and the cartography stands.
+ *
+ * This file is the reference template for a view-panel story (`apps/storybook/CLAUDE.md`).
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -41,13 +38,13 @@ import { topicCartography } from '@invana/graph-datasets/topic-cartography';
 import { Filter, Gauge, Map, Moon, Search, Sun } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
-const meta: Meta = { title: 'canvas-ui/view-panels/FindInCanvasViewPanel' };
+const meta: Meta = { title: 'canvas-ui/view-panels/FindInCanvasViewPanel/Docked' };
 export default meta;
 type Story = StoryObj;
 
-export const FindInCanvasViewPanelStory: Story = {
-  name: 'FindInCanvasViewPanel',
-  render: () => {
+export const DockedStory: Story = {
+  name: 'Docked',
+  render: function Render() {
     // The shared activity-bar: descriptors → toggle `items` + the active `region`,
     // one panel docked at a time. `render` is handed the live engine.
     const dock = useSidePanels(
@@ -99,7 +96,7 @@ export const FindInCanvasViewPanelStory: Story = {
         config={config}
         onReady={onReady}
         header={{
-          title: 'FindInCanvasViewPanel',
+          title: 'FindInCanvasViewPanel · Docked',
           center: <GraphControlsToolbar />,
           // One shared toolbar — the panel toggles plus minimap / dev-overlay /
           // theme, all as items.
