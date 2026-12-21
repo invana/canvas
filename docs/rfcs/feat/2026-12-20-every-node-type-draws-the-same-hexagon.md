@@ -98,7 +98,7 @@ relations:
 |---|---|---|---|---|---|
 | V1 | pass | vitest `pkg:@invana/graph` | a freeform icon element with an id in the resolver | an `svg-url` part over the `data:` URL; an id outside it keeps the iconify URL | F2 |
 | V2 | pass | vitest `pkg:@invana/graph` | a simple template with `nameBind` | the record's name; a missing or unknown name draws the fallback | F3 |
-| V3 | skipped | Storybook (canvas-ui has no tests, its `CLAUDE.md`): `story:canvas-ui/apps/ModellerApp/TypeIcons/Set` draws all 41 and the hexagon | `TYPE_ICON_SET`, `TYPE_ICON_NAMES` | 41 names, each with markup, plus `lucide/hexagon`; names match the product spec's set | F1 |
+| V3 | pass | Storybook (canvas-ui has no tests, its `CLAUDE.md`): `story:canvas-ui/apps/ModellerApp/TypeIcons/Set` draws all 41 and the hexagon | `TYPE_ICON_SET`, `TYPE_ICON_NAMES` | 41 names, each with markup, plus `lucide/hexagon`; names match the product spec's set | F1 |
 | V4 | pass | Storybook, dark, network off | `story:canvas-ui/apps/ModellerApp/Lens/Icons`, `Circles`, `Cards`; control: a `graph/nodes/composite` card with an iconify id (network on) | each type its own icon, continent the hexagon, no `api.iconify.design` request for a set icon; the control still draws | F2, F4–F7 |
 | V5 | pass | `pnpm check-types` · `pnpm build` · `pnpm lint` (incl. `check-boundaries`, `check-api-surface`) · `pnpm check-release-deps` | repo | all pass | F1–F9 |
 | V6 | pass | Storybook, dark | `story:canvas-ui/apps/ModellerApp/NameIt/WithIcon`; control: `NameIt` stories without `icons` | ▾ opens the set; a pick shows on the pending card and the field stays open; Enter calls `onName(id, name, 'plane')`; Esc drops; the control draws no ▾ and blurs as today | F10–F13 |
@@ -134,3 +134,4 @@ relations:
 | L3 | `IconLookup` (`compileFreeform` / `compileSimple` / `compileIcon`) is the one seam: the layer passes its cached `data:` URLs | `GraphLayer.iconUrl` |
 | 2026-12-20 | F10–F14, V6–V7, D6–D7 opened: Studio S3 (pick a new type's icon while it is named) | proposed | the name field is canvas's, so the picker is too |
 | 2026-12-20 | F10–F14 built per D8; V6 (WithIcon: field open after the pick, Enter names `Gate` wearing plane; `Kept` control has no picker) and V7 pass | implemented | Studio S3 passes `newTypeIconPicker` |
+| 2026-12-21 | V3 pass | implemented | `TypeIcons/Set`, dark, 1920×1080: all 41 and the hexagon drawn in hue and named; `TYPE_ICONS` 41, fallback `hexagon`, 0 of 42 entries with an empty `path`; 0 requests off localhost, 0 page errors |
