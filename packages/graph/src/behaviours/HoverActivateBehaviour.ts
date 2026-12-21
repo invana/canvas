@@ -563,8 +563,9 @@ export class HoverActivateBehaviour extends Behaviour {
     const inactive = this.opts.inactiveState;
     if (inactive) {
       for (const id of this.inactiveIds) {
-        this.layer.store.setNodeState(id, inactive, false);
-        this.layer.store.setEdgeState(id, inactive, false);
+        // Held as this behaviour's own, so it never clears another writer's dim.
+        this.layer.store.setNodeState(id, inactive, false, { owner: this.id });
+        this.layer.store.setEdgeState(id, inactive, false, { owner: this.id });
       }
     }
     this.inactiveIds.clear();
@@ -922,12 +923,12 @@ export class HoverActivateBehaviour extends Behaviour {
     const activeIds = new Set<string>([hoveredId, ...this.activeIds]);
     for (const node of layer.store.nodes()) {
       if (activeIds.has(node.id)) continue;
-      layer.store.setNodeState(node.id, inactive, true);
+      layer.store.setNodeState(node.id, inactive, true, { owner: this.id });
       this.inactiveIds.add(node.id);
     }
     for (const edge of layer.store.edges()) {
       if (activeIds.has(edge.id)) continue;
-      layer.store.setEdgeState(edge.id, inactive, true);
+      layer.store.setEdgeState(edge.id, inactive, true, { owner: this.id });
       this.inactiveIds.add(edge.id);
     }
   }

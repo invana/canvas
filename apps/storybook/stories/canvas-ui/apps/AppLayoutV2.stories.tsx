@@ -27,7 +27,7 @@
  * a locate) · its live **selection** (`SelectionViewPanel`, read off the kernel
  * store) · the selected **element** in detail (`ElementViewPanel`,
  * read-only, revealed automatically when you click a node or an edge) · its
- * parked **filters** (`CanvasFiltersViewPanel`, a hide). The shell is *outside* every board's canvas
+ * parked **filters** (`HiddenViewPanel`, a hide). The shell is *outside* every board's canvas
  * context, so each board publishes its engine up through `onReady` and the panels
  * take it as an explicit `canvas` prop — switch tabs in the main strip and all
  * eight engine-bound panels follow the new board. Styling and snapshots are values the **host** owns
@@ -89,7 +89,7 @@ import type {
   GraphNode,
 } from '@invana/graph';
 import {
-  CanvasFiltersViewPanel,
+  HiddenViewPanel,
   CanvasSettingsEditorPanel,
   CanvasSnapshotsViewPanel,
   FindInCanvasViewPanel,
@@ -1113,7 +1113,7 @@ export const AppLayoutV2Story: Story = {
                     // on the canvas (or in Layers) lands them here.
                     ...tab('filters', 'Filters'),
                     icon: Filter,
-                    content: <CanvasFiltersViewPanel canvas={activeCanvas} />,
+                    content: <HiddenViewPanel canvas={activeCanvas} />,
                   },
                 ]}
                 headerActions={[

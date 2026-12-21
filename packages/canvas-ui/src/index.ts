@@ -965,13 +965,20 @@ export type {
 export { LayersViewPanel } from './view-panels/layers';
 export type { LayersViewPanelProps } from './view-panels/layers';
 
+// ─── Filter ──────────────────────────────────────────────────────────────────
+// Rules on node fields (`airport.routes > 40`, `country.iso = IE`), and a Dim |
+// Hide switch for the nodes that do not match — the graph layer's `filter`
+// option, saved with the board, written through the `graph.filter*` commands.
+export { FilterViewPanel } from './view-panels/filter';
+export type { FilterViewPanelProps } from './view-panels/filter';
+
 // ─── Hidden elements ─────────────────────────────────────────────────────────
 // A live list of the elements explicitly hidden on a `GraphCanvas`, with per-item
 // + "Show all" restore — the companion to `LayersViewPanel` (which hides) and to
 // `GraphContextMenu`'s Hide action. Engine-bound (takes a live canvas) but
 // import-clean (`@invana/graph` types only, `@invana/ui` chrome).
-export { CanvasFiltersViewPanel } from './view-panels/canvas-filters';
-export type { CanvasFiltersViewPanelProps } from './view-panels/canvas-filters';
+export { HiddenViewPanel } from './view-panels/hidden';
+export type { HiddenViewPanelProps } from './view-panels/hidden';
 
 // ─── Find in canvas ──────────────────────────────────────────────────────────
 // A structured search over a `GraphCanvas`: AND-combined field filters (id /

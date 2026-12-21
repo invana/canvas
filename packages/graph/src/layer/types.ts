@@ -2,6 +2,7 @@
  * `GraphLayer` public types — option shapes and per-node/per-edge render-spec
  * hints that map domain data to primitive specs.
  */
+import type { FilterResult, GraphFilter } from '../filter/types';
 import type { CompositePart, CompositeRootSpec } from '@invana/canvas';
 import type { ShapeLabelStyle, ConnectorLabelStyle, ShapeFill, ShapeLabelPlacement, ConnectorLabelPlacement, InsetAnchor } from '@invana/canvas';
 import type { Point } from '@invana/canvas';
@@ -1668,6 +1669,18 @@ export interface GraphLayerOptions {
   hiddenTypes?: { node?: string[]; edge?: string[] };
 
   /**
+   * The **filter**: rules on node fields; the nodes that do not match are
+   * dimmed (the canonical `dimmed` state, held as owner `'filter'` so no other
+   * dimmer clears it) or hidden (a derived hide, never the explicit `hidden`
+   * flag, so *Show all* and a person's own hides are untouched). A layer
+   * option like {@link hiddenTypes}: written through `canvas.update` it is one
+   * undo step (`edit:filter:*`), rides an export and a walkthrough step. Replaced
+   * whole; `undefined` or no rules clears it. The Filter panel and the
+   * `graph.filter*` commands write it. See {@link GraphFilter}.
+   */
+  filter?: GraphFilter;
+
+  /**
    * Node and edge **types** left out of {@link GraphLayer.exportData} — scenery
    * a host draws into the graph that is not data, so a saved state never
    * carries it. Replaced whole by `setOptions`.
@@ -1796,6 +1809,12 @@ export interface GraphLayerEvents {
     shownNodes: number;
   };
   'positions:updated': { count: number };
+  /**
+   * The filter's last pass changed its result ({@link GraphLayer.filterResult}):
+   * the match count, the count it looked at, or the mode. `null` when the
+   * filter has no rules.
+   */
+  'filter:changed': { result: FilterResult | null };
   /**
    * A user-driven node drag began. Behaviours emitting this signal the
    * intent to hold a node's position against any physics / layout that

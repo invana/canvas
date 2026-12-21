@@ -1,4 +1,4 @@
-// CanvasFiltersViewPanel — a managed "parking" list of elements you've set aside on a
+// HiddenViewPanel — a managed "parking" list of elements you've set aside on a
 // `GraphCanvas`. The natural companion to `LayersViewPanel`: that panel hides
 // elements (right-click → Hide); this view collects them and lets you manage each.
 //
@@ -29,7 +29,7 @@ import { Button } from '@invana/ui';
 import { ArrowRight, Circle, Crosshair, Eye, EyeOff, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-export interface CanvasFiltersViewPanelProps {
+export interface HiddenViewPanelProps {
   /** The live canvas engine (null until `<Canvas>` publishes it). */
   canvas: GraphCanvas | null;
   /** GraphLayer id whose hidden elements this view lists. Default `'graph'`. */
@@ -59,12 +59,12 @@ interface Parked {
  * list automatically. Renders a compact empty state when nothing is parked. Drop
  * it into a panel / tab and hand it the live `canvas`.
  */
-export function CanvasFiltersViewPanel({
+export function HiddenViewPanel({
   canvas,
   layerId = 'graph',
   focusZoom = 2,
   selectBehaviourId = 'click-select',
-}: CanvasFiltersViewPanelProps) {
+}: HiddenViewPanelProps) {
   const layer = canvas?.layers.get<GraphLayer>(layerId) ?? undefined;
   const store = layer?.store;
   const select =

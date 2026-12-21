@@ -8,6 +8,7 @@
  */
 
 export { GraphStore } from './GraphStore';
+export type { RuntimeStateOptions } from './GraphStore';
 export { readValueKey } from './valueKey';
 export { isReadableId, READABLE_LABEL_KEYS, readableLabel } from './readableLabel';
 export { UNKNOWN_TYPE } from './types';

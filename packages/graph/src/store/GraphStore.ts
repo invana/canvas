@@ -126,6 +126,8 @@ export class GraphStore implements DataSource {
    * Neither is authored data, so neither is serialised.
    */
   private collapseHidden: Set<string> = new Set();
+  /** Nodes the owning layer's filter hides — see {@link setFilterHidden}. */
+  private filterHidden: ReadonlySet<string> = new Set();
   /** Node and edge types the owning layer hides whole — see {@link setTypesHidden}. */
   private hiddenNodeTypes: ReadonlySet<string> = new Set();
   private hiddenEdgeTypes: ReadonlySet<string> = new Set();
@@ -143,6 +145,15 @@ export class GraphStore implements DataSource {
   // {@link nodeStatesOf}. See `store-owns-state-plan.md` § 0 / § 5.
   private readonly nodeRuntimeStates: Map<string, Set<string>> = new Map();
   private readonly edgeRuntimeStates: Map<string, Set<string>> = new Map();
+  /**
+   * Who holds each runtime state, per element: id → state name → owners. A
+   * name stays in {@link nodeRuntimeStates} while any owner holds it, so two
+   * writers of one state (a filter and a focus both dimming) never clear each
+   * other. Callers that name no owner share the default owner `''`, which is
+   * how every writer behaved before owners existed.
+   */
+  private readonly nodeStateOwners: Map<string, Map<string, Set<string>>> = new Map();
+  private readonly edgeStateOwners: Map<string, Map<string, Set<string>>> = new Map();
 
   // ─── Visibility (explicit-hidden indexes) ───────────────────────────────
   // Ids of elements whose explicit `hidden` flag is set. Kept in lockstep with
@@ -370,8 +381,10 @@ export class GraphStore implements DataSource {
     setPosition: (id: string, pos: Vec2, opts?: { silent?: boolean }): void => this.setPosition(id, pos, opts),
     setPositionsBulk: (ids: readonly string[], xy: Float32Array, opts?: { silent?: boolean }): void =>
       this.setPositionsBulk(ids, xy, opts),
-    setNodeState: (id: string, name: string, on = true): void => this.setNodeState(id, name, on),
-    setEdgeState: (id: string, name: string, on = true): void => this.setEdgeState(id, name, on),
+    setNodeState: (id: string, name: string, on = true, opts?: RuntimeStateOptions): void =>
+      this.setNodeState(id, name, on, opts),
+    setEdgeState: (id: string, name: string, on = true, opts?: RuntimeStateOptions): void =>
+      this.setEdgeState(id, name, on, opts),
   };
 
   /**
@@ -655,6 +668,21 @@ export class GraphStore implements DataSource {
     node.locked = this.isLocked(id);
     node.hidden = this.isNodeHidden(id);
     return node;
+  }
+
+  /**
+   * Visit every node's id, type and `data` without copying it — the scan a
+   * whole-graph pass (the layer's filter) makes at machine rate, where
+   * {@link nodes} would build a {@link GraphNode} per id. Read-only: `data` is
+   * the stored object, never to be written.
+   */
+  forEachNodeRecord(fn: (id: string, type: string, data: unknown) => void): void {
+    for (const [id, cold] of this.nodeMap) fn(id, cold.type, cold.data);
+  }
+
+  /** Visit every edge's id and its two ends, without copying it. */
+  forEachEdgeEnds(fn: (id: string, source: string, target: string) => void): void {
+    for (const [id, cold] of this.edgeMap) fn(id, cold.source, cold.target);
   }
 
   getEdge<D = unknown>(id: string): GraphEdge<D> | undefined {
@@ -1026,6 +1054,7 @@ export class GraphStore implements DataSource {
     if (this.isNodeHidden(id)) return false;
     if (this.collapseHidden.has(id)) return false;
     if (this.isNodeTypeHidden(id)) return false;
+    if (this.filterHidden.has(id)) return false;
     if (this.isPlacementWithheld(id)) return false;
     return true;
   }
@@ -1066,6 +1095,38 @@ export class GraphStore implements DataSource {
   /** The node and edge types hidden whole ({@link setTypesHidden}). */
   hiddenTypes(): { node: ReadonlySet<string>; edge: ReadonlySet<string> } {
     return { node: this.hiddenNodeTypes, edge: this.hiddenEdgeTypes };
+  }
+
+  /**
+   * Hide the nodes a **filter** leaves out (`GraphLayerOptions.filter` in
+   * `hide` mode). A derived input like {@link setTypesHidden} and
+   * {@link setCollapseHidden}: the owning layer pushes it from its filter
+   * option, it is replaced whole and never serialised, and it is not the
+   * explicit `hidden` flag, so {@link hiddenNodes}, *Show all* and a person's
+   * own hides never see it. An edge with a filter-hidden end is hidden too.
+   * The next flush fires `node:visibility` / `edge:visibility` for the flips,
+   * without counting them as hides or shows.
+   */
+  setFilterHidden(ids: Iterable<string>): void {
+    const next = new Set(ids);
+    const prev = this.filterHidden;
+    const flipped: string[] = [];
+    for (const id of next) if (!prev.has(id)) flipped.push(id);
+    for (const id of prev) if (!next.has(id)) flipped.push(id);
+    if (flipped.length === 0) return;
+    // Assign before announcing, as `setCollapseHidden` does.
+    this.filterHidden = next;
+    for (const id of flipped) {
+      if (!this.nodeMap.has(id)) continue;
+      this.pendingDerivedNodes.add(id);
+      for (const e of this.edgesOf(id)) this.pendingDerivedEdges.add(e.id);
+    }
+    this.scheduleFlushIfNeeded();
+  }
+
+  /** True iff the node is hidden by the owning layer's filter ({@link setFilterHidden}). */
+  isFilterHidden(id: string): boolean {
+    return this.filterHidden.has(id);
   }
 
   private isNodeTypeHidden(id: string): boolean {
@@ -1209,6 +1270,8 @@ export class GraphStore implements DataSource {
     // A hidden type hides its edges, and an edge whose endpoint's type is hidden.
     if (this.hiddenEdgeTypes.size > 0 && this.hiddenEdgeTypes.has(cold.type)) return false;
     if (this.isNodeTypeHidden(cold.source) || this.isNodeTypeHidden(cold.target)) return false;
+    // A filter-hidden end hides the edge, as a hidden type does.
+    if (this.filterHidden.has(cold.source) || this.filterHidden.has(cold.target)) return false;
     // The two derived terms are deliberately asymmetric here, because what they
     // mean for an edge is different:
     //
@@ -1329,6 +1392,7 @@ export class GraphStore implements DataSource {
     if (!set || set.size === 0) return;
     const names = [...set];
     this.nodeRuntimeStates.delete(id);
+    this.nodeStateOwners.delete(id);
     for (const name of names) this.enqueueNodeState(id, name);
   }
 
@@ -1338,6 +1402,7 @@ export class GraphStore implements DataSource {
     if (!set || set.size === 0) return;
     const names = [...set];
     this.edgeRuntimeStates.delete(id);
+    this.edgeStateOwners.delete(id);
     for (const name of names) this.enqueueEdgeState(id, name);
   }
 
@@ -1507,6 +1572,7 @@ export class GraphStore implements DataSource {
     this.nodeMap.delete(id);
     this.nodeCols.remove(id);
     this.nodeRuntimeStates.delete(id);
+    this.nodeStateOwners.delete(id);
     this.hiddenNodeIds.delete(id);
 
     this.nodeCols.touch();
@@ -1627,6 +1693,7 @@ export class GraphStore implements DataSource {
     this.edgeMap.delete(id);
     this.edgeCols.remove(id);
     this._version++;
+    this.edgeStateOwners.delete(id);
     this.edgeRuntimeStates.delete(id);
     this.hiddenEdgeIds.delete(id);
     this.enqueueEdgeRemove(id);
@@ -1653,8 +1720,9 @@ export class GraphStore implements DataSource {
    * @param _opts Reserved for collaboration — `actor` will tag the change with
    *   its originating user once presence replication lands (§ 5). Unused today.
    */
-  addNodeState(id: string, name: string, _opts?: { actor?: string }): void {
+  addNodeState(id: string, name: string, _opts?: RuntimeStateOptions): void {
     if (!this.nodeMap.has(id)) return;
+    holdOwner(this.nodeStateOwners, id, name, _opts?.owner ?? '');
     let set = this.nodeRuntimeStates.get(id);
     if (set?.has(name)) return;
     if (!set) {
@@ -1671,9 +1739,11 @@ export class GraphStore implements DataSource {
    * Remove a runtime (presence) state from a node. No-op if the state isn't
    * currently active (no event) or the node is unknown.
    */
-  removeNodeState(id: string, name: string, _opts?: { actor?: string }): void {
+  removeNodeState(id: string, name: string, _opts?: RuntimeStateOptions): void {
     const set = this.nodeRuntimeStates.get(id);
     if (!set?.has(name)) return;
+    // Another owner still holds it: the state stays.
+    if (releaseOwner(this.nodeStateOwners, id, name, _opts?.owner ?? '')) return;
     set.delete(name);
     if (set.size === 0) this.nodeRuntimeStates.delete(id);
     this._version++;
@@ -1686,13 +1756,13 @@ export class GraphStore implements DataSource {
    * removeNodeState`. Convenience for callers (e.g. hover) that compute the
    * desired membership as a boolean. Default `on = true`.
    */
-  setNodeState(id: string, name: string, on = true, opts?: { actor?: string }): void {
+  setNodeState(id: string, name: string, on = true, opts?: RuntimeStateOptions): void {
     if (on) this.addNodeState(id, name, opts);
     else this.removeNodeState(id, name, opts);
   }
 
   /** Toggle a runtime (presence) state on an edge. See {@link setNodeState}. */
-  setEdgeState(id: string, name: string, on = true, opts?: { actor?: string }): void {
+  setEdgeState(id: string, name: string, on = true, opts?: RuntimeStateOptions): void {
     if (on) this.addEdgeState(id, name, opts);
     else this.removeEdgeState(id, name, opts);
   }
@@ -1707,6 +1777,7 @@ export class GraphStore implements DataSource {
     let changed = false;
     for (const [id, set] of this.nodeRuntimeStates) {
       if (set.delete(name)) {
+        dropOwners(this.nodeStateOwners, id, name);
         changed = true;
         this.enqueueNodeState(id, name);
         if (set.size === 0) this.nodeRuntimeStates.delete(id);
@@ -1719,8 +1790,9 @@ export class GraphStore implements DataSource {
   }
 
   /** Add a runtime (presence) state to an edge. See {@link addNodeState}. */
-  addEdgeState(id: string, name: string, _opts?: { actor?: string }): void {
+  addEdgeState(id: string, name: string, _opts?: RuntimeStateOptions): void {
     if (!this.edgeMap.has(id)) return;
+    holdOwner(this.edgeStateOwners, id, name, _opts?.owner ?? '');
     let set = this.edgeRuntimeStates.get(id);
     if (set?.has(name)) return;
     if (!set) {
@@ -1734,9 +1806,10 @@ export class GraphStore implements DataSource {
   }
 
   /** Remove a runtime (presence) state from an edge. See {@link removeNodeState}. */
-  removeEdgeState(id: string, name: string, _opts?: { actor?: string }): void {
+  removeEdgeState(id: string, name: string, _opts?: RuntimeStateOptions): void {
     const set = this.edgeRuntimeStates.get(id);
     if (!set?.has(name)) return;
+    if (releaseOwner(this.edgeStateOwners, id, name, _opts?.owner ?? '')) return;
     set.delete(name);
     if (set.size === 0) this.edgeRuntimeStates.delete(id);
     this._version++;
@@ -1749,6 +1822,7 @@ export class GraphStore implements DataSource {
     let changed = false;
     for (const [id, set] of this.edgeRuntimeStates) {
       if (set.delete(name)) {
+        dropOwners(this.edgeStateOwners, id, name);
         changed = true;
         this.enqueueEdgeState(id, name);
         if (set.size === 0) this.edgeRuntimeStates.delete(id);
@@ -2032,6 +2106,8 @@ export class GraphStore implements DataSource {
     this.edgeMap.clear();
     this.nodeRuntimeStates.clear();
     this.edgeRuntimeStates.clear();
+    this.nodeStateOwners.clear();
+    this.edgeStateOwners.clear();
     this.hiddenNodeIds.clear();
     this.hiddenEdgeIds.clear();
     this.childrenIndex.clear();
@@ -2528,4 +2604,52 @@ function compactOps(ops: HistoryOp[]): HistoryOp[] {
     out.push(op.kind === 'setHidden' ? { ...op, ids: [...op.ids] } : op);
   }
   return out;
+}
+
+/**
+ * Options for a runtime (presence) state write.
+ *
+ * `owner` names the writer. A state stays on while any owner holds it, so two
+ * writers of one state never clear each other: the filter's `dimmed` survives a
+ * focus ending, and *Only pinned*'s survives the filter clearing. Writers that
+ * name no owner share the default owner `''`. `actor` is reserved for
+ * collaboration (the originating user, once presence replicates).
+ */
+export interface RuntimeStateOptions {
+  actor?: string;
+  owner?: string;
+}
+
+/** Record that `owner` holds state `name` on element `id`. */
+function holdOwner(table: Map<string, Map<string, Set<string>>>, id: string, name: string, owner: string): void {
+  let byName = table.get(id);
+  if (!byName) table.set(id, (byName = new Map()));
+  let owners = byName.get(name);
+  if (!owners) byName.set(name, (owners = new Set()));
+  owners.add(owner);
+}
+
+/**
+ * `owner` lets go of state `name` on element `id`. Returns `true` while another
+ * owner still holds it (so the state stays on). An owner that never held it
+ * lets go of nothing — unless nobody is on record, which is a state set before
+ * owners were tracked for it; then it goes.
+ */
+function releaseOwner(table: Map<string, Map<string, Set<string>>>, id: string, name: string, owner: string): boolean {
+  const byName = table.get(id);
+  const owners = byName?.get(name);
+  if (!byName || !owners) return false;
+  owners.delete(owner);
+  if (owners.size > 0) return true;
+  byName.delete(name);
+  if (byName.size === 0) table.delete(id);
+  return false;
+}
+
+/** Forget every owner of state `name` on element `id` (the state is cleared outright). */
+function dropOwners(table: Map<string, Map<string, Set<string>>>, id: string, name: string): void {
+  const byName = table.get(id);
+  if (!byName) return;
+  byName.delete(name);
+  if (byName.size === 0) table.delete(id);
 }

@@ -1,4 +1,5 @@
 import {
+  Filter,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -153,6 +154,7 @@ export const DEFAULT_TOOLBAR_ICONS: Readonly<Record<string, ToolbarIcon>> = {
   presentation: Presentation,
   // board panels
   legend: List,
+  filter: Filter,
   palette: Palette,
   history: History,
   properties: Rows3,

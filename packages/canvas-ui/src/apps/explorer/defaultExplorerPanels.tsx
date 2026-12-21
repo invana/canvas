@@ -1,6 +1,7 @@
 /**
- * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Styling ·
- * History · Element · Pinned · Annotations · Changes · Export, in that order. Each names
+ * The Explorer's rail panels, as the shell's `PanelSpec`s: Legend · Filter ·
+ * Styling · History · Element · Pinned · Annotations · Changes · Export, in that
+ * order. Filter's count is the filter's matches while it has a rule. Each names
  * a body in the panel catalog and takes its props as `options`, so a host adds
  * what only it knows — a model to edit against, a save, a block under the
  * element — without rebuilding the rail. A host's own panel is an ordinary
@@ -15,6 +16,7 @@ import { ANNOTATIONS_COUNT_COMMAND } from '../../annotations/AnnotationsCountCom
 import type { ChangesViewPanelProps } from '../../view-panels/changes';
 import type { ElementViewPanelProps } from '../../view-panels/element';
 import type { ExportViewPanelProps } from '../../view-panels/export';
+import type { FilterViewPanelProps } from '../../view-panels/filter';
 import type { LegendViewPanelProps } from '../../view-panels/legend';
 import type { TypeStylingPatch } from '../../view-panels/styling/types';
 import { EXPLORER_IDS } from './presets';
@@ -30,6 +32,8 @@ export interface DefaultExplorerPanelsOptions {
    * reads in Explore and edits in Edit.
    */
   element?: Omit<ElementViewPanelProps, 'canvas'>;
+  /** Filter props — `fields` when the host knows its model. */
+  filter?: Omit<FilterViewPanelProps, 'canvas'>;
   /** Changes props — `onSave`, `saveDisabledReason`, `saveTarget`. */
   changes?: Omit<ChangesViewPanelProps, 'canvas'>;
   /** Export props. */
@@ -40,9 +44,10 @@ export interface DefaultExplorerPanelsOptions {
 
 /** The board's rail, in order. */
 export function defaultExplorerPanels(options: DefaultExplorerPanelsOptions): PanelSpec[] {
-  const { styling, onStylingChange, legend, element, changes, width = 320 } = options;
+  const { styling, onStylingChange, legend, filter, element, changes, width = 320 } = options;
   return [
     { id: 'legend', component: 'legend', title: 'Legend', icon: 'legend', width, options: { ...legend } },
+    { id: 'filter', component: 'filter', title: 'Filter', icon: 'filter', width, count: 'graph.filterCount', options: { ...filter } },
     {
       id: 'styling',
       component: 'styling',

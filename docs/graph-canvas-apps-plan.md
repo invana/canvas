@@ -186,7 +186,7 @@ A panel is an item of type `panel` plus its body:
 | Panel | Styling — colour, label property, size by, template pick | `styling` · `node-styling` | one panel |
 | Panel | Template editor — structure, then style | `node-structure` · `node-style` | one editor |
 | Panel | Legend — show / hide per type or model | `legend` · `graph-types` | one panel |
-| Panel | Filter — rules, dim or hide | `canvas-filters` · `tree-filter` | one panel |
+| Panel | Filter — rules, dim or hide | `canvas-filters` (renamed `hidden`: the elements hidden by hand) · `tree-filter` (kept: a host's membership tree) | `FilterViewPanel` (`filter`); the rules are the graph layer's `filter` option |
 | Panel | Find in canvas | `find-in-canvas` | kept |
 | Panel | Pinned — list, *Show all pinned*, *Only pinned* | — | new |
 | Panel | Annotations | `annotations` | kept |
@@ -206,6 +206,14 @@ is renamed **`locked`** (*Lock position*).
 Landed by `rfc:feat-2026-12-21-pinning-a-node-also-freezes-it`: the set is
 `view.definition.pinned` (per graph layer, saved with the board), projected as the `pinned`
 node state (a pin badge), toggled by `graph.pin` and *P*.
+
+**Filter** is rules on node fields (`airport.routes > 40`, `country.iso = IE`), each scoped to a
+type, and a *Dim | Hide* switch for the nodes that don't match. Built by
+`rfc:feat-2026-12-21-a-board-cannot-narrow-its-nodes-by-their-fields`: the rules are the graph
+layer's `filter` option (saved with the board), dim is the canonical `dimmed` state held as its
+own owner, hide is a derived set apart from a person's own hides, and the `graph.filter*`
+commands write it. The old `canvas-filters` list is `HiddenViewPanel` (`hidden`);
+`TreeFilterPanel` stays a separate host-driven panel.
 
 ---
 

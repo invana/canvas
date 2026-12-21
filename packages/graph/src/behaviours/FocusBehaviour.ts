@@ -225,10 +225,10 @@ export class FocusBehaviour extends Behaviour {
     const store = layer.store;
     store.batch(() => {
       reconcile(this.nodeMarks, wantNodes, nameOf, (id, state, on) => {
-        if (on || store.hasNode(id)) store.internal.setNodeState(id, state, on);
+        if (on || store.hasNode(id)) store.internal.setNodeState(id, state, on, { owner: this.id });
       });
       reconcile(this.edgeMarks, wantEdges, nameOf, (id, state, on) => {
-        if (on || store.hasEdge(id)) store.internal.setEdgeState(id, state, on);
+        if (on || store.hasEdge(id)) store.internal.setEdgeState(id, state, on, { owner: this.id });
       });
     });
   }
@@ -241,8 +241,8 @@ export class FocusBehaviour extends Behaviour {
       return;
     }
     store.batch(() => {
-      for (const [id, { state }] of this.nodeMarks) if (store.hasNode(id)) store.internal.setNodeState(id, state, false);
-      for (const [id, { state }] of this.edgeMarks) if (store.hasEdge(id)) store.internal.setEdgeState(id, state, false);
+      for (const [id, { state }] of this.nodeMarks) if (store.hasNode(id)) store.internal.setNodeState(id, state, false, { owner: this.id });
+      for (const [id, { state }] of this.edgeMarks) if (store.hasEdge(id)) store.internal.setEdgeState(id, state, false, { owner: this.id });
     });
     this.nodeMarks.clear();
     this.edgeMarks.clear();

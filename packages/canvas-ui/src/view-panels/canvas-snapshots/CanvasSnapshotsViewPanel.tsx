@@ -9,7 +9,7 @@
 // lines, duplicated, and easy to get subtly different.
 //
 // So the panel takes the live `canvas` and does the work, like its neighbours
-// (`FindInCanvasViewPanel`, `CanvasFiltersViewPanel`, `SelectionViewPanel` all
+// (`FindInCanvasViewPanel`, `HiddenViewPanel`, `SelectionViewPanel` all
 // take a canvas and drive it). What a host keeps is the part only a host can do:
 // `onCreateSnapshot` / `onUpdateSnapshot` / `onDeleteSnapshot` report what
 // happened so it can persist server-side, and a rejected promise rolls the

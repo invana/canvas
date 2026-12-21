@@ -16,8 +16,31 @@ export {
   type GraphNode,
   type GraphStoreEventMap,
   type GraphStoreOptions,
+  type RuntimeStateOptions,
   type Vec2,
 } from './store';
+
+export {
+  activeRules,
+  compileFilter,
+  compileRule,
+  filterFields,
+  readFieldPath,
+  FILTER_OPS,
+  NUMERIC_FILTER_OPS,
+  type FilterField,
+  type FilterFieldKind,
+  type FilterFieldsOptions,
+  type FilterMode,
+  type FilterOp,
+  type FilterPredicate,
+  type FilterResult,
+  type FilterRule,
+  type FilterSubject,
+  type FilterTypeFields,
+  type FilterValue,
+  type GraphFilter,
+} from './filter';
 
 export {
   COLLAPSED_STATE,

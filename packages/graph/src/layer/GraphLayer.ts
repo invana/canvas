@@ -25,6 +25,9 @@ import { GraphStore } from '../store/GraphStore';
 import type { EdgeDirection, GraphEdge, GraphNode, Vec2 } from '../store/types';
 import type { HistoryOp } from '../history/types';
 import type { GraphSchema } from '../schema/types';
+import { isAnnotationElement } from '../annotations/annotations';
+import { compileFilter, type FilterPredicate } from '../filter/compile';
+import type { FilterResult, GraphFilter } from '../filter/types';
 
 import {
   COLLAPSED_STATE,
@@ -442,6 +445,7 @@ export class GraphLayer extends WorldLayer<
     // `store`.) Trade-off: graph updates land on the next frame, not synchronously.
     this.store = opts.options.store ?? new GraphStore({ id: this.id, flushMode: 'frame' });
     if (opts.options.hiddenTypes) this.setHiddenTypes(opts.options.hiddenTypes);
+    if (opts.options.filter) this.filterOption = opts.options.filter;
     if (opts.options.exportSkipTypes) this.exportSkip = new Set(opts.options.exportSkipTypes);
     // v3 G6-aligned layer template — single source of truth for style /
     // state catalogue. Both fields are resolver-aware via the
@@ -492,6 +496,126 @@ export class GraphLayer extends WorldLayer<
    * left the set. Presence only — not recorded in the history (the set's own
    * `edit:pinned:*` action is the undo step).
    */
+  // ─── Filter (GraphLayerOptions.filter) ──────────────────────────────────
+  /** The filter option as last set. */
+  private filterOption: GraphFilter | undefined;
+  /** `filterOption` compiled; recompiled when the option object changes. */
+  private filterCompiled: { from: GraphFilter | undefined; predicate: FilterPredicate | null } | undefined;
+  /** The nodes / edges the filter holds `dimmed` on (owner {@link FILTER_OWNER}). */
+  private filterDimmedNodes: ReadonlySet<string> = new Set();
+  private filterDimmedEdges: ReadonlySet<string> = new Set();
+  private _filterResult: FilterResult | null = null;
+  /** A pass is queued for the end of this task. */
+  private filterQueued = false;
+  /**
+   * Elements shown again since the last pass: hiding drops an element's
+   * runtime states, so the filter's dim must be put back on these. Every other
+   * held dim is left as it is — the pass writes only differences.
+   */
+  private filterReshownNodes = new Set<string>();
+  private filterReshownEdges = new Set<string>();
+
+  /**
+   * Set the filter ({@link GraphLayerOptions.filter}) and apply it now. Prefer
+   * writing the option through `canvas.update` (or the `graph.filter` command),
+   * which records it as one undo step; this applies it to the store.
+   */
+  setFilter(filter: GraphFilter | undefined): void {
+    this.filterOption = filter;
+    this.applyFilter();
+  }
+
+  /** The filter as last set, or `undefined`. */
+  get filter(): GraphFilter | undefined {
+    return this.filterOption;
+  }
+
+  /**
+   * The filter's last pass: matched of total (the nodes drawn apart from the
+   * filter), and the mode. `null` when the filter has no rules.
+   */
+  get filterResult(): FilterResult | null {
+    return this._filterResult;
+  }
+
+  /** Re-run the filter once at the end of this task — data and visibility changes come in bursts. */
+  private queueFilter(): void {
+    if (this.filterQueued) return;
+    if (!this.filterOption && this._filterResult === null && this.filterDimmedNodes.size === 0) return;
+    this.filterQueued = true;
+    queueMicrotask(() => {
+      this.filterQueued = false;
+      this.applyFilter();
+    });
+  }
+
+  /**
+   * One pass of the filter: evaluate every node drawn apart from the filter,
+   * then write only the difference from the last pass — `dimmed` held as owner
+   * {@link FILTER_OWNER} (nodes that do not match, and edges with such an end),
+   * or the store's derived filter-hidden set. Presence only, never recorded:
+   * the option's own `edit:filter:*` write is the undo step.
+   */
+  private applyFilter(): void {
+    const filter = this.filterOption;
+    let compiled = this.filterCompiled;
+    if (compiled?.from !== filter || !compiled) this.filterCompiled = compiled = { from: filter, predicate: compileFilter(filter) };
+    const predicate = compiled.predicate;
+    const mode = filter?.mode ?? 'dim';
+    const store = this.store;
+    const dimNodes = new Set<string>();
+    const hide = new Set<string>();
+    let matched = 0;
+    let total = 0;
+    if (predicate) {
+      const hiddenTypes = store.hiddenTypes().node;
+      const out = mode === 'hide' ? hide : dimNodes;
+      const subject: { type?: string; data?: unknown } = {};
+      // Copy-free scan: a pass is O(nodes × rules applying) with no allocation per node.
+      store.forEachNodeRecord((id, type, data) => {
+        if (isAnnotationElement({ type })) return;
+        if (hiddenTypes.has(type) || store.isNodeHidden(id) || store.isCollapseHidden(id)) return;
+        total += 1;
+        subject.type = type;
+        subject.data = data;
+        if (predicate(subject)) matched += 1;
+        else out.add(id);
+      });
+    }
+    const dimEdges = new Set<string>();
+    if (dimNodes.size > 0) {
+      store.forEachEdgeEnds((id, source, target) => {
+        if (dimNodes.has(source) || dimNodes.has(target)) dimEdges.add(id);
+      });
+    }
+    const reshownNodes = this.filterReshownNodes;
+    const reshownEdges = this.filterReshownEdges;
+    this.filterReshownNodes = new Set();
+    this.filterReshownEdges = new Set();
+    const hadNodes = this.filterDimmedNodes;
+    const hadEdges = this.filterDimmedEdges;
+    this.filterDimmedNodes = dimNodes;
+    this.filterDimmedEdges = dimEdges;
+    store.batch(() => {
+      for (const id of hadNodes) if (!dimNodes.has(id)) store.internal.setNodeState(id, DIMMED_STATE, false, FILTER_OWNER);
+      for (const id of hadEdges) if (!dimEdges.has(id)) store.internal.setEdgeState(id, DIMMED_STATE, false, FILTER_OWNER);
+      // New dims, and held dims on elements shown again (hiding dropped them).
+      for (const id of dimNodes) {
+        if (!hadNodes.has(id) || reshownNodes.has(id)) store.internal.setNodeState(id, DIMMED_STATE, true, FILTER_OWNER);
+      }
+      for (const id of dimEdges) {
+        if (!hadEdges.has(id) || reshownEdges.has(id)) store.internal.setEdgeState(id, DIMMED_STATE, true, FILTER_OWNER);
+      }
+      store.setFilterHidden(hide);
+    });
+    const result: FilterResult | null = predicate ? { matched, total, mode } : null;
+    const prev = this._filterResult;
+    this._filterResult = result;
+    if (prev?.matched !== result?.matched || prev?.total !== result?.total || prev?.mode !== result?.mode) {
+      this.events.emit('filter:changed', { result });
+    }
+  }
+
   private syncPinned(): void {
     const source = this.ctx?.store.view.getState().definition.pinned?.[this.id];
     if (source === this.pinnedSource) return;
@@ -557,6 +681,27 @@ export class GraphLayer extends WorldLayer<
       }),
     );
     this.syncPinned();
+    // The filter re-runs when the data or what is drawn changes (a hand hide
+    // drops a node's states and changes the count; a hidden type changes the count).
+    this.subs.push(this.events.on('data:changed', () => this.queueFilter()));
+    this.subs.push(
+      this.store.events.on('node:visibility', ({ nodeId, hidden }) => {
+        if (!hidden && this.filterDimmedNodes.has(nodeId)) {
+          this.filterReshownNodes.add(nodeId);
+          for (const e of this.store.edgesOf(nodeId)) if (this.filterDimmedEdges.has(e.id)) this.filterReshownEdges.add(e.id);
+        }
+        this.queueFilter();
+      }),
+    );
+    this.subs.push(
+      this.store.events.on('edge:visibility', ({ edgeId, hidden }) => {
+        if (!hidden && this.filterDimmedEdges.has(edgeId)) {
+          this.filterReshownEdges.add(edgeId);
+          this.queueFilter();
+        }
+      }),
+    );
+    this.applyFilter();
     // Register the store as this source on the kernel (D13, Phase 3.2). The store
     // (which `implements DataSource`) becomes `CanvasStore.data[this.id]`, so the
     // kernel bridges its `onFlush` onto `data:flush` and a single rAF loop can
@@ -1335,6 +1480,7 @@ export class GraphLayer extends WorldLayer<
   setOptions(patch: Partial<GraphLayerOptions>): void {
     // A key present but `undefined` is an undo back to before the first hide.
     if ('hiddenTypes' in patch) this.setHiddenTypes(patch.hiddenTypes ?? { node: [], edge: [] });
+    if ('filter' in patch) this.setFilter(patch.filter);
     if ('exportSkipTypes' in patch) this.exportSkip = new Set(patch.exportSkipTypes ?? []);
     if (patch.node?.style) this.setNodeDefaults(patch.node.style as Partial<NodeStyle>);
     if (patch.edge?.style) this.setEdgeDefaults(patch.edge.style as Partial<EdgeStyle>);
@@ -4270,3 +4416,8 @@ function resolveEdgeStyleFields<D>(
   return out as Partial<EdgeStyle>;
 
 }
+
+/** The state the filter dims with — the canonical one, so a host's `state.dimmed` style applies. */
+const DIMMED_STATE = 'dimmed';
+/** The owner the filter holds its `dimmed` states as, so no other dimmer clears them. */
+const FILTER_OWNER = { owner: 'filter' } as const;

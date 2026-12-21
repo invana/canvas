@@ -64,7 +64,7 @@ export interface UseSidePanelsResult {
  *
  * ```tsx
  * const dock = useSidePanels([
- *   { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <CanvasFiltersViewPanel canvas={c} /> },
+ *   { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <HiddenViewPanel canvas={c} /> },
  *   { id: 'find',    icon: Search, label: 'Find',    render: (c) => <FindInCanvasViewPanel  canvas={c} /> },
  * ]);
  * <GraphCanvasApp

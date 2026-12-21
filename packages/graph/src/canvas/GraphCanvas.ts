@@ -74,9 +74,9 @@ export class GraphCanvas extends Canvas {
    * - **`GraphClipboard`** ({@link clipboard});
    * - **command-state bridges** to `commands.invalidate()`: the clipboard's
    *   `change`, the layer's edge-template changes (`style:changed`, scope
-   *   `edge`), the pinned-node count (`graph.pinnedCount`) and the hidden-element
-   *   count (`graph.hiddenCount`). None is in the view store, so bound controls
-   *   follow all four.
+   *   `edge`), the pinned-node count (`graph.pinnedCount`), the hidden-element
+   *   count (`graph.hiddenCount`) and the filter's last pass (`graph.filterCount`,
+   *   `filter:changed`). None is in the view store, so bound controls follow all five.
    */
   constructor(opts: GraphCanvasOptions = {}) {
     super(opts);
@@ -269,6 +269,8 @@ export class GraphCanvas extends Canvas {
       layer.events.on('style:changed', ({ scope }) => {
         if (scope === 'edge') invalidate();
       }),
+      // `graph.filterCount` / `graph.filterMode` / `graph.filterClear` read the filter's last pass.
+      layer.events.on('filter:changed', invalidate),
     ];
     return {
       clipboard,

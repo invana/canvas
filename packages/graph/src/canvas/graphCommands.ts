@@ -30,6 +30,10 @@
  * | `graph.hiddenCount` | `{ layerId? }` | value — `n` elements hidden one by one as text, `null` when none; the hidden chip reads it; `GraphCanvas` re-reads it when the count moves |
  * | `graph.showAll` | `{ layerId? }` | button — shows every element hidden one by one, in one undoable entry; enabled while any is hidden |
  * | `select.clear` | `{ clickSelectId? }` | button — clears the click-selection; enabled while there is one |
+ * | `graph.filter` | `{ layerId?, filter?, rules?, mode?, match? }` — `filter` replaces the layer's whole; the others patch it | button — one undoable `edit:filter:rules` write of the layer's `filter` option (rules on node fields; the rest dimmed or hidden) |
+ * | `graph.filterMode` | `{ layerId?, value }` — `'dim'` or `'hide'` | choice — what the filter does to the nodes that do not match; one undoable `edit:filter:mode` step |
+ * | `graph.filterCount` | `{ layerId? }` | value — `"4 of 10"` (matched of the nodes drawn apart from the filter), `null` with no rules; `GraphCanvas` re-reads it when the result moves |
+ * | `graph.filterClear` | `{ layerId? }` | button — removes every rule (keeps the mode), one undoable `edit:filter:clear` step; enabled while any rule exists |
  * | `graph.collapseAll` | `{ layerId? }` | button — collapses every expanded group frame, in one batch, then re-runs the active layout; enabled while any group is expanded |
  * | `graph.expandAll` | `{ layerId? }` | button — expands every collapsed group frame (its document `collapsed` state too), in one batch, then re-runs the active layout; enabled while any group is collapsed |
  *
@@ -52,6 +56,7 @@ import { GraphClipboard } from '../clipboard/GraphClipboard';
 import type { GraphLayer } from '../layer/GraphLayer';
 import type { ClickSelectBehaviour } from '../behaviours/ClickSelectBehaviour';
 import { COLLAPSED_STATE, type EdgePathType } from '../layer/types';
+import type { FilterMode, FilterRule, GraphFilter } from '../filter/types';
 import {
   clearGraphLayer,
   copySelection,
@@ -207,11 +212,41 @@ const targetType = (args: unknown): { kind: 'node' | 'edge'; type: string } | nu
   return (t?.kind === 'node' || t?.kind === 'edge') && t.type ? { kind: t.kind, type: t.type } : null;
 };
 
+/** A layer's filter with its defaults filled in (an empty one when unset). */
+function currentFilter(layer: GraphLayer): GraphFilter {
+  const f = layer.filter;
+  return { mode: f?.mode ?? 'dim', match: f?.match ?? 'all', rules: f?.rules ?? [] };
+}
+
+/**
+ * Write `filter` as the layer's option — whole, so the layer's `setOptions`
+ * (which gets the patch, not the merged option) sees every key — as one
+ * undoable step named `action`.
+ */
+function writeFilter(canvas: Canvas, layer: GraphLayer, filter: GraphFilter, action: FilterAction): void {
+  canvas.update({ layers: { [layer.id]: { filter: jsonClone(filter) } } }, action);
+}
+
+/**
+ * The undo step a filter write is named as. Distinct per kind of change: the
+ * history merges consecutive edits *of the same action* made close together
+ * (a slider drag), and a mode switch must never fold into a rule edit.
+ */
+type FilterAction = 'edit:filter:rules' | 'edit:filter:mode' | 'edit:filter:clear';
+
+/** A plain-JSON copy (the definition must not share arrays with the caller). */
+function jsonClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 /**
  * The nodes each layer's `graph.onlyPinned` has dimmed — kept so turning it off
  * clears exactly those, and a later pin or unpin can bring them up to date.
  */
 const onlyPinnedDimmed = new WeakMap<GraphLayer, Set<string>>();
+
+/** The owner `graph.onlyPinned` holds its `dimmed` states as. */
+const ONLY_PINNED_OWNER = { owner: 'only-pinned' } as const;
 
 /** Dim every unpinned node of `layer` (`on`), or clear what `onlyPinned` dimmed. */
 function applyOnlyPinned(canvas: Canvas, layer: GraphLayer, on: boolean): void {
@@ -221,8 +256,9 @@ function applyOnlyPinned(canvas: Canvas, layer: GraphLayer, on: boolean): void {
   const pinned = pinnedSet(canvas, layer);
   if (on) for (const n of store.nodes()) if (!pinned.has(n.id)) want.add(n.id);
   store.batch(() => {
-    for (const id of had) if (!want.has(id) && store.hasNode(id)) store.internal.setNodeState(id, 'dimmed', false);
-    for (const id of want) if (!had.has(id)) store.internal.setNodeState(id, 'dimmed', true);
+    // Held as owner `only-pinned`, so a focus or a filter clearing its own dim leaves these.
+    for (const id of had) if (!want.has(id) && store.hasNode(id)) store.internal.setNodeState(id, 'dimmed', false, ONLY_PINNED_OWNER);
+    for (const id of want) if (!had.has(id)) store.internal.setNodeState(id, 'dimmed', true, ONLY_PINNED_OWNER);
   });
   if (on) onlyPinnedDimmed.set(layer, want);
   else onlyPinnedDimmed.delete(layer);
@@ -343,6 +379,12 @@ export interface GraphCommandMap {
   'select.clear': { clickSelectId?: string } | undefined;
   'graph.collapseAll': LayerArgs;
   'graph.expandAll': LayerArgs;
+  'graph.filter':
+    | { layerId?: string; filter?: GraphFilter; rules?: readonly FilterRule[]; mode?: FilterMode; match?: 'all' | 'any' }
+    | undefined;
+  'graph.filterMode': { layerId?: string; value?: FilterMode } | undefined;
+  'graph.filterCount': LayerArgs;
+  'graph.filterClear': LayerArgs;
 }
 
 /**
@@ -716,6 +758,81 @@ const GRAPH_COMMANDS: StatelessGraphCommands = {
       if (layer && ids.length > 0) canvas.camera.fitContent(layer.getBounds({ ids }), arg<number>(args, 'padding') ?? 80);
     },
   },
+  'graph.filter': {
+    label: 'Filter',
+    args: {
+      ...LAYER_ARG,
+      filter: { kind: 'json', label: 'Filter', description: 'The whole filter: { mode, match, rules }' },
+      rules: { kind: 'json', label: 'Rules', description: 'Replace the rules: [{ id, type?, field, op, value }]' },
+    },
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined,
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      if (!layer) return;
+      const whole = arg<GraphFilter>(args, 'filter');
+      const base = whole ?? currentFilter(layer);
+      const next: GraphFilter = {
+        mode: arg<FilterMode>(args, 'mode') ?? base.mode ?? 'dim',
+        match: arg<'all' | 'any'>(args, 'match') ?? base.match ?? 'all',
+        rules: [...(arg<readonly FilterRule[]>(args, 'rules') ?? base.rules)],
+      };
+      writeFilter(canvas, layer, next, next.mode !== base.mode && arg(args, 'rules') === undefined && !whole ? 'edit:filter:mode' : 'edit:filter:rules');
+    },
+  },
+  'graph.filterMode': {
+    label: 'Filter mode',
+    args: {
+      ...LAYER_ARG,
+      value: {
+        kind: 'enum',
+        label: 'Mode',
+        pick: true,
+        options: [
+          { value: 'dim', label: 'Dim' },
+          { value: 'hide', label: 'Hide' },
+        ],
+      },
+    },
+    value: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      return layer ? (layer.filter?.mode ?? 'dim') : null;
+    },
+    options: () => [
+      { value: 'dim', label: 'Dim', description: 'The nodes that do not match are dimmed' },
+      { value: 'hide', label: 'Hide', description: 'The nodes that do not match are hidden' },
+    ],
+    isEnabled: (canvas, args) => graphLayer(canvas, args) !== undefined,
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      const value = arg<FilterMode>(args, 'value');
+      if (!layer || (value !== 'dim' && value !== 'hide')) return;
+      const cur = currentFilter(layer);
+      if ((cur.mode ?? 'dim') === value) return;
+      writeFilter(canvas, layer, { ...cur, mode: value }, 'edit:filter:mode');
+    },
+  },
+  'graph.filterCount': {
+    label: 'Filter matches',
+    args: LAYER_ARG,
+    value: (canvas, args) => {
+      const result = graphLayer(canvas, args)?.filterResult;
+      return result ? `${result.matched.toLocaleString()} of ${result.total.toLocaleString()}` : null;
+    },
+    run: () => {},
+  },
+  'graph.filterClear': {
+    label: 'Clear filter',
+    args: LAYER_ARG,
+    isEnabled: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      return !!layer && (layer.filter?.rules.length ?? 0) > 0;
+    },
+    run: (canvas, args) => {
+      const layer = graphLayer(canvas, args);
+      if (!layer || (layer.filter?.rules.length ?? 0) === 0) return;
+      writeFilter(canvas, layer, { ...currentFilter(layer), rules: [] }, 'edit:filter:clear');
+    },
+  },
   'graph.onlyPinned': {
     label: 'Only pinned',
     args: LAYER_ARG,
@@ -782,6 +899,10 @@ const GRAPH_META: { [K in keyof GraphCommandMap]: Pick<CanvasCommand<Canvas>, 'c
   'select.clear': { category: 'Selection', keywords: ['deselect', 'none'] },
   'graph.collapseAll': { category: 'View', keywords: ['collapse', 'fold', 'groups', 'frames'] },
   'graph.expandAll': { category: 'View', keywords: ['expand', 'unfold', 'groups', 'frames'] },
+  'graph.filter': { category: 'View', keywords: ['filter', 'rule', 'where', 'dim', 'hide'] },
+  'graph.filterMode': { category: 'View', keywords: ['filter', 'dim', 'hide'] },
+  'graph.filterCount': { category: 'View', keywords: ['filter', 'match count'] },
+  'graph.filterClear': { category: 'View', keywords: ['filter', 'clear rules', 'reset filter'] },
 };
 
 /**

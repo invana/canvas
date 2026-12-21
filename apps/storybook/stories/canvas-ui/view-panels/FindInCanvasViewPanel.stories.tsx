@@ -34,7 +34,7 @@ import {
   GraphStatusBar,
   ToolbarControls,
   FindInCanvasViewPanel,
-  CanvasFiltersViewPanel,
+  HiddenViewPanel,
   useSidePanels
 } from '@invana/canvas-ui';
 import { topicCartography } from '@invana/graph-datasets/topic-cartography';
@@ -52,7 +52,7 @@ export const FindInCanvasViewPanelStory: Story = {
     // one panel docked at a time. `render` is handed the live engine.
     const dock = useSidePanels(
       [
-        { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <CanvasFiltersViewPanel canvas={c} /> },
+        { id: 'filters', icon: Filter, label: 'Filters', render: (c) => <HiddenViewPanel canvas={c} /> },
         { id: 'find', icon: Search, label: 'Find', render: (c) => <FindInCanvasViewPanel canvas={c} /> },
       ],
       { defaultOpenId: 'find', section: { defaultSize: '360px', maxSize: '480px' } },

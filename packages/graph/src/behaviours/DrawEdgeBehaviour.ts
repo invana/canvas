@@ -304,11 +304,15 @@ export class DrawEdgeBehaviour extends Behaviour<DrawEdgeBehaviourOptions> {
 
   // ─── States ───────────────────────────────────────────────────────────────
 
-  /** Put `state` on node `id` unless it already wears it (someone else's then — left alone). */
+  /**
+   * Put `state` on node `id`, held as this behaviour's own (owner = its id), so
+   * taking it off never clears the same state another writer holds (a filter's
+   * or a focus's `dimmed`).
+   */
   private mark(id: string, state: string | null | undefined): void {
     const store = this.layer?.store;
-    if (!state || !store?.getNode(id) || store.hasNodeState(id, state)) return;
-    store.internal.setNodeState(id, state, true);
+    if (!state || !store?.getNode(id)) return;
+    store.internal.setNodeState(id, state, true, { owner: this.id });
     let names = this.applied.get(id);
     if (!names) this.applied.set(id, (names = new Set()));
     names.add(state);
@@ -320,7 +324,7 @@ export class DrawEdgeBehaviour extends Behaviour<DrawEdgeBehaviourOptions> {
     if (!state || !names?.has(state)) return;
     names.delete(state);
     if (names.size === 0) this.applied.delete(id);
-    if (this.layer?.store.getNode(id)) this.layer.store.internal.setNodeState(id, state, false);
+    if (this.layer?.store.getNode(id)) this.layer.store.internal.setNodeState(id, state, false, { owner: this.id });
   }
 
   /** Whether `target` takes a drop from `source` now. */

@@ -16,7 +16,7 @@
 // and leave the highlight painted. Read from the kernel, write through the
 // behaviour — until selection writes themselves move into the kernel.
 //
-// Like `FindInCanvasViewPanel` / `CanvasFiltersViewPanel` it takes a *live*
+// Like `FindInCanvasViewPanel` / `HiddenViewPanel` it takes a *live*
 // `GraphCanvas` and stays within the package's import rules — `@invana/graph` is
 // imported for **types only** (label resolution lives in `../element-display`,
 // shared with `ElementViewPanel` so a row and its detail card can never
@@ -77,7 +77,7 @@ interface Resolved {
  * reading `view.interaction.selection` from the kernel store. Click a row to
  * **focus** it (frames the camera on it), ✕ to **deselect** just that element;
  * the header clears the whole selection or **hides** it (parking every selected
- * element into `CanvasFiltersViewPanel`'s list). Drop it into a panel / tab and
+ * element into `HiddenViewPanel`'s list). Drop it into a panel / tab and
  * hand it the live `canvas`.
  *
  * A thin **validation guard**: the real work runs in
@@ -184,7 +184,7 @@ function SelectionViewPanelContent({
   /**
    * Hide every selected element, then clear the selection — a hidden element you
    * can no longer see is a confusing thing to keep selected, and each one is now
-   * listed (and restorable) in `CanvasFiltersViewPanel`.
+   * listed (and restorable) in `HiddenViewPanel`.
    */
   const hideSelected = useCallback((): void => {
     if (!layer) return;

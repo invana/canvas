@@ -1,6 +1,6 @@
 /**
  * **Hide / show driven by a live UI panel.** A header-toggled, right-docked
- * **`<CanvasFiltersViewPanel>`** — the reusable list of currently-hidden elements
+ * **`<HiddenViewPanel>`** — the reusable list of currently-hidden elements
  * with per-item + "Show all" restore — over the **Topic cartography cartography**
  * (~2k pages / ~5.4k hyperlinks, precomputed ForceAtlas2 positions).
  *
@@ -28,23 +28,23 @@ import {
   GraphControlsToolbar,
   GraphStatusBar,
   ToolbarControls,
-  CanvasFiltersViewPanel,
+  HiddenViewPanel,
   useSidePanels
 } from '@invana/canvas-ui';
 import { topicCartography } from '@invana/graph-datasets/topic-cartography';
 import { Filter, Gauge, Map, Moon, Sun } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
-const meta: Meta = { title: 'canvas-ui/view-panels/CanvasFiltersViewPanel' };
+const meta: Meta = { title: 'canvas-ui/view-panels/HiddenViewPanel' };
 export default meta;
 type Story = StoryObj;
 
-export const CanvasFiltersViewPanelStory: Story = {
-  name: 'CanvasFiltersViewPanel',
+export const HiddenViewPanelStory: Story = {
+  name: 'HiddenViewPanel',
   render: () => {
     // The header toggle + docked region for the filters panel.
     const dock = useSidePanels(
-      [{ id: 'filters', icon: Filter, label: 'Filters', render: (c) => <CanvasFiltersViewPanel canvas={c} /> }],
+      [{ id: 'filters', icon: Filter, label: 'Filters', render: (c) => <HiddenViewPanel canvas={c} /> }],
       { defaultOpenId: 'filters', section: { defaultSize: '340px', maxSize: '460px' } },
     );
 
@@ -91,7 +91,7 @@ export const CanvasFiltersViewPanelStory: Story = {
         // The select-mode picker (click / brush / lasso) lets you select before
         // hiding via the right-click menu.
         header={{
-          title: 'CanvasFiltersViewPanel',
+          title: 'HiddenViewPanel',
           center: <GraphControlsToolbar />,
           // One shared toolbar — the panel toggle plus minimap / dev-overlay /
           // theme, all as items.

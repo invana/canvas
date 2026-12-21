@@ -8,7 +8,7 @@
 // **selects** it — the app-wide ClickSelectBehaviour selection, same as the
 // context-menu "Select" — a non-destructive locate, never a hide/filter.
 //
-// Like `CanvasFiltersViewPanel` / `LayersViewPanel` it takes a *live* `GraphCanvas`
+// Like `HiddenViewPanel` / `LayersViewPanel` it takes a *live* `GraphCanvas`
 // and reads its `GraphLayer` store directly, staying within the package's import
 // rules — `@invana/graph` is imported for **types only** (label resolution is
 // inlined, mirroring `defaultNodeTypeOf`/`defaultEdgeTypeOf`) and all chrome is
