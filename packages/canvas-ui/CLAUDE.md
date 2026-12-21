@@ -19,7 +19,7 @@
 
 ```
 src/
-├─ components/   dumb building blocks — Panel, ToolbarControls, Tooltipped, ControlButton, OptionPicker…
+├─ components/   dumb building blocks — Panel, ToolbarControls, Tooltipped, MenuItemList, DetailCard…
 ├─ toolbar/   `<Toolbars>` — UI projection of `definition.toolbars`; the item catalog (`TOOLBAR_ITEM_CATALOG`) + presets as key lists; default icons/widgets (toolbars are declared with canvas-react's headless `<Toolbar>`)
 ├─ registry/  the app registry — panel components (the panel catalog), icons and widgets by name, one per app (`GraphCanvasApp` `panels` / `icons` / `widgets`); `useRegisterCommands` puts its `commands` on the canvas; `AppPanel` draws a `PanelSpec`
 ├─ toolbars/     assembled *Toolbar (CanvasControlsToolbar, GraphToolbar…)
@@ -48,7 +48,7 @@ src/
 ├─ shell/        GraphCanvasApp (+ header/footer) = GraphCanvasAppRoot (owns + scopes the engine, lifted context) + GraphCanvasAppSurface (draws it) + AppLayoutV2. Hosts with their own layout (a board) use the root + surface directly
 ├─ apps/         the standard apps, one folder each — explorer/ (ExplorerApp), modeller/ (ModellerApp: schema frames, ER and circle templates), visualiser/ (VisualiserApp: layered DAG); each owns its toolbar defaults as catalog keys. panel/ is the `@invana/canvas-ui/app-panels` entry: the apps as panels of the kit's `@invana/boards` (see "App panels" below)
 ├─ annotations/  annotation model, provider, overlay and projection (ExplorerApp's; read by the annotation view panels)
-├─ hooks/        UI-only turnkey hooks (useSidePanels — activity-bar for GraphCanvasApp side panels: descriptors → shared-toolbar `items` + active-panel `region`, one docked at a time; useDevTool, useMiniMap)
+├─ hooks/        UI-only turnkey hooks (useSidePanels — activity-bar for GraphCanvasApp side panels: descriptors → shared-toolbar `items` + active-panel `region`, one docked at a time — `hooks/` holds only this hook; the minimap and dev-info toggles are components, `MiniMapToggleButton` / `DevInfoToggleButton` in `toolbars/`, not hooks)
 └─ shared/       colour utils + presets used across tracks
 ```
 
@@ -66,7 +66,7 @@ One barrel (`index.ts`), sectioned. The folder split is internal organisation; c
 
 ## Two component flavours: dumb vs connected
 
-- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarControls`, `Tooltipped`, `ControlButton`, `OptionPicker`. The canvas equivalents of React Flow's `<Panel>` / `<ControlButton>`. Keep them dumb — they're the reusable primitives everything else composes.
+- **Dumb building blocks** (`components/`) — props-in / callbacks-out, **engine-agnostic**, icon-agnostic (icons via a `ToolbarIcon` prop). No hooks, no store. `Panel`, `ToolbarControls`, `Tooltipped`, `MenuItemList`. `ToolbarControls` replaces the old buttons and option picker. The canvas equivalent of React Flow's `<Panel>`. Keep them dumb — they're the reusable primitives everything else composes.
 - **Connected components** (`toolbars/`, `menus/`, `shell/`, `editor-panels/`, connected editor wrappers) — **self-wiring**: they read live state via canvas-react hooks and write via `useGraphCanvasUpdate().update(...)`. Drop them in with no props and they're live. `CanvasControlsToolbar` self-wires zoom/fit/lock; the status bars read live selection/zoom. This is where the store coupling lives — so the consumer never hand-writes a bridge. (A store-connected surface may instead take the engine as an explicit `canvas` prop — the view panels and `CanvasSettingsEditorPanel` do — when it's handed the engine by a region's `content` fn rather than resolving context itself.)
 
 ## Self-wiring: zero-config via context (and multiple canvases on one page)
@@ -103,7 +103,7 @@ Each surface ships a **controlled** editor and (where it edits live state) a **c
   ```tsx
   <NodeStyleEditorPanel defaults={styleToForm(style)} onSubmit={(v) => apply(formToStyle(v))} />
   ```
-- **Connected** wrapper — a thin engine-aware component that seeds the controlled editor from the live store (canvas-react hooks) and writes patches back with `useGraphCanvasUpdate().update(...)`. Drop it in with no props → live. This packages the per-consumer bridge **once**. (The whole-canvas `<CanvasSettingsEditorPanel/>` goes further — it folds the introspection, form rendering, and store wiring into a single component that takes the live engine as a required `canvas` prop, rather than a controlled-editor + wrapper pair.) See `node-style-live-binding-plan.md` for the `useNodeStyleEditor` precedent.
+- **Connected** wrapper — a thin engine-aware component that seeds the controlled editor from the live store (canvas-react hooks) and writes patches back with `useGraphCanvasUpdate().update(...)`. Drop it in with no props → live. This packages the per-consumer bridge **once**. (The whole-canvas `<CanvasSettingsEditorPanel/>` goes further — it folds the introspection, form rendering, and store wiring into a single component that takes the live engine as a required `canvas` prop, rather than a controlled-editor + wrapper pair.) Today's connected wrappers use `useGraphCanvasOptions` / `useGraphCanvasUpdate` / `useEntityEditor` from `@invana/canvas-react`. `docs/node-style-live-binding-plan.md` proposes a `useNodeStyleEditor` hook (planned, not built).
 
 When applying to a graph store, spread before patching (`updateNode` replaces `style` wholesale):
 ```ts
@@ -115,7 +115,7 @@ store.updateNode(id, { style: { ...resolveNodeStyle(node), ...formToStyle(values
 - **Chrome from `@invana/ui` / fields from `@invana/forms`.** No raw `<input>` / `<select>` / `<button>` in component code. Editors: `FormField.ObjectField`, `Field.*`; `Button` from `@invana/ui`.
 - **No hand-rolled CSS (root rule 13).** No inline `style={{…}}` / `CSSProperties` consts for *static* presentation — use `@invana/ui` components (`Card`, `Separator`, `Badge`, …) + Tailwind design-token classes via `className` (`flex gap-4 p-4 bg-card text-muted-foreground`). Inline `style` is allowed **only** for a dynamic runtime value Tailwind can't express (computed colour, cursor coordinate, prop-driven pixel size). `view-panels/preview-cards.tsx` is the reference.
 - **Default to the design-kit look** — `@invana/ui` chrome + its Tailwind design tokens (`primary`, `accent`, …). Assume the design-kit Tailwind theme is present; don't engineer around its absence.
-- **Active / selected / toggled** toolbar buttons: reuse the shared `ACTIVE_CLASS` (`bg-primary/15 text-primary ring-1 ring-primary/25`) over a `'ghost'` Button — a subtle tint + ring, **not** a solid `'default'` fill. For the selected item inside a dropdown/radio picker use the lighter `ACTIVE_MENU_ITEM_CLASS` (`text-primary font-medium`) on the active `DropdownMenuRadioItem`. Both exported from `ControlButton`; don't hand-roll per-component active styles.
+- **Active / selected / toggled** toolbar buttons: reuse the shared `ACTIVE_CLASS` (`bg-primary/15 text-primary ring-1 ring-primary/25`) over a `'ghost'` Button — a subtle tint + ring, **not** a solid `'default'` fill. For the selected item inside a dropdown/radio picker use the lighter `ACTIVE_MENU_ITEM_CLASS` (`text-primary font-medium`) on the active `DropdownMenuRadioItem`. Both defined in `components/styles.ts` (internal, not re-exported from the package root); don't hand-roll per-component active styles.
 - **Tooltips:** every interactive control surfaces its `title`/`label` as a real `@invana/ui` (Radix) tooltip via the shared `Tooltipped` wrapper (self-contained `TooltipProvider`), with an optional `tooltipSide` prop.
 - **Toolbar recipe:** a self-wiring toolbar consumes a hook, renders dumb components inside a `<Panel>`, accepts an optional `canvas` prop (drive an external canvas via `bare` + explicit `canvas`), and ends its name in `Toolbar`.
 
